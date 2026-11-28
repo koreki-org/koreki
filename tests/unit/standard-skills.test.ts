@@ -19,10 +19,10 @@ describe('Standard Skills Registry (Layer 1 Unit) 🧪🏮🛡️', () => {
         expect(SKILL_REGISTRY['skill-math-isolated-grading'].metadata.category).toBe('math-science');
         expect(SKILL_REGISTRY['skill-math-isolated-grading'].promptSnippet).toContain('EINSETZUNGS- & RECHNUNGS-BEWERTUNG');
 
-        expect(SKILL_REGISTRY['skill-math-scratchpad']).toBeDefined();
-        expect(SKILL_REGISTRY['skill-math-scratchpad'].metadata.id).toBe('skill-math-scratchpad');
-        expect(SKILL_REGISTRY['skill-math-scratchpad'].metadata.category).toBe('math-science');
-        expect(SKILL_REGISTRY['skill-math-scratchpad'].promptSnippet).toContain('KRITERIEN-DOKUMENTATION & PUNKT-ADDITION');
+        // Der Notizzettel-Skill (Kriterien-Dokumentation & Punkt-Addition) ist am
+        // 27.11.2026 in `correction/rechenaufgaben.md` aufgegangen: Er war nicht
+        // abschaltbar (sein Format liest der Code aus) und wiederholte Kern-Regeln.
+        expect(SKILL_REGISTRY['skill-math-scratchpad']).toBeUndefined();
 
         expect(SKILL_REGISTRY['skill-consecutive-errors']).toBeDefined();
         expect(SKILL_REGISTRY['skill-consecutive-errors'].metadata.id).toBe('skill-consecutive-errors');
@@ -34,14 +34,18 @@ describe('Standard Skills Registry (Layer 1 Unit) 🧪🏮🛡️', () => {
         const primarySchoolMath = STANDARD_SKILL_PROFILES.find(p => p.name === 'Grundschule Mathematik');
         expect(primarySchoolMath).toBeDefined();
         expect(primarySchoolMath?.activeSkillIds).toContain('skill-math-isolated-grading');
-        expect(primarySchoolMath?.activeSkillIds).toContain('skill-math-scratchpad');
         expect(primarySchoolMath?.activeSkillIds).toContain('skill-marks-classic');
 
         const mintMath = STANDARD_SKILL_PROFILES.find(p => p.name === 'MINT Standard (Allgemein)');
         expect(mintMath).toBeDefined();
         expect(mintMath?.activeSkillIds).toContain('skill-math-equivalence');
         expect(mintMath?.activeSkillIds).toContain('skill-math-isolated-grading');
-        expect(mintMath?.activeSkillIds).toContain('skill-math-scratchpad');
+    });
+
+    it('verweist in keinem Standardprofil auf einen Skill, den es nicht gibt', () => {
+        const unbekannt = STANDARD_SKILL_PROFILES.flatMap(p =>
+            p.activeSkillIds.filter(id => !SKILL_REGISTRY[id]).map(id => `${p.name}: ${id}`));
+        expect(unbekannt).toEqual([]);
     });
 
     /**

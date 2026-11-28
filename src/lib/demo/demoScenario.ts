@@ -87,6 +87,7 @@ export function buildDemoScenario(): DemoScenario {
             name: "Aufgabe 1",
             maxPoints: 3,
             taskType: 'calc-trace',
+            // PROMPT-AUSNAHME: Aufgabentext der Demo-Musterloesung — Inhalt, keine Anweisung an das Modell.
             content: `Thema: Energieertrag der Solaranlage (AFB I), 3 P\nFragestellung: Die Schule plant eine Photovoltaikanlage auf dem Dach der Sporthalle. Berechne den zu erwartenden jährlichen Energieertrag E. Gegeben: Modulfläche A = 40 m², Wirkungsgrad η = 20 % (0,2), mittlere Jahres-Sonneneinstrahlung H = 1200 kWh/m². Nutze die Formel E = A · η · H.\n\nMusterlösung: E = A · η · H = 40 m² · 0,2 · 1200 kWh/m² = 9600 kWh. Bewertung: 1 P Formel, 1 P Einsetzen der gegebenen Werte (A = 40 m², η = 0,2, H = 1200 kWh/m²), 1 P Rechnung und Ergebnis (richtig gerechnet, folgerichtig aus den eingesetzten Werten).`,
             targetGoal: {
                 targetValue: '9600',
@@ -108,6 +109,7 @@ export function buildDemoScenario(): DemoScenario {
         {
             name: "Aufgabe 3",
             maxPoints: 6,
+            // PROMPT-AUSNAHME: Aufgabentext der Demo-Musterloesung — Inhalt, keine Anweisung an das Modell.
             content: `Thema: Symbolwert vs. echter Klimaeffekt (AFB III), 6 P\nFragestellung: Setze dich kritisch mit der Aussage auseinander: „Eine einzelne Solaranlage auf einem Schuldach ändert am Klimawandel gar nichts.“\n\nMusterlösung: Erwartet wird eine kritische Auseinandersetzung mit der Aussage.\n- Pro (2P): Der CO2-Beitrag einer einzelnen Anlage ist im Vergleich zu globalen Emissionen verschwindend gering.\n- Contra (2P): Symbol- und Vorbildwirkung sowie Bildungseffekt bei Schüler:innen — bzw. Skaleneffekt, wenn andere Schulen nachziehen.\n- Fazit (2P): Eine begründete Abwägung, die zeigt, dass der unmittelbare Klimaeffekt klein, der mittelbare Effekt (Bildung, Vorbild) aber relevant sein kann.`
         }
     ];

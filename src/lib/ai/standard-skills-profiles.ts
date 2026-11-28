@@ -37,25 +37,25 @@ export const STANDARD_SKILL_PROFILES: StandardSkillProfile[] = [
     {
         id: "system-grundschule-mathematik",
         name: "Grundschule Mathematik",
-        description: "Perfekt auf das Grundschulniveau abgestimmtes Set. Kombiniert kulante Folgefehler-Kompensation, Orthographie-Ignoranz, klassisch einfache Korrekturzeichen, Rechenweg-Ergebnis-Trennung und aktives Nachrechnen.",
-        activeSkillIds: ["skill-consecutive-errors", "skill-orthography-lenient", "skill-marks-classic", "skill-feedback-general", "skill-math-isolated-grading", "skill-math-scratchpad"],
+        description: "Perfekt auf das Grundschulniveau abgestimmtes Set. Kombiniert kulante Folgefehler-Kompensation, Orthographie-Ignoranz, klassisch einfache Korrekturzeichen und Rechenweg-Ergebnis-Trennung.",
+        activeSkillIds: ["skill-consecutive-errors", "skill-orthography-lenient", "skill-marks-classic", "skill-feedback-general", "skill-math-isolated-grading"],
         isSystem: true
     },
     {
         id: DEFAULT_SKILL_PROFILE_ID,
         name: "MINT Standard (Allgemein)",
-        description: "Standardkonfiguration für Mathematik, Physik und Chemie. Enthält Folgefehler-Tracking, mathematische Äquivalenz, Rechenweg-Ergebnis-Trennung, aktives Nachrechnen sowie klassische Korrekturzeichen mit allgemeinem Feedback.",
+        description: "Standardkonfiguration für Mathematik, Physik und Chemie. Enthält Folgefehler-Tracking, mathematische Äquivalenz, Rechenweg-Ergebnis-Trennung sowie klassische Korrekturzeichen mit allgemeinem Feedback.",
         // Ohne ein Korrekturzeichen-Skill sind die Kuerzel im Feedback nirgends definiert — das
         // Modell erfindet sie dann aus eigenem Weltwissen und setzt sie uneinheitlich ein.
         // skill-feedback-general setzt skill-marks-classic voraus, beide gehoeren deshalb zusammen.
-        activeSkillIds: ["skill-consecutive-errors", "skill-math-equivalence", "skill-math-isolated-grading", "skill-math-scratchpad", "skill-marks-classic", "skill-feedback-general"],
+        activeSkillIds: ["skill-consecutive-errors", "skill-math-equivalence", "skill-math-isolated-grading", "skill-marks-classic", "skill-feedback-general"],
         isSystem: true
     },
     {
         id: "system-bayern-standard",
         name: "Bayern Standard (MINT & Feedback)",
         description: "Optimiert für bayerische Realschulen und Gymnasien. Enthält bayerische Korrekturzeichen, Folgefehler-Tracking, mathematische Äquivalenz, Rechenweg-Ergebnis-Trennung und Sandwich-Feedback.",
-        activeSkillIds: ["skill-consecutive-errors", "skill-math-equivalence", "skill-math-isolated-grading", "skill-math-scratchpad", "skill-marks-bayern", "skill-feedback-sandwich"],
+        activeSkillIds: ["skill-consecutive-errors", "skill-math-equivalence", "skill-math-isolated-grading", "skill-marks-bayern", "skill-feedback-sandwich"],
         isSystem: true
     },
     {

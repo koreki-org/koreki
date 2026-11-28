@@ -3,13 +3,18 @@ import { isEngineOwned, resolveEngineVerdict } from '../grading/criterion-source
 import type { GradingCriterion, TargetGoal, PerTargetResult } from '../grading/calc-trace-types';
 import type { StepResult } from '../grading/types';
 import { shouldDisablePoints } from './prompt-builder';
-import { setzeEin } from '../prompt-placeholder';
-import mathFallbackInstruction from '../../prompts/core/default/correction/math-engine/fallback-instruction.md';
-import mathAutoInstruction from '../../prompts/core/default/correction/math-engine/auto-instruction.md';
-import mathHybridInstruction from '../../prompts/core/default/correction/math-engine/hybrid-instruction.md';
-import calcTraceTemplate from '../../prompts/core/default/correction/math-engine/calc-trace-template.md';
-import mathHybridHeader from '../../prompts/core/default/correction/math-engine/hybrid-header.md';
-import mathAutoHeader from '../../prompts/core/default/correction/math-engine/auto-header.md';
+import { setzeEin, vorlagenText } from '../prompt-placeholder';
+import rechenaufgabenKern from '../../prompts/core/default/correction/rechenaufgaben.md';
+import mathFallbackInstruction from '../../prompts/core/default/correction/nebenwege/fallback-instruction.md';
+import mathAutoInstruction from '../../prompts/core/default/correction/nebenwege/auto-instruction.md';
+import calcTraceTemplate from '../../prompts/core/default/correction/nebenwege/calc-trace-template.md';
+import mathHybridHeader from '../../prompts/core/default/correction/nebenwege/hybrid-header.md';
+import mathAutoHeader from '../../prompts/core/default/correction/nebenwege/auto-header.md';
+import graphStatusHybrid from '../../prompts/core/default/correction/nebenwege/graph-status-hybrid.md';
+import calcTraceStatusHybrid from '../../prompts/core/default/correction/nebenwege/calc-trace-status-hybrid.md';
+import calcTraceFiktiveWerte from '../../prompts/core/default/correction/nebenwege/calc-trace-fiktive-werte.md';
+
+const text = vorlagenText;
 
 /**
  * Was die Engines gerechnet haben — als Bericht für das Modell.
@@ -19,11 +24,25 @@ import mathAutoHeader from '../../prompts/core/default/correction/math-engine/au
  * Aufgabe bereits deterministisch ausgewertet. Das Ergebnis geht als Vorbefund
  * in den Prompt: das Modell soll begründen, nicht neu rechnen.
  *
- * ABGRENZUNG (prompt-engineering §7): Hier steht nur die AUFBAU-Logik. Die
- * Instruktionstexte selbst liegen in `src/prompts/core/default/correction/
- * math-engine/` und werden nur eingesetzt — kein Instruktionstext als
- * Template-Literal in der Engine.
+ * ABGRENZUNG (prompt-engineering §7): Hier steht nur die AUFBAU-Logik und die
+ * Tatsachen je Aufgabe. Die Regeln stehen in `src/prompts/core/default/correction/`:
+ * `rechenaufgaben.md` für den Normalweg mit Kriterien, `nebenwege/` für den
+ * Rechengraphen und Aufgaben ohne Kriterien.
+ *
+ * EINMAL STATT JE AUFGABE (27.11.2026): Die Regeln für Rechenaufgaben hingen bis
+ * dahin an JEDER Rechenaufgabe — bei vielen Rechenaufgaben entsprechend oft
+ * wortgleich, mehr als die Hälfte des Prompts.
+ * Je Aufgabe steht jetzt nur, was für sie gilt; die Regeln hängt
+ * `rechenaufgabenKernFuer` einmal VOR den Kriterienlisten an (vorn kippten Formel-
+ * Urteile seltener als am Ende, gemessen 28.11.2026).
  */
+
+/** Braucht dieser Prompt die Regeln für Rechenaufgaben — und wenn ja, welche? */
+export function rechenaufgabenKernFuer(tasksLayout: Task[]): string {
+    const braucht = tasksLayout.some(t => !!t.calcTraceResult
+        || (!!t.gradingResult && shouldDisablePoints(t.taskType, t.gradingGraph)));
+    return braucht ? `\n${rechenaufgabenKern}` : '';
+}
 
 /**
  * Bericht der Graph-Engine (PANG) für alle Aufgaben mit Ergebnis.
@@ -42,7 +61,7 @@ export function buildGraphEngineReport(tasksLayout: Task[]): string {
             vorevaluierungBlock += mathFallbackInstruction + `\n\n`;
             
             if (disablePointsActive) {
-                vorevaluierungBlock += `- STATUS DER ENGINE: Der Graph wurde erfolgreich ausgewertet. Nutze ausschließlich die folgenden Detail-Ergebnisse (Korrekt/Falsch/Folgefehler) zur Bestimmung der finalen Punkte gemäß deiner Musterlösung.\n`;
+                vorevaluierungBlock += text(graphStatusHybrid) + `\n`;
             } else {
                 vorevaluierungBlock += `- ZU VERGEBENDE PUNKTE: ${t.gradingResult.totalPoints} von max ${t.gradingResult.maxPoints} Punkten.\n`;
             }
@@ -55,9 +74,7 @@ export function buildGraphEngineReport(tasksLayout: Task[]): string {
                 vorevaluierungBlock += `  * Schritt/Variable "${step.variableId}": Schülerwert: "${step.studentValue !== undefined && step.studentValue !== null ? step.studentValue : 'nicht angegeben'}", Erwartet: "${step.expectedValue}", Status: ${statusStr}. ${step.note}\n`;
             });
 
-            if (disablePointsActive) {
-                vorevaluierungBlock += `\n` + mathHybridInstruction;
-            } else {
+            if (!disablePointsActive) {
                 vorevaluierungBlock += `\n` + setzeEin(mathAutoInstruction, '{{POINTS}}', String(t.gradingResult.totalPoints));
             }
         }
@@ -83,8 +100,7 @@ export function buildCalcTraceEngineReport(tasksLayout: Task[]): string {
             if (criteria && Array.isArray(criteria) && criteria.length > 0) {
                 // Structured criteria path
                 let criteriaBlock = `\n### STRUKTURIERTE BEWERTUNGSKRITERIEN FÜR "${t.name}":\n`;
-                criteriaBlock += `Du MUSST die Punkte anhand der folgenden Liste vergeben. Bereits vorab durch die Sandbox aufgelöste Kriterien sind bindend und dürfen nicht verändert werden. Addiere die Punktwerte aller Kriterien exakt wie angegeben. WICHTIG - Zielgrößen-Isolation: Bewerte jedes Kriterium AUSSCHLIESSLICH anhand der ihm zugeordneten Zielgröße. Ein Rechen-, Werte- oder Ergebnisfehler bei EINER Zielgröße darf die Bewertung der Kriterien ANDERER Zielgrößen derselben Aufgabe unter keinen Umständen beeinflussen:\n\n`;
-                
+
                 // Nur Kriterien, die tatsaechlich das Modell entscheidet. Alles andere ist
                 // bereits entschieden und wird nur noch mitgeteilt — es waere sinnlos, dafuer
                 // eine Punktzahl anzufordern, die anschliessend verworfen wird.
@@ -116,31 +132,22 @@ export function buildCalcTraceEngineReport(tasksLayout: Task[]): string {
                             statusText = `[von dir zu beurteilen — Achtung: Für diesen Zielwert wurden keine Schritte im Schülertext gefunden]`;
                         } else {
                             const stepsStr = ` anhand der Schritte: ${pt.associatedStepIds.join(', ')}`;
-                            // Formulierungshilfe, keine Zustaendigkeitsregel: Das Modell entscheidet
-                            // hier so oder so, es bekommt nur den fachlichen Massstab dazu.
-                            const istFormelKriterium = crit.id === 'formel' || crit.id.endsWith('_formel');
-                            const pointsLabel = `${crit.punktwert} Punkt${crit.punktwert === 1 ? '' : 'e'}`;
-                            const hint = istFormelKriterium
-                                ? ` - HINWEIS: Formeln sind als ERFÜLLT (${pointsLabel}) zu werten, wenn die mathematische Struktur stimmt, auch bei Auslassung der linken Seite (z. B. nur U/R) oder bei Nutzung von Basis-Variablen wie R statt Rges!`
-                                : '';
-                            statusText = `[von dir zu beurteilen${stepsStr}${hint}]`;
+                            // Hier stand bis 27.11.2026 an jedem Formel-Kriterium ein HINWEIS
+                            // "als ERFUELLT zu werten, wenn die mathematische Struktur stimmt".
+                            // Was er erlaubte, regelt der Skill `math-formula-concept` — dort
+                            // mit Grenzen, die dem Hinweis fehlten. Im Mitschnitt wandte qwen3.8
+                            // die Skill-Regel "Einheit statt Groesse = 0 P." zuerst an und
+                            // verwarf sie dann, weil der Hinweis direkt am Kriterium stand.
+                            statusText = `[von dir zu beurteilen${stepsStr}]`;
                         }
                     }
 
                     criteriaBlock += `- Kriterium "${crit.id}" (${crit.label} - ${crit.punktwert} Punkte max): ${statusText}\n`;
                 });
 
-                if (zuBeurteilendeIds.length > 0) {
-                    criteriaBlock += `\nGib im Feld "criteriaScores" ausschliesslich Eintraege fuer die von DIR zu beurteilenden Kriterien zurueck: ${zuBeurteilendeIds.map(id => `"${id}"`).join(', ')}. Die uebrigen Kriterien sind bereits entschieden — bewerte sie nicht erneut. "pointsObtained" ist die Summe aller Kriterien (die bereits entschiedenen plus die von dir bewerteten).\n`;
-                } else {
-                    criteriaBlock += `\nAlle Kriterien dieser Aufgabe sind bereits von der Sandbox entschieden. Gib keine "criteriaScores" zurueck. "pointsObtained" ist die Summe der oben ausgewiesenen Punkte.\n`;
-                }
-
-                // Kriterien mit "von dir zu beurteilen" ueberlassen dem Modell die Entscheidung.
-                // Ohne die Engine-Anweisung fehlt ihm dabei jede Definition — etwa, dass eine
-                // nachvollziehbare Rechenkette einen "Rechenweg" erfuellt. Sie gehoert deshalb
-                // in beide Pfade, nicht nur in den Legacy-Zweig.
-                criteriaBlock += `\n` + mathHybridInstruction;
+                criteriaBlock += zuBeurteilendeIds.length > 0
+                    ? `Von dir zu beurteilen: ${zuBeurteilendeIds.map(id => `"${id}"`).join(', ')}\n`
+                    : `Von dir zu beurteilen: keines (alle von der Sandbox entschieden)\n`;
 
                 calcTraceVorevaluierungBlock += `\n` + criteriaBlock;
             } else {
@@ -149,10 +156,10 @@ export function buildCalcTraceEngineReport(tasksLayout: Task[]): string {
 
                 let templateStr = calcTraceTemplate;
                 templateStr = setzeEin(templateStr, '{{TASK_NAME}}', t.name ?? '');
-                templateStr = setzeEin(templateStr, '{{MATH_FALLBACK_INSTRUCTION}}', disablePointsActive ? mathHybridHeader : `Für diese Aufgabe wurde eine exakte mathematische Vorevaluierung durchgeführt. Nutze diese Ergebnisse zwingend als absolute, fehlerfreie Wahrheit!\n\n${mathFallbackInstruction}`);
+                templateStr = setzeEin(templateStr, '{{MATH_FALLBACK_INSTRUCTION}}', disablePointsActive ? mathHybridHeader : `${text(mathAutoHeader)}\n\n${mathFallbackInstruction}`);
 
                 if (disablePointsActive) {
-                    templateStr = setzeEin(templateStr, '{{ENGINE_STATUS_TEXT}}', `Die Rechenkette wurde ausgewertet. Nutze diese Information (ob Ziel erreicht oder nicht) zur Bestimmung der finalen Punkte gemäß deiner Musterlösung.`);
+                    templateStr = setzeEin(templateStr, '{{ENGINE_STATUS_TEXT}}', text(calcTraceStatusHybrid));
                 } else {
                     templateStr = setzeEin(templateStr, '{{ENGINE_STATUS_TEXT}}', `Endziel erreicht: ${t.calcTraceResult.isGoalReached ? 'JA' : 'NEIN'}.`);
                 }
@@ -162,7 +169,7 @@ export function buildCalcTraceEngineReport(tasksLayout: Task[]): string {
                 let detailsStr = '';
                 if (t.calcTraceResult.reachedTargets && t.calcTraceResult.reachedTargets.length > 0) {
                     if (t.calcTraceResult.sandboxErrors && t.calcTraceResult.sandboxErrors.length > 0) {
-                        detailsStr += `  * NOTIERTE ZAHLENWERTE (ACHTUNG: FIKTIV DURCH RECHENFEHLER, KEINE PUNKTE GEBEN!): ${t.calcTraceResult.reachedTargets.join(', ')}\n`;
+                        detailsStr += `  * ` + setzeEin(text(calcTraceFiktiveWerte), '{{WERTE}}', t.calcTraceResult.reachedTargets.join(', ')) + `\n`;
                     } else {
                         detailsStr += `  * ERREICHTE MEILENSTEINE: ${t.calcTraceResult.reachedTargets.join(', ')}\n`;
                     }
@@ -175,8 +182,6 @@ export function buildCalcTraceEngineReport(tasksLayout: Task[]): string {
                 }
                 templateStr = templateStr.replace('</engine_status>', `${detailsStr}</engine_status>`);
 
-                templateStr = setzeEin(templateStr, '{{HYBRID_INSTRUCTION_BLOCK}}', mathHybridInstruction);
-                
                 calcTraceVorevaluierungBlock += `\n` + templateStr;
             }
         }

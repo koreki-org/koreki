@@ -56,6 +56,12 @@ Gemäß [Prompt Architecture V2](../../../docs/technical/prompt-architecture-v2.
 
 Neue oder geänderte Instruktionstexte gehören in die Content-Library, nicht als zusätzliche Template-Literale in die Engine — auch nicht "vorübergehend".
 
+**Der Code setzt Tatsachen ein, Anweisungen stehen in Vorlagen.** Aufgabennamen, Punktzahlen, Sandbox-Befunde darf der Code einsetzen; was das Modell *tun* soll, steht unter `src/prompts/`. Anlass (27.11.2026): Ein Satz im Engine-Bericht gab vier Monate lang Formelpunkte gegen die Regel des Skills. *(Wächter: `tests/unit/prompt-text-im-code-governance.test.ts`, Altfälle per Ratsche.)*
+
+**Eine Regel, ein Ort — und eine Landkarte.** Welche Vorlage wann geladen wird und auf welcher Schicht sie steht, steht in `src/prompts/README.md`. Wer eine Vorlage anlegt, verschiebt oder löscht, trägt das dort ein *(Wächter: `tests/unit/prompt-landkarte.test.ts`, auch gegen unbenutzte Vorlagen)*. Für Rechenaufgaben gilt: Tatsachen je Aufgabe im Code, Regeln einmal in `correction/rechenaufgaben.md`, Kulanz in den Skills.
+
+**Jede Prompt-Änderung ist im Abbild sichtbar.** `tests/unit/prompt-abbild.test.ts` hält den fertigen Prompt für feste Fälle fest. Wer eine Vorlage, einen Skill oder den Prompt-Aufbau ändert, erneuert das Abbild mit `npm run test:prompt-abbild:erneuern` und liest den Unterschied, bevor er committet — er ist die eigentliche Änderung.
+
 **Bausteine statt Kopien.** Eine Regel, die in mehreren Prompts gelten muss, steht genau einmal unter `src/prompts/core/default/bausteine/<name>.md` und wird mit `{{baustein:<name>}}` eingebunden (`src/lib/ai/prompt-bausteine.ts`). Wer eine Regel in einem Prompt ändert, prüft, ob ein paralleler Prompt dieselbe braucht — Musterlösung und Schülerarbeit sind die typischen Geschwister. *(Wächter: `tests/unit/prompt-baustein-governance.test.ts`, Liste `PFLICHT`. Details: `docs/technical/prompt-architecture-v2.md` §2.3.)*
 
 ## 8. Format- & Integritäts-Guards

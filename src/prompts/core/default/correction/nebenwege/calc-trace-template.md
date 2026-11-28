@@ -11,6 +11,4 @@
 - WENN Rechenfehler/Sandbox-Fehler vorliegen => ACHTUNG: Die volle Punktzahl ist VERBOTEN, selbst wenn das Endziel erreicht wurde (Mentale Reparatur)! Wende zwingend die untenstehenden Abzugsregeln für fiktive Ergebnisse an.
 - WENN "Endziel erreicht: NEIN" (ohne Sandbox-Fehler) => Vergib Teilpunkte aus dem Erwartungshorizont basierend auf den 'ERREICHTEN MEILENSTEINEN'.
 </teilpunkte_anweisung>
-
-{{HYBRID_INSTRUCTION_BLOCK}}
 </engine_vorevaluierung>

@@ -112,8 +112,9 @@ describe('CalcTrace-Kriterien: Zustaendigkeit richtet sich nach `source`', () =>
             ];
 
             const system = promptFor(criteria);
-            // Nur den Anforderungssatz betrachten — "criteriaScores" kommt auch im JSON-Schema vor.
-            const anforderung = system.split('Gib im Feld "criteriaScores" ausschliesslich')[1]?.split('\n')[0] ?? '';
+            // Je Aufgabe steht nur die Liste der zu beurteilenden Kriterien; die Regel dazu
+            // steht einmal in rechenaufgaben.md (27.11.2026).
+            const anforderung = system.split('Von dir zu beurteilen:')[1]?.split('\n')[0] ?? '';
 
             expect(anforderung).toContain('"formel"');
             expect(anforderung).not.toContain('"ergebnis"');
@@ -133,7 +134,7 @@ describe('CalcTrace-Kriterien: Zustaendigkeit richtet sich nach `source`', () =>
                 { id: 'ergebnis', label: 'Endergebnis erreicht', punktwert: 1, source: 'proofB', targetIndex: 0 },
             ];
 
-            expect(promptFor(criteria)).toContain('Gib keine "criteriaScores" zurueck');
+            expect(promptFor(criteria)).toContain('Von dir zu beurteilen: keines');
         });
 
         it('kuendigt genau das an, was die Punktevergabe spaeter zaehlt', () => {

@@ -3,10 +3,13 @@ import { groupCasesByTask } from '../grading-memory-utils';
 import { SKILL_REGISTRY } from '@/prompts/skills';
 import { PromptLibraryEntry, splitSkillSnippet } from './prompt-library';
 import { getAvailablePluginManifest } from '../grading/graph-generator';
-import { buildGraphEngineReport, buildCalcTraceEngineReport } from './engine-report';
+import { buildGraphEngineReport, buildCalcTraceEngineReport, rechenaufgabenKernFuer } from './engine-report';
 import type { GradingCriterion } from '../grading/calc-trace-types';
 import { logger } from '../logger';
-import { setzeEin, entschaerfeMarken } from '../prompt-placeholder';
+import { setzeEin, entschaerfeMarken, vorlagenText } from '../prompt-placeholder';
+import correctionAufgabenliste from '../../prompts/core/default/correction/aufgabenliste.md';
+import erfahrungsschatzKopf from '../../prompts/core/default/correction/erfahrungsschatz-kopf.md';
+import erfahrungsschatzOhneAufgabe from '../../prompts/core/default/correction/erfahrungsschatz-ohne-aufgabe.md';
 
 /**
  * Helper to determine whether deterministic PANG engine point awarding should be disabled (default true for custom tasks).
@@ -32,12 +35,6 @@ import correctionSystemDefault from '../../prompts/core/default/correction/syste
 import correctionUserDefault from '../../prompts/core/default/correction/user.md';
 import studentSimulatorSystemDefault from '../../prompts/student-simulator/system.md';
 import studentSimulatorUserDefault from '../../prompts/student-simulator/user.md';
-import mathFallbackInstruction from '../../prompts/core/default/correction/math-engine/fallback-instruction.md';
-import mathAutoInstruction from '../../prompts/core/default/correction/math-engine/auto-instruction.md';
-import mathHybridInstruction from '../../prompts/core/default/correction/math-engine/hybrid-instruction.md';
-import calcTraceTemplate from '../../prompts/core/default/correction/math-engine/calc-trace-template.md';
-import mathHybridHeader from '../../prompts/core/default/correction/math-engine/hybrid-header.md';
-import mathAutoHeader from '../../prompts/core/default/correction/math-engine/auto-header.md';
 import { TEMPERATURE_MINIMUM, TOP_P_DEFAULT } from './temperature-guidance';
 import { mitZeichenRegel } from './eintragungen';
 import { mitBausteinen } from './prompt-bausteine';
@@ -130,8 +127,9 @@ export function buildCorrectionPrompt(
 
     if (tasksLayout && Array.isArray(tasksLayout) && tasksLayout.length > 0) {
         const layoutText = tasksLayout.map(t => `- ${t.name} (Max: ${t.maxPoints} P)`).join('\n');
-        system += `\n\nACHTUNG: Du MUSST dich strikt an diese Aufgabenliste halten.\n\nStruktur:\n${layoutText}`;
-        // Dynamic Injection of mathematical-deterministic Graph Runner Vorevaluierung (PANG Architecture)
+        system += `\n\n${vorlagenText(correctionAufgabenliste)}\n${layoutText}`;
+        // Erst die Regeln fuer Rechenaufgaben (einmal), dann die Tatsachen je Aufgabe.
+        system += rechenaufgabenKernFuer(tasksLayout);
         system += buildGraphEngineReport(tasksLayout);
         system += buildCalcTraceEngineReport(tasksLayout);
     }
@@ -176,14 +174,7 @@ export function buildCorrectionPrompt(
             return block;
         };
 
-        examplesText = '\n\n### WICHTIGER PÄDAGOGISCHER ERFAHRUNGSSCHATZ (BENOTUNGS-REFERENZ):\n';
-        examplesText += 'Diese Beispiele zeigen dir, wie der Lehrer in der Vergangenheit bestimmte Typen von Fehlern bewertet hat. Sie dienen als Orientierung für deinen Bewertungsmaßstab (z. B. wie kulant oder streng du bei bestimmten Abweichungen sein sollst) und für die Formulierung deines Feedbacks.\n\n';
-        examplesText += 'RICHTLINIEN FÜR DIE ANWENDUNG:\n';
-        examplesText += '- Die Beispiele sind nach Aufgaben gruppiert. Bewertest du eine Aufgabe, ist ausschließlich die Gruppe mit genau diesem Aufgabennamen maßgeblich.\n';
-        examplesText += '- Beispiele aus der Gruppe einer anderen Aufgabe gelten für die aktuelle Aufgabe NICHT.\n';
-        examplesText += '- Nutze dieselben Kriterien und Abzugsprinzipien für ähnliche Fehler des Schülers.\n';
-        examplesText += '- Übernimm die pädagogischen Kernpunkte und Hinweise für dein Feedback, wenn der Schüler den gleichen konzeptionellen Fehler gemacht hat. Passe die Formulierung jedoch an die konkrete Schreibweise und die Variablen des aktuellen Schülers an.\n';
-        examplesText += '- Vermeide das blinde Kopieren von Werten (wie IP-Adressen oder Zahlen) aus anderen Aufgabenstellungen, wenn diese für die aktuelle Aufgabe nicht relevant sind.\n\n';
+        examplesText = `\n\n${vorlagenText(erfahrungsschatzKopf)}\n\n`;
 
         groups.forEach((group, groupIndex) => {
             examplesText += `<task_reference task="${group.taskName}">\n`;
@@ -195,7 +186,7 @@ export function buildCorrectionPrompt(
 
         if (unassigned.length > 0) {
             examplesText += '<unassigned_reference>\n';
-            examplesText += 'Diese Beispiele sind keiner konkreten Aufgabe zugeordnet. Nutze sie nur als allgemeinen Hinweis auf den Bewertungsmaßstab des Lehrers, nicht als verbindliche Punktevorgabe für eine bestimmte Aufgabe.\n\n';
+            examplesText += `${vorlagenText(erfahrungsschatzOhneAufgabe)}\n\n`;
             unassigned.forEach((item, index) => {
                 examplesText += renderExample(item, `allgemein-${index + 1}`, true);
             });

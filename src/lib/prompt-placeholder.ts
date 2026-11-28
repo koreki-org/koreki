@@ -50,6 +50,19 @@ export function setzeEin(vorlage: string, platzhalter: string, wert: string): st
 }
 
 /**
+ * Text einer Vorlage ohne den Zeilenumbruch am Dateiende.
+ *
+ * Vorlagen unter `src/prompts/` enden mit Zeilenumbruch, wie jede Textdatei.
+ * Wird eine Vorlage MITTEN in einen Prompt eingesetzt, setzt der Aufbau die
+ * Umbrueche selbst — sonst haengt es vom Editor ab, wie viele Leerzeilen das
+ * Modell sieht. Eingefuehrt beim Umzug der Anweisungen aus dem Code in Vorlagen
+ * (27.11.2026); das Prompt-Abbild hat bewiesen, dass sich dabei nichts aendert.
+ */
+export function vorlagenText(vorlage: string): string {
+    return vorlage.replace(/\s+$/, '');
+}
+
+/**
  * Die Marken, mit denen der Prompt Fremdtext einfasst.
  *
  * Sie stehen hier und nicht in prompt-builder.ts, damit `entschaerfeMarken` und

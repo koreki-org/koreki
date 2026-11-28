@@ -1,9 +1,8 @@
 import { buildCorrectionPrompt } from '../../src/lib/ai/prompt-builder';
 import type { Task } from '../../src/types';
-import hybridInstruction from '../../src/prompts/core/default/correction/math-engine/hybrid-instruction.md';
+import hybridInstruction from '../../src/prompts/core/default/correction/rechenaufgaben.md';
 import skillFormula from '../../src/prompts/skills/math-formula-concept.md';
 import skillUnits from '../../src/prompts/skills/math-substitution-units.md';
-import skillScratchpad from '../../src/prompts/skills/math-points-addition.md';
 import skillConsecutive from '../../src/prompts/skills/math-consecutive-errors.md';
 
 /**
@@ -37,6 +36,15 @@ describe('Hybrid-Anweisung: nur Engine-Semantik und Erwartungshorizont', () => {
         // und muss auch ohne aktive Skills gelten.
         expect(hybridInstruction).toContain('nachvollziehbare numerische Rechenkette genügt dafür vollständig');
         expect(hybridInstruction).toContain('symbolische Variablen-Gleichung darf dafür nicht verlangt werden');
+    });
+
+    it('grades the formula as written, not as inferred from the substitution', () => {
+        // Anlass 27.11.2026: Bei einer reinen Zahlenkette ohne jede Formel und bei einer Formel mit
+        // Einheitenzeichen statt Groesse gab das Modell den Formelpunkt fuer eine
+        // "Formelstruktur", die es selbst aus dem Einsetzen erschlossen hatte.
+        // Definition, keine Kulanz: gehoert in den Kern und gilt auch ohne aktive Skills.
+        expect(hybridInstruction).toContain('auch dann nicht, wenn links vom Gleichheitszeichen ein Formelzeichen steht');
+        expect(hybridInstruction).toContain('Bewerte die Formel so, wie sie dasteht');
     });
 
     it('caps the awarded points at the task maximum', () => {
@@ -90,6 +98,40 @@ describe('Die Anweisung erreicht beide CalcTrace-Pfade', () => {
         expect(system).toContain('nachvollziehbare numerische Rechenkette genügt dafür vollständig');
     });
 
+    it('attaches no blanket leniency to formula criteria', () => {
+        // Bis 27.11.2026 stand an jedem Formel-Kriterium "als ERFUELLT zu werten, wenn die
+        // mathematische Struktur stimmt" — und schlug die Formel-Regel des Skills, weil es
+        // naeher am Kriterium stand. Die Auslegung gehoert in den Skill, nicht in die Engine.
+        const system = buildSystem({
+            targetValue: 6,
+            gradingRubric: '1P Formel, 1P Ergebnis',
+            criteria: [
+                { id: 'formel', label: 'Formel korrekt', punktwert: 1, source: 'llm', targetIndex: 0 },
+                { id: 'ergebnis', label: 'Ergebnis erreicht', punktwert: 1, source: 'proofB', targetIndex: 0 }
+            ]
+        });
+
+        expect(system).toContain('Kriterium "formel"');
+        expect(system).not.toContain('mathematische Struktur stimmt');
+    });
+
+    it('appears once per prompt, not once per task', () => {
+        // Bis 27.11.2026 hing sie an JEDER Rechenaufgabe — bei vielen Rechenaufgaben
+        // entsprechend oft wortgleich, mehr als die Haelfte des Prompts.
+        const ziel = { targetValue: 6, gradingRubric: '1P Ergebnis', criteria: [{ id: 'ergebnis', label: 'Ergebnis', punktwert: 1, source: 'proofB', targetIndex: 0 }] };
+        const tasksLayout = ['Aufgabe 1', 'Aufgabe 2', 'Aufgabe 3'].map(name =>
+            ({ name, maxPoints: 1, calcTraceResult, targetGoal: ziel })) as unknown as Task[];
+        const system = buildCorrectionPrompt('Musterlösung', 'Schülerabgabe', tasksLayout).system;
+
+        expect(system.split('### Was die Engine feststellt').length - 1).toBe(1);
+        expect(system.split('STRUKTURIERTE BEWERTUNGSKRITERIEN FÜR').length - 1).toBe(3);
+    });
+
+    it('is absent when no task was evaluated by an engine', () => {
+        const system = buildCorrectionPrompt('Musterlösung', 'Schülerabgabe', [{ name: 'Aufgabe 1', maxPoints: 2 }] as unknown as Task[]).system;
+        expect(system).not.toContain('### Was die Engine feststellt');
+    });
+
     it('injects it on the legacy path', () => {
         const system = buildSystem({ targetValue: 6, gradingRubric: '1P für Rechenweg, 1P für Ergebnis' });
 
@@ -110,15 +152,32 @@ describe('MINT-Skills: nichts ist beim Aufräumen verlorengegangen', () => {
         expect(skillFormula).toContain('Mathematische Äquivalenz');
     });
 
+    it('treats a unit sign in place of a quantity as a wrong formula', () => {
+        // Gegenstueck zu den Formel-Synonymen — ohne diese Zeile wertete das Modell
+        // ein Einheitenzeichen als zulaessiges anderes Symbol (27.11.2026).
+        expect(skillFormula).toContain('Einheit statt Größe');
+        expect(skillFormula).toContain('Ein Einheitenzeichen ist kein Formel-Synonym');
+    });
+
     it('moves the unit-deduction limit into the substitution skill', () => {
         expect(skillUnits).toContain('Umfang des Einheiten-Abzugs');
         expect(skillUnits).toContain('höchstens die Punkte ab, die der Erwartungshorizont für das Ergebnis vorsieht');
         expect(skillUnits).toContain('Ausgangseinheit muss beibehalten werden');
     });
 
-    it('resolves the binding-versus-adjustable contradiction', () => {
-        // Vorher: "absolut bindend" im Skill gegen "didaktische Anpassungen" im Header.
-        expect(skillScratchpad).toContain('Sandbox-Feststellungen sind bindend, ihre Bewertung nicht');
-        expect(skillScratchpad).not.toContain('absolut bindend und dürfen nicht abgeändert werden');
+    it('keeps each rule for calculation tasks in exactly one place', () => {
+        // Bis 27.11.2026 standen "Summe exakt", "Sandbox bindend" und "Notizzettel vor
+        // Punkten" in drei bis vier Dateien. Der Notizzettel-Skill ist im Kern aufgegangen.
+        expect(hybridInstruction).toContain('[Kriterien-Bewertung]');
+        expect(hybridInstruction).toContain('keine Teilpunkte');
+        expect(skillConsecutive).not.toContain('pointsObtained');
+        expect(skillUnits).not.toContain('pointsObtained');
+        expect(skillFormula).not.toContain('pointsObtained');
+    });
+
+    it('counts a wrong unit at a substituted value as a substitution error', () => {
+        // 27.11.2026: Ein eingesetzter Wert mit mA statt A bekam den Einsetzpunkt, weil die Regel
+        // "Einheitenfehler betreffen nur das Ergebnis" auch auf eingesetzte Werte angewandt wurde.
+        expect(skillUnits).toContain('Nicht gemeint — Einheit an einem eingesetzten Wert');
     });
 });

@@ -4,7 +4,6 @@ import { parsePromptFile, PromptLibraryEntry } from '@/lib/ai/prompt-library';
 import consecutiveErrorsRaw from './math-consecutive-errors.md';
 import mathEquivalenceRaw from './math-formula-concept.md';
 import mathIsolatedGradingRaw from './math-substitution-units.md';
-import mathScratchpadRaw from './math-points-addition.md';
 import marksBayernRaw from './marks-bayern.md';
 import marksNrwRaw from './marks-nrw.md';
 import marksClassicRaw from './marks-classic.md';
@@ -21,7 +20,6 @@ export const SKILL_REGISTRY: Record<string, PromptLibraryEntry> = {
     'skill-consecutive-errors': parsePromptFile(consecutiveErrorsRaw),
     'skill-math-equivalence': parsePromptFile(mathEquivalenceRaw),
     'skill-math-isolated-grading': parsePromptFile(mathIsolatedGradingRaw),
-    'skill-math-scratchpad': parsePromptFile(mathScratchpadRaw),
     'skill-marks-bayern': parsePromptFile(marksBayernRaw),
     'skill-marks-nrw': parsePromptFile(marksNrwRaw),
     'skill-marks-classic': parsePromptFile(marksClassicRaw),

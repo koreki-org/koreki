@@ -202,7 +202,7 @@ describeFn('CalcTrace Determinism Tests (Layer 2)', () => {
     // Mirror the app's default skill profile for MINT tasks (see ModelSolutionCard.tsx:257/301).
     // Without this, the grading LLM has no Folgefehler-Unabhängigkeit guidance for '_formel'
     // criteria and incorrectly zeroes out unrelated formula points whenever ANY target has an error.
-    settings.activeSkillIds = ['skill-consecutive-errors', 'skill-math-equivalence', 'skill-math-isolated-grading', 'skill-math-scratchpad'];
+    settings.activeSkillIds = ['skill-consecutive-errors', 'skill-math-equivalence', 'skill-math-isolated-grading'];
 
     // Option C+ - Deep Dive Test: Force temperature to 0.0 for partial grading without touching source code
     const originalFetch = global.fetch;

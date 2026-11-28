@@ -46,7 +46,7 @@ graph TD
 | Modellzusätze | `src/prompts/core/specialized/<modellfamilie>/<schritt>/guard.md` |
 | Zusammensetzung | `src/lib/ai/prompt-builder.ts` |
 
-Die Schritte unter `core/default/` sind: `correction`, `analyze-and-clean`, `analyze-and-map`, `vision`, `anonymize`, `variable-extraction`, `calc-trace-generation`. Für gerechnete Aufgaben liegen Zusatzbausteine unter `correction/math-engine/`.
+Die Schritte unter `core/default/` sind: `correction`, `analyze-and-clean`, `analyze-and-map`, `vision`, `anonymize`, `variable-extraction`, `calc-trace-generation`. Für Rechenaufgaben gilt `correction/rechenaufgaben.md`; Rechengraph und Aufgaben ohne Kriterien nutzen `correction/nebenwege/`. Die vollständige Liste steht in `src/prompts/README.md`.
 
 ### Was es tatsächlich an Zusätzen gibt
 

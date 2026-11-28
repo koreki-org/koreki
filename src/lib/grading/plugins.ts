@@ -250,6 +250,7 @@ export const PLUGIN_MANIFEST: Record<string, Record<string, { signature: string;
     },
     calculateNetId: {
       signature: "network.calculateNetId(prevNetId, prevMask)",
+      // PROMPT-AUSNAHME: Werkzeugbeschreibung — gehoert zur Funktion wie ihre Parameter.
       description: "Berechnet die nächste Netz-ID. WICHTIG: Erwartet zwingend die VORHERIGE NETZ-ID (z.B. '172.16.0.0') als ersten Parameter und NIEMALS die Broadcast-Adresse!"
     },
     calculateBroadcast: {
