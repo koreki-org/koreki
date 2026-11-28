@@ -22,7 +22,8 @@ import {
   normalizeExpressionFormula,
   normalizeUnitString,
   parseTargetValues,
-  parseUnitsPerValue
+  parseUnitsPerValue,
+  zahlenwertBeiLueckenhaftenEinheiten
 } from './units';
 import { logger } from '@/lib/logger';
 import { stepHasSandboxError, istRechenschritt } from './criterion-source';
@@ -127,6 +128,16 @@ export function evaluateCalcTrace(
               comparisonValue = converted;
             }
           }
+        }
+
+        // Lueckenhafte Einheiten ("0.25 A * 1000", "12 V / 480"): Die Einheiten sind
+        // nicht pruefbar, also zaehlen nur die Zahlen — wie bei einer Rechnung ganz ohne
+        // Einheiten. Siehe `zahlenwertBeiLueckenhaftenEinheiten`.
+        const nurZahlen = isUnit && !isWithinTolerance(studentValue, comparisonValue, TOLERANCE)
+          ? zahlenwertBeiLueckenhaftenEinheiten(normalizedFormula, context)
+          : null;
+        if (nurZahlen !== null && isWithinTolerance(studentValue, nurZahlen, TOLERANCE)) {
+          comparisonValue = nurZahlen;
         }
 
         if (!isWithinTolerance(studentValue, comparisonValue, TOLERANCE)) {

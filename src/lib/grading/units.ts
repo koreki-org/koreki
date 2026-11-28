@@ -3,6 +3,7 @@ import { logger } from '@/lib/logger';
 import { isWithinTolerance } from './numeric-tolerance';
 import { toErrorMessage } from '../error-message';
 import type { UnitComparisonDetail } from './calc-trace-types';
+import type { MathNode } from 'mathjs';
 
 /**
  * Physikalische Einheiten in der Bewertung.
@@ -286,6 +287,73 @@ export function parseUnitsPerValue(unit: string | undefined, valueCount: number)
   }
   // Multiple units → pair by index
   return new Array(valueCount).fill(undefined).map((_, i) => parsed[i]);
+}
+
+/** Steht `name` in einer Formel fuer eine Einheit — nicht fuer eine Konstante wie `pi`? */
+function istEinheitensymbol(name: string): boolean {
+  if (name in (math as unknown as Record<string, unknown>)) return false;
+  return math.Unit.isValuelessUnit(name);
+}
+
+/**
+ * Zahlenwert einer Formel, deren Einheiten LUECKENHAFT sind — sonst `null`.
+ *
+ * Lueckenhaft heisst: Manche Zahlen tragen eine Einheit, mindestens eine nicht.
+ * Dann laesst sich die Rechnung nicht einheitengerecht auswerten:
+ * „0,25 A · 1000 = 250 mA“ ist die Schulschreibweise der Umrechnung, ergibt in
+ * mathjs aber 250 A. In „12 V / 480“ fehlt das Ω, mathjs liefert Volt. Wer die
+ * Einheiten durchgehend weglaesst, wird dagegen nur nach Zahlen geprueft. Eine
+ * Mischung strenger zu pruefen als gar keine Einheit hiesse, dem Schueler eine
+ * Grenze unserer Auswertung anzulasten (27.11.2026; Beispiele erfunden).
+ *
+ * Gerechnet wird deshalb nur mit den Zahlen: Jede Einheit zaehlt als 1, auch
+ * mit Vorsatz (mA wie A). Schrittverweise (`step_1`) zaehlen als Zahl ohne
+ * Einheit — der Kontext speichert sie so.
+ *
+ * Tragen ALLE Zahlen eine Einheit, kommt `null` zurueck: Dann ist die
+ * Einheitenpruefung vollstaendig moeglich und bleibt bindend (vertauschter
+ * Bruch Ω / V, nicht umgerechnete mA).
+ */
+export function zahlenwertBeiLueckenhaftenEinheiten(
+  formula: string,
+  context: Record<string, number>
+): number | null {
+  let wurzel: MathNode;
+  try {
+    wurzel = math.parse(formula);
+  } catch {
+    return null;
+  }
+
+  const einheiten = new Set<string>();
+  let zahlOhneEinheit = false;
+  const istEinheitHier = (n: MathNode): boolean =>
+    math.isSymbolNode(n) && !(n.name in context) && istEinheitensymbol(n.name);
+
+  wurzel.traverse((n, path, parent) => {
+    if (math.isSymbolNode(n)) {
+      if (parent && math.isFunctionNode(parent) && path === 'fn') return;
+      if (n.name in context) zahlOhneEinheit = true;
+      else if (istEinheitensymbol(n.name)) einheiten.add(n.name);
+      return;
+    }
+    if (math.isConstantNode(n) && typeof n.value === 'number') {
+      const traegtEinheit = !!parent && math.isOperatorNode(parent) && parent.implicit
+        && parent.args.some(istEinheitHier);
+      if (!traegtEinheit) zahlOhneEinheit = true;
+    }
+  });
+
+  if (!zahlOhneEinheit || einheiten.size === 0) return null;
+
+  const scope: Record<string, number> = { ...context };
+  einheiten.forEach(e => { scope[e] = 1; });
+  try {
+    const wert: unknown = math.evaluate(formula, scope);
+    return typeof wert === 'number' && Number.isFinite(wert) ? wert : null;
+  } catch {
+    return null;
+  }
 }
 
 export function convertBetweenUnits(value: number, fromUnit: string, toUnit: string): number | null {
