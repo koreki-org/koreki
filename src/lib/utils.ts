@@ -5,6 +5,7 @@ import { BatchFile } from '../types';
 import { downloadFile } from './file-utils';
 import { useBatchStore } from '@/hooks/store/useBatchStore';
 import { useDashboardStore } from '@/hooks/store/useDashboardStore';
+import { ohneBinaerdaten, packeScans, type ScanArt } from './sitzung-scans';
 
 const customTwMerge = extendTailwindMerge({
     classGroups: {
@@ -34,7 +35,9 @@ export async function exportSessionToJson(
         activeGradingMemoryName?: string;
         activeGradingMemoryCases?: any[];
     },
-    isStudentSolution: boolean = false
+    isStudentSolution: boolean = false,
+    /** Scans mitspeichern? s. `sitzung-scans.ts` (30.11.2026). */
+    scans: ScanArt = 'ohne'
 ): Promise<boolean> {
     const exportData: any = {
         version: '2.0',
@@ -50,16 +53,13 @@ export async function exportSessionToJson(
         // Es kommt direkt aus dem Store — der Weg ueber app.tsx waere der
         // einzige, der jene Datei vergroessern wuerde, und die steht unter der
         // Groessen-Ratsche. Vorbild: lib/skills/skill-persistence.ts.
-        protokoll: useBatchStore.getState().protokoll
+        protokoll: useBatchStore.getState().protokoll,
+        // Ohne Scans kein `await`: Der Weg bleibt synchron bis zum Herunterladen, wie bisher.
+        scans: scans === 'ohne' ? undefined : await packeScans(batchFiles, scans)
     };
 
-    const data = JSON.stringify(exportData, (key, value) => {
-        // Exclude large binary data/previews to keep the file small
-        if (key === 'previewDataUrls' || key === 'redactedDataUrls' || key === 'redactedDataUrl' || key === 'file' || key === 'files') {
-            return undefined;
-        }
-        return value;
-    }, 2);
+    // Vorschauen und Datei-Objekte nie; die Scans selbst stehen gepackt unter `scans`.
+    const data = JSON.stringify(exportData, ohneBinaerdaten(scans), 2);
     
     const now = new Date();
     const yyyy = now.getFullYear();

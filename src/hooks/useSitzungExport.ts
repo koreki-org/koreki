@@ -1,5 +1,6 @@
 import { exportSessionToJson } from '@/lib/utils';
 import type { BatchFile, Task } from '@/types';
+import type { ScanArt } from '@/lib/sitzung-scans';
 
 interface SitzungExportQuellen {
     batchFiles: BatchFile[];
@@ -29,7 +30,7 @@ interface SitzungExportQuellen {
  * Speichern-Dialog abbrechen; dann darf nichts verworfen werden.
  */
 export function useSitzungExport(q: SitzungExportQuellen) {
-    return (alsSchuelerloesung: boolean): Promise<boolean> => {
+    return (alsSchuelerloesung: boolean, scans: ScanArt = 'ohne'): Promise<boolean> => {
         let cases = undefined;
         try {
             const stored = localStorage.getItem('koreki_active_grading_memory_cases');
@@ -50,7 +51,8 @@ export function useSitzungExport(q: SitzungExportQuellen) {
                 activeGradingMemoryName: q.activeGradingMemoryName,
                 activeGradingMemoryCases: cases
             },
-            alsSchuelerloesung
+            alsSchuelerloesung,
+            scans
         );
     };
 }

@@ -13,6 +13,7 @@ import { useProcessingPipeline } from './file-processor/useProcessingPipeline';
 import { toErrorMessage, isRateLimitError } from '../lib/error-message';
 import { meldeFehler, meldeHinweis } from '@/lib/notify';
 import { listeWaehrendLaufGesperrt } from './file-processor/lauf-sperre';
+import { fehltVorschauDatei } from '../lib/sitzung-scans';
 
 export const useFileProcessor = (
     userData: any,
@@ -198,6 +199,8 @@ export const useFileProcessor = (
         ...state,
         ...actions,
         ...pipeline,
+        // „Vorschau vervollständigen“: nur, wo wirklich eine Datei fehlt — mit geschwaerzten Scans gespeicherte haben ihre Bilder.
+        fehlenDateien: batchFiles.length > 0 && batchFiles.some(fehltVorschauDatei),
         processSingleFile: pipeline.processSingleFile,
         processSingleOCR: pipeline.processSingleOCR,
         handlePDFTypeSelect,

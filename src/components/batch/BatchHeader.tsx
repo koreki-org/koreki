@@ -1,5 +1,5 @@
 import React from 'react';
-import { Loader2, PenLine, Brain, Save, Info } from 'lucide-react';
+import { Loader2, PenLine, Brain } from 'lucide-react';
 import { CardHeader, CardTitle } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { cn } from '@/lib/utils';
@@ -8,8 +8,10 @@ import { KorekiTooltip } from '../ui/KorekiTooltip';
 import { BatchHelpContent } from './BatchHelpContent';
 import { RechengraphHaken } from './parts/RechengraphHaken';
 import { PruefZaehler } from './parts/PruefZaehler';
+import { SpeichernMenue } from './parts/SpeichernMenue';
 import { AppSettings } from '../../types';
 import { useBatchStore } from '@/hooks/store/useBatchStore';
+import type { ScanArt } from '@/lib/sitzung-scans';
 
 interface BatchHeaderProps {
     credits: number;
@@ -28,8 +30,8 @@ interface BatchHeaderProps {
     hasFinishedFiles?: boolean;
     totalPossibleCredits?: number;
     isPureMode?: boolean;
-    onExportSL?: () => void;
-    onExportKoreki?: () => void;
+    onExportSL?: (scans?: ScanArt) => void;
+    onExportKoreki?: (scans?: ScanArt) => void;
 }
 
 export const BatchHeader: React.FC<BatchHeaderProps> = ({
@@ -186,24 +188,7 @@ export const BatchHeader: React.FC<BatchHeaderProps> = ({
                           */}
                         <RechengraphHaken disabled={loading} />
                         {(onExportKoreki || onExportSL) && (
-                            <div className="relative group flex items-center w-full sm:w-auto">
-                                <Button
-                                    variant="outline"
-                                    onClick={hasFinishedFiles ? onExportKoreki : onExportSL}
-                                    disabled={loading}
-                                    className="whitespace-nowrap shrink-0 w-full sm:w-auto"
-                                >
-                                    <Save size={14} />
-                                    <span>Korrektur speichern</span>
-                                    <Info size={14} className="opacity-60 shrink-0" />
-                                </Button>
-                                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 hidden group-hover:flex flex-col items-center z-50 animate-overlay-in pointer-events-none">
-                                    <div className="w-2.5 h-2.5 bg-card border-l border-t border-border rotate-45 -mb-1.5 z-40"></div>
-                                    <div className="bg-card border border-border px-3.5 py-2 rounded-2xl shadow-xl whitespace-nowrap text-xs font-bold text-primary">
-                                        Ohne PDFs (beim Öffnen nachladbar)
-                                    </div>
-                                </div>
-                            </div>
+                            <SpeichernMenue disabled={loading} onSpeichern={(scans) => (hasFinishedFiles ? onExportKoreki : onExportSL)?.(scans)} />
                         )}
                         <Button
                             data-testid="korrigieren"

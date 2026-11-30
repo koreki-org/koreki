@@ -16,6 +16,7 @@ import { erzeugeKorrekturEintraege } from '@/lib/ai-protocol';
 import { verknuepfeDateien, meldeVerknuepfung } from '@/lib/dateien-verknuepfen';
 import { istLesbaresDokument, istZipDatei, SCHUELERARBEIT_ENDUNGEN } from '@/lib/upload-dateiarten';
 import { listeWaehrendLaufGesperrt } from './lauf-sperre';
+import { mitGespeichertenScans } from '../../lib/sitzung-scans';
 
 export const useBatchActions = (
     state: any,
@@ -69,9 +70,8 @@ export const useBatchActions = (
             if (Array.isArray(data)) {
                 importedFiles = data;
             } else if (data) {
-                if (data.batchFiles) {
-                    importedFiles = data.batchFiles;
-                }
+                // Mit Scans gespeichert: Dateien zurueck an ihre Arbeiten (`sitzung-scans.ts`).
+                if (data.batchFiles) importedFiles = mitGespeichertenScans(data.batchFiles, data.scans);
                 if (data.modelSolution && setModelSolution) setModelSolution(data.modelSolution);
                 if (data.tasksLayout && setTasksLayout) setTasksLayout(data.tasksLayout);
                 // Aeltere .koreki-Dateien kennen das Feld nicht — dann bleibt der Rahmen leer.
@@ -82,13 +82,15 @@ export const useBatchActions = (
             useBatchStore.getState().protokollErsetzen(Array.isArray(data?.protokoll) ? data.protokoll : []);
 
             setBatchFiles(importedFiles);
+            // Wie nach „Dateien verknüpfen“: Vorschau bauen und Schwaerzung neu auftragen.
+            if (importedFiles.some(f => f.files?.length)) setTimeout(() => startExtraction(importedFiles, true), 100);
             setIsImportedSession(true);
             return data;
         } catch (err) {
             meldeFehler("Import fehlgeschlagen: " + toErrorMessage(err));
             return null;
         }
-    }, [setBatchFiles, setIsImportedSession, setModelSolution, setTasksLayout, setModelSolutionContext]);
+    }, [setBatchFiles, setIsImportedSession, setModelSolution, setTasksLayout, setModelSolutionContext, startExtraction]);
 
     /**
      * Nimmt Schuelerarbeiten an — per Klick ODER per Ablegen; welcher Weg es war,
@@ -275,15 +277,9 @@ export const useBatchActions = (
      * INDUSTRIAL RE-CORRECTION: Resets all 'done' and 'error' files to 'pending' to allow re-run with new prompts.
      */
     const onResetResults = useCallback(() => {
-        setBatchFiles((prev: BatchFile[]) => {
-            const next = prev.map(f => {
-                if (f.status === 'done' || f.status === 'error') {
-                    return { ...f, status: 'pending', result: null, grade: undefined, error: null, geprueft: undefined };
-                }
-                return f;
-            });
-            return next;
-        });
+        setBatchFiles((prev: BatchFile[]) => prev.map(f => (f.status === 'done' || f.status === 'error')
+            ? { ...f, status: 'pending', result: null, grade: undefined, error: null, geprueft: undefined }
+            : f));
     }, [setBatchFiles]);
 
     return {

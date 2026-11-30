@@ -13,6 +13,7 @@ import { DigitalSlipsModal } from './batch/DigitalSlipsModal';
 import { useBatchStatus } from '../hooks/useBatchStatus';
 import { useFokusArbeit, useAnsicht } from '../hooks/useFokusArbeit';
 import { EinrichtungLink } from './batch/parts/EinrichtungLink';
+import type { ScanArt } from '@/lib/sitzung-scans';
 
 /**
  * Industrial Batch Processor (Stage 11)
@@ -37,8 +38,8 @@ interface BatchProcessorProps {
     onSplit: (idx: number) => void;
     onRedact: (index: number) => void;
     onRemoveFile: (index: number) => void;
-    onExportKoreki: () => void;
-    onExportSL?: () => void;
+    onExportKoreki: (scans?: ScanArt) => void;
+    onExportSL?: (scans?: ScanArt) => void;
     onResetResults?: () => void;
     onRelinkFiles?: (files: File[]) => void;
     credits: number;

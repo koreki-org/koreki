@@ -61,7 +61,15 @@ Koreki speichert deine Korrektur nicht von selbst — schließt du das Programm,
 - **Korrektur speichern** unter **Alle Arbeiten** legt die Arbeiten mit allen Vorschlägen und deinen Änderungen als `.koreki`-Datei ab. Das geht jederzeit, auch vor dem Korrigieren — nur nicht, während gerade eine Bilderkennung oder Korrektur läuft.
 - **Speichern** an der Musterlösung legt nur die Musterlösung ab — praktisch, wenn du dieselbe Arbeit in einer Parallelklasse schreibst.
 
-PDFs und Fotos stecken nicht in der Datei, nur ihr erkannter Text. Brauchst du die Scans nach dem Öffnen wieder, lädst du sie über **Dateien verknüpfen** nach.
+### Mit oder ohne Scans {#scans}
+
+Hast du Scans oder Fotos geladen, fragt **Korrektur speichern**, was mit in die Datei soll. Neben jeder Wahl steht, wie groß die Datei wird:
+
+- **Ohne Scans** — nur Text, Vorschläge und deine Änderungen. Die Datei bleibt klein. Brauchst du die Scans nach dem Öffnen wieder, lädst du sie über **Dateien verknüpfen** nach.
+- **Mit geschwärzten Scans** — gibt es nur, wenn du geschwärzt hast. Die Seiten stehen so in der Datei, wie die KI sie gesehen hat: mit Balken. An das Original kommst du aus dieser Datei nicht mehr heran. Arbeiten ohne Schwärzung stehen im Original darin; wie viele das sind, steht dabei.
+- **Mit Original-Scans** — die Dateien so, wie du sie geladen hast, mit allem, was auf dem Blatt steht.
+
+In allen drei Fällen merkt sich Koreki, wo du geschwärzt hast. Öffnest du eine Datei mit Original-Scans oder lädst die Scans nach, werden die Balken wieder aufgetragen.
 
 Über **Öffnen** in der Seitenleiste oder auf der Startseite lädst du eine `.koreki`-Datei wieder.
 

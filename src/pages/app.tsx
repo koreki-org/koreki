@@ -226,7 +226,7 @@ export default function Home() {
                         }}
                         onRelinkFiles={fileProcessor.handleRelinkFiles}
                         isImportedSession={fileProcessor.isImportedSession}
-                        hasMissingFiles={fileProcessor.batchFiles.length > 0 && fileProcessor.batchFiles.some(f => !f?.files || f.files.length === 0)}
+                        hasMissingFiles={fileProcessor.fehlenDateien}
                         onShowHelp={() => modals.setShowHelp(true)}
                         onShowAiParams={() => modals.setShowAiParamsSettings(true)}
                         onShowGradingMemory={() => setShowGradingMemory(true)}
@@ -395,8 +395,8 @@ export default function Home() {
                                 onExportStudents={() => exportStudentSummaries(fileProcessor.batchFiles.filter(f => f.status === 'done' && f.result).map(mapToStudentResult))}
                                 onExportIndividual={() => exportIndividualFeedbacks(fileProcessor.batchFiles.filter(f => f.status === 'done' && f.result).map(mapToStudentResult))}
                                 onExportPDFs={(mode) => void exportIndividualPDFs(fileProcessor.batchFiles.filter(f => f.status === 'done' && f.result).map(mapToStudentResult), mode)}
-                                onExportKoreki={() => exportiereSitzung(false)}
-                                onExportSL={() => exportiereSitzung(true)}
+                                onExportKoreki={(scans) => exportiereSitzung(false, scans)}
+                                onExportSL={(scans) => exportiereSitzung(true, scans)}
                                 onToggleSelect={fileProcessor.onToggleSelect}
                                 onToggleType={fileProcessor.onToggleType}
                                 onUpdateText={fileProcessor.onUpdateText}
