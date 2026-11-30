@@ -62,10 +62,13 @@ export const BatchHeader: React.FC<BatchHeaderProps> = ({
     // nutzt — auch für die Analyse der Musterlösung. Die Aufschrift sagt, was läuft.
     const laufArt = useBatchStore((state) => state.laufFortschritt?.art);
     const musterLaeuft = useBatchStore((state) => state.musterFortschritt !== null);
+    // Ohne Lauf-Art bleibt nur das Laden von Arbeiten (`startExtraction`: Hochladen,
+    // Scans nachladen, Oeffnen mit Scans). Bis 30.11.2026 stand dann „Korrektur
+    // abbrechen“ da, obwohl nichts korrigiert wurde.
     const abbruchText = musterLaeuft ? 'Analyse abbrechen'
         : laufArt === 'korrektur' ? 'Korrektur abbrechen'
         : laufArt === 'texterkennung' || ocrCreditsRequired > 0 ? 'Erkennung abbrechen'
-        : 'Korrektur abbrechen';
+        : 'Laden abbrechen';
     // Geschuetztes Leerzeichen: "(2 Credits)" bricht nie zwischen Zahl und Wort um.
     const kosten = (n: number) => zeigtCredits(isPureMode) ? ` (${n} Credits)` : '';
 
