@@ -154,7 +154,9 @@ export function useCorrectionRun({
                     result: data,
                     grade: calculateGrade(data.overallMatchPercentage),
                     inferenceDuration: duration,
-                    error: null // Clear previous errors on success
+                    error: null, // Clear previous errors on success
+                    // Neue Vorschlaege: Was die Lehrkraft geprueft hat, ist nicht mehr da.
+                    geprueft: undefined
                 };
                 return next;
             });

@@ -27,7 +27,7 @@ import { kulanzPunkte } from './kulanz';
  *    Nummer der Arbeit, nie der Name.
  */
 
-export type ProtokollEreignis = 'bewertung' | 'korrektur' | 'fehler' | 'bestaetigt';
+export type ProtokollEreignis = 'bewertung' | 'korrektur' | 'fehler' | 'bestaetigt' | 'geprueft' | 'ungeprueft';
 
 export interface ProtokollEintrag {
     zeit: string;
@@ -207,6 +207,25 @@ export function erzeugeBestaetigungsEintrag(
     };
 }
 
+/**
+ * Die Lehrkraft markiert eine Arbeit als geprueft — oder nimmt es zurueck.
+ *
+ * Freiwillig und je Arbeit (30.11.2026). Die Sammelbestaetigung vor dem Export
+ * (`erzeugeBestaetigungsEintrag`) bleibt fuer alle, die nicht einzeln markieren.
+ */
+export function erzeugeGeprueftEintrag(
+    schuelerNr: number,
+    geprueft: boolean,
+    settings?: AppSettings
+): ProtokollEintrag {
+    return {
+        ...grundgeruest(schuelerNr, ermittleHerkunft(settings || {}), geprueft ? 'geprueft' : 'ungeprueft'),
+        aufgabe: geprueft ? 'Arbeit von der Lehrkraft als geprüft markiert' : 'Markierung „geprüft“ zurückgenommen',
+        maxPunkte: null,
+        punkte: null
+    };
+}
+
 function alsZeile(e: ProtokollEintrag): string {
     const punkte = e.punkte === null ? '—' : `${e.punkte}${e.maxPunkte === null ? '' : `/${e.maxPunkte}`}`;
     const teile = [
@@ -218,7 +237,8 @@ function alsZeile(e: ProtokollEintrag): string {
     ];
     if (e.ereignis === 'korrektur') teile.push(`(KI-Vorschlag: ${e.punkteVorher ?? '—'})`);
     if (e.kulanz) teile.push(`(davon Kulanz: +${e.kulanz})`);
-    if (e.ereignis !== 'bestaetigt') teile.push(`${e.anbieter}/${e.modell}`);
+    // Entscheidungen der Lehrkraft tragen keinen Anbieter — die KI war nicht beteiligt.
+    if (!['bestaetigt', 'geprueft', 'ungeprueft'].includes(e.ereignis)) teile.push(`${e.anbieter}/${e.modell}`);
     teile.push(`v${e.appVersion}`);
     if (typeof e.dauerMs === 'number') teile.push(`${e.dauerMs}ms`);
     if (e.fehler) teile.push(`Fehler: ${e.fehler}`);

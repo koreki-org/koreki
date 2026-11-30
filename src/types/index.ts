@@ -202,6 +202,12 @@ export interface BatchFile {
     studentLastName?: string;
     status: 'pending' | 'processing' | 'done' | 'error';
     result: Analysis | null;
+    /**
+     * Die Lehrkraft hat diese Arbeit als geprueft markiert (30.11.2026) —
+     * freiwillig, fuer den Ueberblick. Ein neuer Korrekturlauf loescht es
+     * (`useCorrectionRun`), s. `geprueft.ts`.
+     */
+    geprueft?: boolean;
     error: string | null;
     grade?: string;
     documentType?: 'typed' | 'scanned' | 'unknown';

@@ -6,6 +6,7 @@ import { useBatchStore } from '@/hooks/store/useBatchStore';
 import { alsProtokolltext, erzeugeBestaetigungsEintrag } from '@/lib/ai-protocol';
 import { downloadFile } from '@/lib/file-utils';
 import { askConfirmation } from '@/lib/confirm-dialog';
+import { exportRueckfrage } from '@/lib/geprueft';
 
 interface ExportToolbarProps {
     onExportTeacher: () => void;
@@ -49,17 +50,21 @@ export const ExportToolbar: React.FC<ExportToolbarProps> = ({
      * der Anbieter jeden Blick der Lehrkraft mitschreibt. Ein neuer
      * Korrekturlauf setzt die Bestaetigung zurueck.
      */
+    //
+    // Seit 30.11.2026 kennt die Frage die freiwilligen Haken „Geprüft“ je Arbeit
+    // (`exportRueckfrage`): Sind alle gesetzt, entfaellt sie — die Lehrkraft hat
+    // es Arbeit fuer Arbeit bestaetigt, und das Protokoll haelt jede einzeln
+    // fest. Sind es nur einige, nennt sie, wie viele fehlen.
     const mitBestaetigung = (aktion: () => void) => async () => {
         if (!bestaetigt) {
-            const weiter = await askConfirmation({
-                title: 'Bewertungen bestätigen',
-                message: `Du exportierst die Bewertungen von ${anzahlArbeiten} ${anzahlArbeiten === 1 ? 'Arbeit' : 'Arbeiten'}. Bitte bestätige, dass du sie geprüft hast — die Verantwortung für die Noten liegt bei dir.`
-            });
-            if (!weiter) return;
-
             const store = useBatchStore.getState();
+            const frage = exportRueckfrage(store.batchFiles);
+            if (frage !== null) {
+                const weiter = await askConfirmation({ title: 'Bewertungen bestätigen', message: frage });
+                if (!weiter) return;
+                store.protokollAnhaengen([erzeugeBestaetigungsEintrag(anzahlArbeiten)]);
+            }
             store.setBewertungenBestaetigt(true);
-            store.protokollAnhaengen([erzeugeBestaetigungsEintrag(anzahlArbeiten)]);
         }
         aktion();
     };

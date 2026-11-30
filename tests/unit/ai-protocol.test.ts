@@ -3,6 +3,7 @@ import {
     erzeugeKorrekturEintraege,
     erzeugeFehlerEintrag,
     erzeugeBestaetigungsEintrag,
+    erzeugeGeprueftEintrag,
     alsProtokolltext,
     type PunktStand
 } from '@/lib/ai-protocol';
@@ -99,6 +100,17 @@ describe('Protokoll der KI-Laeufe', () => {
         expect(eintraege).toHaveLength(1);
         expect(eintraege[0]).toMatchObject({ punkte: 2.5, punkteVorher: 2, kulanz: 0.5 });
         expect(alsProtokolltext(eintraege)).toContain('(davon Kulanz: +0.5)');
+    });
+
+    it('haelt „geprüft“ je Arbeit fest — ohne Anbieter, die KI war nicht beteiligt', () => {
+        const an = erzeugeGeprueftEintrag(4, true, settings);
+        const aus = erzeugeGeprueftEintrag(4, false, settings);
+        expect(an).toMatchObject({ ereignis: 'geprueft', schuelerNr: 4, punkte: null });
+        expect(aus.ereignis).toBe('ungeprueft');
+        const text = alsProtokolltext([an, aus]);
+        expect(text).toContain('Schüler #4');
+        expect(text).toContain('als geprüft markiert');
+        expect(text).not.toContain('mistral/');
     });
 
     it('haelt Fehllaeufe fest', () => {

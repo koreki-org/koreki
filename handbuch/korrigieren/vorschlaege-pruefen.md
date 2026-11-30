@@ -20,6 +20,17 @@ Jede Arbeit beginnt bei der ersten Aufgabe. Willst du lieber aufgabenweise prüf
 Wirkt ein Vorschlag daneben, bewerte die Aufgabe von Hand. Lässt du so lange neu korrigieren, bis dir das Ergebnis gefällt, hast du keine zweite Meinung — nur eine, die zu deiner passt.
 :::
 
+## Als geprüft markieren {#geprueft}
+
+Bist du mit einer Arbeit fertig, klicke oben rechts auf **Als geprüft markieren**. Koreki springt dann zur nächsten Arbeit, die du noch nicht markiert hast. Ein Klick auf **Geprüft** nimmt die Markierung zurück.
+
+- Unter **Alle Arbeiten** steht, wie weit du bist, zum Beispiel „12 von 28 geprüft“. In der Liste und in der Seitenleiste tragen geprüfte Arbeiten einen Haken.
+- Die Markierung wird mit **Korrektur speichern** mitgespeichert. Nach dem Öffnen machst du da weiter, wo du warst.
+- Jede Markierung steht mit Uhrzeit im Protokoll. So kannst du später zeigen, dass du jede Arbeit selbst durchgesehen hast.
+- Lässt du neu korrigieren, sind die Markierungen weg — es gibt dann neue Vorschläge.
+
+Das Markieren ist freiwillig. Wer es nicht nutzt, bestätigt vor dem Export einmal für alle Arbeiten.
+
 ## Punkte ändern und Kulanz {#kulanz}
 
 Mit **−** und **+** neben den Punkten änderst du die Punkte einer Aufgabe in halben Schritten, höchstens bis zur Höchstpunktzahl. Weichst du vom Vorschlag ab, steht daneben klein, was die KI vorgeschlagen hat, zum Beispiel **KI: 2 P**.

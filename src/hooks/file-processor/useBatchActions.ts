@@ -278,7 +278,7 @@ export const useBatchActions = (
         setBatchFiles((prev: BatchFile[]) => {
             const next = prev.map(f => {
                 if (f.status === 'done' || f.status === 'error') {
-                    return { ...f, status: 'pending', result: null, grade: undefined, error: null };
+                    return { ...f, status: 'pending', result: null, grade: undefined, error: null, geprueft: undefined };
                 }
                 return f;
             });

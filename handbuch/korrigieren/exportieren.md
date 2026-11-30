@@ -4,6 +4,8 @@ Wenn du die Vorschläge geprüft hast, gibt es drei Wege, die Ergebnisse aus Kor
 
 ::: info Einmal bestätigen
 Vor dem ersten Export fragt Koreki: *„Bitte bestätige, dass du sie geprüft hast — die Verantwortung für die Noten liegt bei dir.“* Die Bestätigung gilt, bis du neu korrigieren lässt.
+
+Hast du jede Arbeit einzeln als **geprüft** markiert (siehe [Vorschläge prüfen](/korrigieren/vorschlaege-pruefen#geprueft)), entfällt die Frage. Hast du nur einige markiert, nennt sie, wie viele noch fehlen.
 :::
 
 In allen Exporten stehen wieder die **echten Namen** — Koreki ersetzt sie nur, solange die KI arbeitet.

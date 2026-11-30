@@ -7,6 +7,7 @@ import { isLocalInstance, zeigtCredits } from '@/lib/env-context';
 import { KorekiTooltip } from '../ui/KorekiTooltip';
 import { BatchHelpContent } from './BatchHelpContent';
 import { RechengraphHaken } from './parts/RechengraphHaken';
+import { PruefZaehler } from './parts/PruefZaehler';
 import { AppSettings } from '../../types';
 import { useBatchStore } from '@/hooks/store/useBatchStore';
 
@@ -81,6 +82,7 @@ export const BatchHeader: React.FC<BatchHeaderProps> = ({
                     Alle Arbeiten
                     <BatchHelpContent />
                 </CardTitle>
+                <PruefZaehler />
             </div>
             
             {/* OCR Strategy Toggle (Mistral -> Qwen Override for High Accuracy / Slower Correction) */}

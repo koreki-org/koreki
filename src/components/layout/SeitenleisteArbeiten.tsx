@@ -1,5 +1,5 @@
 import React from 'react';
-import { Loader2 } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { cn } from '@/lib/utils';
 import { useBatchStore } from '@/hooks/store/useBatchStore';
@@ -39,7 +39,10 @@ export const SeitenleisteArbeiten: React.FC = () => {
                 >
                     {f.status === 'processing'
                         ? <Loader2 size={12} className="animate-spin text-primary shrink-0" />
-                        : <span className={cn("w-2 h-2 rounded-full shrink-0", punktFarbe(f))} aria-hidden="true" />}
+                        : f.status === 'done' && f.geprueft
+                            // Geprueft (30.11.2026): Haken statt Punkt — so sieht man in der Leiste, wie weit man ist.
+                            ? <Check size={12} className="text-success shrink-0" aria-label="Geprüft" />
+                            : <span className={cn("w-2 h-2 rounded-full shrink-0", punktFarbe(f))} aria-hidden="true" />}
                     <span className="truncate">{f.name}</span>
                     {f.grade && <span className="ml-auto text-xs text-muted-foreground">{f.grade}</span>}
                 </Button>

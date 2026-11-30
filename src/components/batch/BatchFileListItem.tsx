@@ -1,7 +1,7 @@
 import React from 'react';
 import { 
     CheckCircle, AlertCircle, AlertTriangle, ChevronRight, Scissors, 
-    Trash2, Highlighter, Loader2
+    Trash2, Highlighter, Loader2, Check
 } from 'lucide-react';
 import { BatchFile, Task, AppSettings } from '../../types';
 import { Button } from '../ui/Button';
@@ -15,6 +15,7 @@ import { BatchItemStatusSummary } from './parts/BatchItemStatusSummary';
 import { BatchItemRunActions } from './parts/BatchItemRunActions';
 import { MobileViewSelector } from './parts/MobileViewSelector';
 import { FokusNavigation } from './parts/FokusNavigation';
+import { GeprueftKnopf } from './parts/GeprueftKnopf';
 import { useOllamaToken } from '@/hooks/useOllamaToken';
 import { LAUF_SPERRE_HINWEIS } from '@/hooks/file-processor/lauf-sperre';
 
@@ -158,6 +159,12 @@ export const BatchFileListItem: React.FC<BatchFileListItemProps> = (props) => {
                             {item.pageCount && item.pageCount > 1 && <Button variant="outline" size="icon" disabled={loading} title={loading ? LAUF_SPERRE_HINWEIS : undefined} aria-label="Aufteilen" onClick={(e) => { e.stopPropagation(); onSplit(idx); }} className="h-8 w-8 text-primary border-primary/20 bg-primary/10 hover:bg-primary hover:text-white transition-all"><Scissors size={14}/></Button>}
                             {item.documentType === 'scanned' && <Button variant="outline" size="icon" onClick={(e) => { e.stopPropagation(); onRedact(idx); }} className="h-8 w-8 text-primary border-primary/20 bg-primary/5 hover:bg-primary hover:text-white transition-all rounded-lg"><Highlighter size={14}/></Button>}
                         </>
+                    )}
+                    {isDone && fokusModus && <GeprueftKnopf idx={idx} item={item} />}
+                    {isDone && !fokusModus && item.geprueft && (
+                        <span className="hidden sm:flex items-center gap-1 text-xs text-success" title="Als geprüft markiert">
+                            <Check size={14} /> Geprüft
+                        </span>
                     )}
                     {isDone && (
                         <div className="flex items-center gap-2">
