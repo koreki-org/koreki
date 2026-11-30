@@ -20,6 +20,20 @@ Jede Arbeit beginnt bei der ersten Aufgabe. Willst du lieber aufgabenweise prüf
 Wirkt ein Vorschlag daneben, bewerte die Aufgabe von Hand. Lässt du so lange neu korrigieren, bis dir das Ergebnis gefällt, hast du keine zweite Meinung — nur eine, die zu deiner passt.
 :::
 
+## Punkte ändern und Kulanz {#kulanz}
+
+Mit **−** und **+** neben den Punkten änderst du die Punkte einer Aufgabe in halben Schritten, höchstens bis zur Höchstpunktzahl. Weichst du vom Vorschlag ab, steht daneben klein, was die KI vorgeschlagen hat, zum Beispiel **KI: 2 P**.
+
+Sobald deine Punkte über dem Vorschlag liegen, erscheint daneben das Häkchen **Kulanz**, schon angehakt. Alles über dem Vorschlag der KI gilt dann als Kulanz. Korrigierst du dagegen einen Fehler der KI, nimm den Haken heraus. Der Haken bleibt draußen, auch wenn du danach weiter erhöhst.
+
+Ist **Kulanz** angehakt:
+
+- Die Punkte erscheinen farbig, so siehst du beim Blättern, wo Kulanz drin ist.
+- Im Feedback für die Schülerin oder den Schüler steht unter der Aufgabe zum Beispiel „+0,5 P aus Kulanz“ — im PDF, auf den Slips und in der Excel-Liste. So hält niemand die Antwort für voll richtig.
+- Im Protokoll steht die Kulanz als eigene Angabe, getrennt von einer Korrektur des Vorschlags.
+
+Senkst du die Punkte wieder auf den Vorschlag oder darunter, verschwindet das Häkchen, und die Kulanz entfällt. Gib Kulanz in gleichen Fällen allen gleich — Koreki merkt sich nicht, wo du sie schon gegeben hast.
+
 ## Was die Hinweise bedeuten
 
 - **„Bitte prüfen“** — Koreki war sich bei diesem Vorschlag unsicher. Sieh hier besonders genau hin.

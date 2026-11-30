@@ -8,6 +8,7 @@ import { KI_HINWEIS_FUSSZEILE, pdfKennzeichnung } from './ai-disclosure';
 
 import { cleanDidacticalMarks, formatMarkdownTableForPDF, stripPangBlock } from './pdf-utils';
 import { bindeSchriftEin, ladePdfSchrift, PdfSchriftdaten } from './pdf-font';
+import { mitKulanzZeile } from './kulanz';
 
 /**
  * Was `jspdf-autotable` und jsPDF zur Laufzeit anhaengen, aber nicht deklarieren.
@@ -110,7 +111,7 @@ const generateStudentPDF = (
                 }
                 tableData.push([
                     displayName,
-                    formatMarkdownTableForPDF(stripPangBlock(toSafeString(task.feedback || '-')))
+                    formatMarkdownTableForPDF(mitKulanzZeile(stripPangBlock(toSafeString(task.feedback || '-')), task))
                 ]);
             } else {
                 // List subtasks
@@ -121,7 +122,7 @@ const generateStudentPDF = (
                     }
                     tableData.push([
                         displayName,
-                        formatMarkdownTableForPDF(stripPangBlock(toSafeString(task.feedback || '-')))
+                        formatMarkdownTableForPDF(mitKulanzZeile(stripPangBlock(toSafeString(task.feedback || '-')), task))
                     ]);
                 });
 

@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { BatchFile, Task, AppSettings } from '../types';
 import { groupTasksByMain } from '../lib/task-utils';
 import { reiterNachWechsel } from '../lib/aufgaben-reiter';
+import { mitNeuenPunkten } from '../lib/kulanz';
 import { useBatchState } from './file-processor/useBatchState';
 import { useBatchStore } from './store/useBatchStore';
 import { isLocalInstance } from '../lib/env-context';
@@ -166,13 +167,14 @@ export const useBatchStatus = (
     }, [showConfirm, onExtractOCR, onProcess, onResetResults, CONFIRM_TEXT]);
 
     // --- Review Handlers ---
-    const handleReviewPointChange = useCallback((idx: number, taskName: string, points: number) => {
+    // `kulanz` setzt den Kulanz-Schalter; ohne Angabe bleibt er (s. `mitNeuenPunkten`).
+    const handleReviewPointChange = useCallback((idx: number, taskName: string, points: number, kulanz?: boolean) => {
         const item = batchFiles[idx];
         // Ohne Aufgabenliste gibt es nichts zu aendern — `tasks` ist optional,
         // weil eine Analyse ohne erkannte Aufgaben zurueckkommen kann.
         if (!item?.result?.tasks) return;
         const newTasks = item.result.tasks.map(t =>
-            t.name === taskName ? { ...t, pointsObtained: points } : t
+            t.name === taskName ? mitNeuenPunkten(t, points, kulanz) : t
         );
         onUpdateText(idx, item.fileText || '', newTasks);
     }, [batchFiles, onUpdateText]);
@@ -190,7 +192,7 @@ export const useBatchStatus = (
         const item = batchFiles[idx];
         if (!item?.result?.tasks) return;
         const newTasks = item.result.tasks.map(t =>
-            t.name === taskName ? { ...t, pointsObtained: points, feedback } : t
+            t.name === taskName ? { ...mitNeuenPunkten(t, points, false), feedback } : t
         );
         onUpdateText(idx, item.fileText || '', newTasks);
     }, [batchFiles, onUpdateText]);

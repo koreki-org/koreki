@@ -11,6 +11,8 @@ interface PointInputProps {
     className?: string;
     /** Whether to show the "/ {maxPoints}" part. Default is false. */
     showMaxPoints?: boolean;
+    /** Farbe der Zahl statt `text-foreground` — z. B. Kulanz (`KulanzSchalter`). */
+    zahlKlasse?: string;
 }
 
 /**
@@ -30,12 +32,15 @@ export const PointInput: React.FC<PointInputProps> = ({
     onChange,
     disabled = false,
     className,
-    showMaxPoints = false
+    showMaxPoints = false,
+    zahlKlasse
 }) => {
     const handleAdjust = (delta: number) => {
         if (disabled) return;
         const current = typeof value === 'number' ? value : 0;
-        onChange(Math.max(0, current + delta));
+        // Nie ueber die Hoechstpunktzahl — mit „+“ kam man bis 30.11.2026 darueber hinaus.
+        const oben = maxPoints === undefined ? current + delta : Math.min(maxPoints, current + delta);
+        onChange(Math.max(0, oben));
     };
 
     const schritt = "h-full w-6 grid place-items-center text-muted-foreground hover:text-foreground hover:bg-foreground/5 focus-visible:outline-none focus-visible:bg-foreground/10 transition-colors disabled:opacity-40 disabled:hover:bg-transparent";
@@ -64,11 +69,11 @@ export const PointInput: React.FC<PointInputProps> = ({
                     onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
                     disabled={disabled}
                     aria-label="Punkte"
-                    className="w-8 h-full p-0 border-0 rounded-none bg-transparent text-center text-sm font-semibold tabular-nums text-foreground no-spinners focus-visible:ring-0 focus-visible:ring-offset-0"
+                    className={cn("w-8 h-full p-0 border-0 rounded-none bg-transparent text-center text-sm font-semibold tabular-nums no-spinners focus-visible:ring-0 focus-visible:ring-offset-0", zahlKlasse ?? "text-foreground")}
                 />
                 <button
                     type="button"
-                    disabled={disabled}
+                    disabled={disabled || (maxPoints !== undefined && value >= maxPoints)}
                     onClick={() => handleAdjust(0.5)}
                     aria-label="Einen halben Punkt mehr"
                     className={schritt}

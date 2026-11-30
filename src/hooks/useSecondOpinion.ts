@@ -32,7 +32,7 @@ interface SecondOpinionParams {
     tasksLayout: Task[];
     /** `UNSET` ist kein Betriebsmodus, den der Orchestrator kennt — dann `undefined`. */
     appMode: 'PURE' | 'STANDARD' | 'TRIAL' | undefined;
-    handleReviewPointChange: (idx: number, name: string, pts: number) => void;
+    handleReviewPointChange: (idx: number, name: string, pts: number, kulanz?: boolean) => void;
     handleReviewFeedbackChange: (idx: number, name: string, fb: string) => void;
     handleReviewPointAndFeedbackChange?: (idx: number, name: string, pts: number, fb: string) => void;
 }
@@ -54,7 +54,8 @@ export function useSecondOpinion({
         if (handleReviewPointAndFeedbackChange) {
             handleReviewPointAndFeedbackChange(idx, activeDoubleCheckTask.name, points, feedback);
         } else {
-            handleReviewPointChange(idx, activeDoubleCheckTask.name, points);
+            // Die Zweitmeinung zu uebernehmen ist keine Kulanz (s. `mitNeuenPunkten`).
+            handleReviewPointChange(idx, activeDoubleCheckTask.name, points, false);
             handleReviewFeedbackChange(idx, activeDoubleCheckTask.name, feedback);
         }
     };

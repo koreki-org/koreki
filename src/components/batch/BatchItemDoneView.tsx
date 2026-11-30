@@ -22,7 +22,7 @@ interface BatchItemDoneViewProps {
     onSetActiveGroupName: (name: string) => void;
     groupedTasks: Record<string, Task[]>;
     getConfidenceColor: (conf?: number) => string;
-    handleReviewPointChange: (idx: number, name: string, pts: number) => void;
+    handleReviewPointChange: (idx: number, name: string, pts: number, kulanz?: boolean) => void;
     handleReviewFeedbackChange: (idx: number, name: string, fb: string) => void;
     handleReviewPointAndFeedbackChange?: (idx: number, name: string, pts: number, fb: string) => void;
     showScan: boolean;

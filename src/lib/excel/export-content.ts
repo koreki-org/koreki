@@ -3,6 +3,7 @@ import JSZip from 'jszip';
 import { downloadFile } from '../file-utils';
 import { StudentResult } from './types';
 import { downloadWorkbook, schreibeWorkbook } from './utils';
+import { mitKulanzZeile } from '../kulanz';
 
 /** Eine Zeile des Feedback-Blatts. */
 export interface FeedbackZeile {
@@ -54,7 +55,7 @@ export const baueFeedbackZeilen = (r: StudentResult): FeedbackZeile[] => {
         'KI-Expertise': index === 0 ? expertise : '',
         'Gesamtfeedback': index === 0 ? gesamt : '',
         'Aufgabe': task.name || `Aufgabe ${index + 1}`,
-        'Feedback zur Aufgabe': task.feedback || ''
+        'Feedback zur Aufgabe': mitKulanzZeile(task.feedback || '', task)
     }));
 };
 

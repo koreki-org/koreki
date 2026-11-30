@@ -85,6 +85,22 @@ describe('Protokoll der KI-Laeufe', () => {
         expect(erzeugeKorrekturEintraege(1, vorher, nachher, settings)).toHaveLength(0);
     });
 
+    it('nennt als KI-Vorschlag den Wert der KI, nicht den vorigen Stand der Lehrkraft', () => {
+        // Zweites Aendern: vorher 3 (schon von der Lehrkraft), KI hatte 2 vorgeschlagen.
+        const vorher: PunktStand[] = [{ name: 'Aufgabe 1', pointsObtained: 3, maxPoints: 4, kiPunkte: 2 }];
+        const nachher: PunktStand[] = [{ name: 'Aufgabe 1', pointsObtained: 3.5, maxPoints: 4, kiPunkte: 2 }];
+        expect(erzeugeKorrekturEintraege(1, vorher, nachher, settings)[0].punkteVorher).toBe(2);
+    });
+
+    it('haelt Kulanz fest — auch wenn nur der Schalter umgelegt wird', () => {
+        const vorher: PunktStand[] = [{ name: 'Aufgabe 1', pointsObtained: 2.5, maxPoints: 4, kiPunkte: 2 }];
+        const nachher: PunktStand[] = [{ name: 'Aufgabe 1', pointsObtained: 2.5, maxPoints: 4, kiPunkte: 2, kulanz: true }];
+        const eintraege = erzeugeKorrekturEintraege(1, vorher, nachher, settings);
+        expect(eintraege).toHaveLength(1);
+        expect(eintraege[0]).toMatchObject({ punkte: 2.5, punkteVorher: 2, kulanz: 0.5 });
+        expect(alsProtokolltext(eintraege)).toContain('(davon Kulanz: +0.5)');
+    });
+
     it('haelt Fehllaeufe fest', () => {
         const eintrag = erzeugeFehlerEintrag(5, settings, 'Zeitüberschreitung');
         expect(eintrag).toMatchObject({ ereignis: 'fehler', schuelerNr: 5, punkte: null });

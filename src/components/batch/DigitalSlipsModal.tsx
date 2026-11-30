@@ -4,6 +4,7 @@ import { QRCodeCanvas } from 'qrcode.react';
 import { jsPDF } from 'jspdf';
 import { BatchFile } from '../../types';
 import { FeedbackData, encodeFeedback } from '@/lib/distribution';
+import { mitKulanzZeile } from '@/lib/kulanz';
 import { stripPangBlock } from '@/lib/pdf-utils';
 import { downloadFile } from '@/lib/file-utils';
 import { bindeSchriftEin, ladePdfSchrift } from '@/lib/pdf-font';
@@ -180,7 +181,7 @@ export const DigitalSlipsModal: React.FC<DigitalSlipsModalProps> = ({ isOpen, on
                                     overallFeedback: stripPangBlock(file.result?.overallFeedback || ''),
                                     tasks: tasks.map(t => ({
                                         id: t.name || 'Aufgabe',
-                                        feedback: stripPangBlock(t.feedback || ''),
+                                        feedback: mitKulanzZeile(stripPangBlock(t.feedback || ''), t),
                                         points: Number(t.pointsObtained || 0),
                                         maxPoints: Number(t.maxPoints || 0)
                                     })),

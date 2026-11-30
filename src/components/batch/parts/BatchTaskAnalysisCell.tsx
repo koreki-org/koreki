@@ -8,6 +8,7 @@ import Dropdown from '@/components/ui/Dropdown';
 import { BatchFile, Task } from '../../../types';
 import { VertrauensChip } from './VertrauensChip';
 import { ZuordnungsHinweis } from './ZuordnungsHinweis';
+import { KulanzSchalter, KiVorschlag, KULANZ_FARBE } from './KulanzSchalter';
 import { useTaskReviewActions } from '@/hooks/useTaskReviewActions';
 import { useSecondOpinion } from '@/hooks/useSecondOpinion';
 import { schuelerAntwort } from '@/lib/schueler-antwort';
@@ -34,7 +35,7 @@ interface BatchTaskAnalysisCellProps {
     tasksLayout: Task[];
     studentSections: string[];
     getConfidenceColor: (conf?: number) => string;
-    handleReviewPointChange: (idx: number, name: string, pts: number) => void;
+    handleReviewPointChange: (idx: number, name: string, pts: number, kulanz?: boolean) => void;
     handleReviewFeedbackChange: (idx: number, name: string, fb: string) => void;
     /** Zustand aus dem gemeinsamen Hook — nicht je Zelle neu aufgebaut. */
     aktionen: ReturnType<typeof useTaskReviewActions>;
@@ -81,13 +82,16 @@ export const BatchTaskAnalysisCell: React.FC<BatchTaskAnalysisCellProps> = ({
                         <span className="hidden sm:inline">{taskName}</span>
                     </span>
                     <VertrauensChip vertrauen={confidence} getConfidenceColor={getConfidenceColor} />
-                    <div className="ml-auto pl-2 pr-3 mr-1 border-r border-border">
+                    <div className="ml-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1 min-w-0 pl-2 pr-3 mr-1 border-r border-border">
+                        {aiResult && <KiVorschlag task={aiResult} />}
                         <PointInput
                             value={Number(aiResult?.pointsObtained ?? 0)}
                             maxPoints={Number(task.maxPoints || 0)}
                             onChange={(val) => handleReviewPointChange(idx, taskName, val)}
                             showMaxPoints={true}
+                            zahlKlasse={aiResult?.kulanz ? KULANZ_FARBE.zahl : undefined}
                         />
+                        {aiResult && <KulanzSchalter task={aiResult} onUmschalten={(an) => handleReviewPointChange(idx, taskName, Number(aiResult.pointsObtained ?? 0), an)} />}
                     </div>
                 </>}
                 value={aiResult?.feedback || ''} aiNotes={aiResult?.correctionNotes}

@@ -1,4 +1,5 @@
 import type { AppSettings } from '@/types';
+import { kulanzPunkte } from './kulanz';
 
 /**
  * Protokoll der KI-Bewertungen.
@@ -37,6 +38,8 @@ export interface ProtokollEintrag {
     punkte: number | null;
     /** Nur bei 'korrektur': der Wert, den die KI vorgeschlagen hatte. */
     punkteVorher?: number | null;
+    /** Nur bei 'korrektur': davon als Kulanz gekennzeichnet (s. `kulanz.ts`). */
+    kulanz?: number;
     anbieter: string;
     modell: string;
     appVersion: string;
@@ -54,6 +57,8 @@ export interface PunktStand {
     name?: string;
     pointsObtained?: number | string;
     maxPoints?: number | string;
+    kiPunkte?: number;
+    kulanz?: boolean;
 }
 
 function alsZahl(wert: number | string | undefined): number | null {
@@ -163,13 +168,18 @@ export function erzeugeKorrekturEintraege(
         if (!alt) continue;
         const punkteNeu = alsZahl(neu.pointsObtained);
         const punkteAlt = alsZahl(alt.pointsObtained);
-        if (punkteNeu === punkteAlt) continue;
+        // Auch das blosse Umschalten der Kulanz ist eine Entscheidung der Lehrkraft.
+        if (punkteNeu === punkteAlt && !!neu.kulanz === !!alt.kulanz) continue;
+        const kulanz = kulanzPunkte(neu);
         eintraege.push({
             ...grundgeruest(schuelerNr, herkunft, 'korrektur'),
             aufgabe: neu.name || '—',
             maxPunkte: alsZahl(neu.maxPoints) ?? alsZahl(alt.maxPoints),
             punkte: punkteNeu,
-            punkteVorher: punkteAlt
+            // Der Vorschlag der KI, nicht der letzte Stand: Bis 30.11.2026 stand hier
+            // nach dem zweiten Aendern der eigene vorige Wert als „KI-Vorschlag“.
+            punkteVorher: neu.kiPunkte ?? punkteAlt,
+            ...(kulanz > 0 ? { kulanz } : {})
         });
     }
     return eintraege;
@@ -207,6 +217,7 @@ function alsZeile(e: ProtokollEintrag): string {
         punkte
     ];
     if (e.ereignis === 'korrektur') teile.push(`(KI-Vorschlag: ${e.punkteVorher ?? '—'})`);
+    if (e.kulanz) teile.push(`(davon Kulanz: +${e.kulanz})`);
     if (e.ereignis !== 'bestaetigt') teile.push(`${e.anbieter}/${e.modell}`);
     teile.push(`v${e.appVersion}`);
     if (typeof e.dauerMs === 'number') teile.push(`${e.dauerMs}ms`);

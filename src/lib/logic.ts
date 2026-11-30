@@ -82,6 +82,14 @@ export interface Task {
     predictedPluginDomain?: string | null;
     sandboxBypassed?: boolean;
     /**
+     * Die Punkte, die die KI vorgeschlagen hat — gemerkt beim ersten Aendern durch
+     * die Lehrkraft (`mitNeuenPunkten` in `kulanz.ts`). Ohne Angabe gilt
+     * `pointsObtained` als Vorschlag.
+     */
+    kiPunkte?: number;
+    /** Die Lehrkraft hat die Punkte ueber dem Vorschlag als Kulanz gekennzeichnet. */
+    kulanz?: boolean;
+    /**
      * Die KI hat diese Aufgabe unter einem gekuerzten oder erweiterten Namen
      * geliefert; die Zuordnung war eindeutig, soll aber angesehen werden. Gesetzt
      * von `findeKiAufgabe` in Zuordnung und Bewertung.
