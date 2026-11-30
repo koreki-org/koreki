@@ -12,7 +12,7 @@ import { VertrauensChip } from '@/components/batch/parts/VertrauensChip';
  * den es nicht gab.
  *
  * Seit dem 12.10.2026 meldet sich der Chip laut nur, wenn es etwas zu pruefen
- * gibt ("Bitte prüfen"). Sichere Werte stehen seit dem 23.10.2026 leise in
+ * gibt ("KI unsicher", bis 30.11.2026 "Bitte prüfen"). Sichere Werte stehen seit dem 23.10.2026 leise in
  * Grau da; fehlende zeigen weiterhin nichts.
  */
 describe('VertrauensChip', () => {
@@ -37,7 +37,7 @@ describe('VertrauensChip', () => {
     it('bittet bei mittleren Werten um Pruefung, in Gelb', () => {
         const el = chip(72);
 
-        expect(el?.textContent).toContain('Bitte prüfen');
+        expect(el?.textContent).toContain('KI unsicher');
         expect(el?.className).toContain('warning');
         expect(el).toHaveAttribute('title', expect.stringContaining('72'));
     });
@@ -45,7 +45,7 @@ describe('VertrauensChip', () => {
     it('zeigt eine GENANNTE Null weiterhin rot', () => {
         const el = chip(0);
 
-        expect(el?.textContent).toContain('Bitte prüfen');
+        expect(el?.textContent).toContain('KI unsicher');
         expect(el?.className).toContain('destructive');
     });
 });

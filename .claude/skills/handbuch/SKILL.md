@@ -36,7 +36,7 @@ Wer einen **sichtbaren Ablauf oder eine Beschriftung** ändert, prüft das passe
 | Bereich der App | Kapitel |
 | :--- | :--- |
 | Musterlösung, Upload, Alle Arbeiten, Bilderkennung, Schwärzen | `korrigieren/ablauf.md`, `datenschutz/namen.md` |
-| Prüfansicht, Öffnen und Blättern, „Bitte prüfen“, KI-Vertrauen | `korrigieren/vorschlaege-pruefen.md` |
+| Prüfansicht, Öffnen und Blättern, „KI unsicher“, KI-Vertrauen, Kulanz | `korrigieren/vorschlaege-pruefen.md` |
 | Export-Leiste, Slips, `.koreki` | `korrigieren/exportieren.md` |
 | Expertise, Skills, Erfahrungsschatz, Intelligenz (alle vier Familien) | `bewertung/index.md` |
 | KI-Setup, Ollama, Mittwald, Mistral | `erste-schritte/ki-verbinden.md`, `probleme/index.md` |

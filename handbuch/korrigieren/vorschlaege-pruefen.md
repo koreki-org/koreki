@@ -36,7 +36,7 @@ Senkst du die Punkte wieder auf den Vorschlag oder darunter, verschwindet das H�
 
 ## Was die Hinweise bedeuten
 
-- **„Bitte prüfen“** — Koreki war sich bei diesem Vorschlag unsicher. Sieh hier besonders genau hin.
+- **„KI unsicher“** — die KI hat sich bei diesem Vorschlag selbst als unsicher eingeschätzt. Sieh hier besonders genau hin. Das heißt nicht, dass die übrigen Vorschläge stimmen: Prüfen musst du jede Arbeit. Neben den Aufgaben führt ein Knopf direkt zu den unsicheren.
 - **„KI-Vertrauen“** — wie sicher sich die KI selbst einschätzt. Das ist eine Selbstauskunft, keine gemessene Trefferquote. Auch ein hoher Wert ersetzt deinen Blick nicht.
 
 ## Was du aus den Vorschlägen nicht ablesen kannst

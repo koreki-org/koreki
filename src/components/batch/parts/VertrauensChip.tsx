@@ -49,7 +49,9 @@ export const VertrauensChip: React.FC<VertrauensChipProps> = ({ vertrauen, getCo
             )}
         >
             <div className={cn("w-1.5 h-1.5 rounded-full", getConfidenceColor(vertrauen))} />
-            Bitte prüfen
+            {/* Tatsache statt Aufforderung (30.11.2026): „Bitte prüfen“ klang, als
+                muesse NUR hier geprueft werden. Gegenstueck: „KI-Vertrauen 93 %“. */}
+            KI unsicher
         </div>
     );
 };

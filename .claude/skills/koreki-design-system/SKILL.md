@@ -49,7 +49,7 @@ Koreki soll aussehen wie ein Werkzeug, dem eine Schulleitung Schülerarbeiten an
 | Ergebnis der KI | Vorschlag | Bewertung, automatische Korrektur |
 | Texterkennung | Texterkennung | OCR (höchstens einmal in Klammern) |
 | Liste der geladenen Arbeiten | Alle Arbeiten | Stapelverarbeitung, Batch, Stapel (als Bezeichnung) |
-| Hinweis geringer Sicherheit | „Bitte prüfen" | Konfidenz, Review empfohlen |
+| Hinweis geringer Sicherheit (unter 90 %) | „KI unsicher" (Tatsache, seit 30.11.2026) | Konfidenz, Review empfohlen, „Bitte prüfen" (klang, als müsse nur dort geprüft werden) |
 | Eigene Korrektur als `.koreki` sichern / wieder laden | Speichern / Öffnen (wie in Word) | Exportieren, Importieren, Sitzung laden |
 | Ergebnisse an andere (Liste, Feedbacks, Slips) | Exportieren | Speichern |
 | Selbstauskunft der KI (ab 90 %, grau) | „KI-Vertrauen 95 %" | Konfidenz, „95 % sicher" (klingt nach gemessener Trefferquote) |

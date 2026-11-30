@@ -13,7 +13,7 @@ import type { BatchFile } from '../../types';
  *
  * Ein Klick oeffnet die Arbeit auf der ganzen Flaeche.
  * Der Punkt sagt dasselbe wie die Zeile im Stapel: gruen fertig, gelb
- * "Bitte prüfen", rot Fehler, grau noch offen.
+ * "KI unsicher", rot Fehler, grau noch offen.
  */
 const punktFarbe = (f: BatchFile): string => {
     if (f.status === 'error') return 'bg-destructive';

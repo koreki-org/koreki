@@ -90,7 +90,7 @@ Oft ist ein markiertes Wort trotzdem richtig gelesen. Dann musst du nicht jede M
 
 Die Wörter davor bleiben stehen, ebenso andere Kennzeichen wie [GESTRICHEN]. Rückgängig machen lässt sich das nicht.
 
-Entferne die Markierungen erst, wenn du die Stellen angesehen hast. Bleibt eine stehen, ist der Vorschlag zu dieser Aufgabe in der Regel als **„Bitte prüfen“** gekennzeichnet. Nach dem Entfernen gibt es diesen Hinweis nicht mehr.
+Entferne die Markierungen erst, wenn du die Stellen angesehen hast. Bleibt eine stehen, ist der Vorschlag zu dieser Aufgabe in der Regel als **„KI unsicher“** gekennzeichnet. Nach dem Entfernen gibt es diesen Hinweis nicht mehr.
 
 ## 4. Korrigieren lassen {#korrigieren}
 

@@ -11,7 +11,7 @@ import { kannKulanz, kiVorschlag, weichtVomVorschlagAb } from '@/lib/kulanz';
  * Gruen (Andreas, 30.11.2026, an Bildern gegen Violett und Bernstein): In der
  * Schule korrigiert die Zweitkorrektur in Gruen — und hier ueberstimmt die
  * Lehrkraft den Vorschlag der KI. Bernstein schied aus, es ist die Farbe von
- * „Bitte prüfen“ direkt daneben.
+ * „KI unsicher“ direkt daneben.
  */
 export const KULANZ_FARBE = { zahl: 'text-success', haken: 'accent-success' } as const;
 

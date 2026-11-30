@@ -51,7 +51,7 @@ export const BatchDoneHeader: React.FC<BatchDoneHeaderProps> = ({
 
     /*
      * Seit dem 12.10.2026 eine einzige Zeile: links die Aufgaben, rechts
-     * "Bitte prüfen" und der Scan-Umschalter. Vorher standen darueber eine
+     * "KI unsicher" und der Scan-Umschalter. Vorher standen darueber eine
      * Zeile "KI-Korrektur Review", die nichts tat, und zwei Trennlinien — fuenf
      * Kopfzeilen, bevor die erste Zeile Schuelertext kam.
      */
@@ -79,7 +79,7 @@ export const BatchDoneHeader: React.FC<BatchDoneHeaderProps> = ({
                             }}
                             className="h-8 px-3 text-xs text-warning bg-warning/10 hover:bg-warning/20 shadow-none gap-1.5 max-w-[260px] truncate"
                         >
-                            <AlertTriangle size={12} className="shrink-0" /> Bitte prüfen: {lowConfidenceTasks[0].name}
+                            <AlertTriangle size={12} className="shrink-0" /> KI unsicher: {lowConfidenceTasks[0].name}
                         </Button>
                     ) : (
                         // Mehrere Treffer: fixer Trigger-Footprint statt N Buttons in der Reihe -
@@ -93,7 +93,7 @@ export const BatchDoneHeader: React.FC<BatchDoneHeaderProps> = ({
                                     className="bg-warning/10 text-warning border-transparent h-8 px-3 gap-1.5 rounded-lg cursor-pointer"
                                 >
                                     <AlertTriangle size={12} className="text-warning" />
-                                    {lowConfidenceTasks.length} Aufgaben: Bitte prüfen
+                                    KI unsicher bei {lowConfidenceTasks.length} Aufgaben
                                     <ChevronDown size={12} className="text-warning" />
                                 </Badge>
                             }

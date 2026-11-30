@@ -161,9 +161,12 @@ export const BatchFileListItem: React.FC<BatchFileListItemProps> = (props) => {
                     )}
                     {isDone && (
                         <div className="flex items-center gap-2">
-                            {reviewRecommended && (
+                            {/* Nur in der Liste, nicht in der Kopfzeile der offenen Arbeit: Dort
+                                stand es zum dritten Mal und las sich wie „diese ja, die anderen
+                                nicht“ (30.11.2026). Den Weg zur Aufgabe zeigt der Sprungknopf. */}
+                            {reviewRecommended && !fokusModus && (
                                 <Badge className="hidden sm:flex bg-warning/10 text-warning border-warning/20 h-7 px-3 text-xs font-medium tracking-tight gap-1.5 shadow-sm rounded-lg">
-                                    <AlertTriangle size={12} className="text-warning" /> Bitte prüfen
+                                    <AlertTriangle size={12} className="text-warning" /> KI unsicher
                                 </Badge>
                             )}
                             <div className="flex items-center gap-3">
