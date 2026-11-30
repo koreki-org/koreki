@@ -6,7 +6,7 @@ import { useTaskReviewActions } from '@/hooks/useTaskReviewActions';
 import { useSecondOpinion } from '@/hooks/useSecondOpinion';
 import { BatchDoneHeader } from './parts/BatchDoneHeader';
 import { BatchPanelKopf } from './parts/BatchPanelKopf';
-import { BatchScanViewer } from './parts/BatchScanViewer';
+import { BatchScanViewer, zeigtGeschwaerztenScan } from './parts/BatchScanViewer';
 import { BatchSolutionTaskCell } from './parts/BatchSolutionTaskCell';
 import { BatchTaskAnalysisCell } from './parts/BatchTaskAnalysisCell';
 import { SecondOpinionDrawer } from './parts/SecondOpinionDrawer';
@@ -110,7 +110,7 @@ export const BatchItemDoneView: React.FC<BatchItemDoneViewProps> = (props) => {
                 <div className={linkeZelle}>
                     <BatchPanelKopf
                         icon={<FileText size={14} className="text-muted-foreground" />}
-                        titel={showScan ? "Original-Scan der Schülerlösung" : "Erkannte Schülerlösung"}
+                        titel={showScan ? (zeigtGeschwaerztenScan(item) ? "Geschwärzter Scan der Schülerlösung" : "Original-Scan der Schülerlösung") : "Erkannte Schülerlösung"}
                         seite="left"
                         focusedPanel={focusedPanel}
                         onToggleFocus={setFocusedPanel}

@@ -15,6 +15,13 @@ import { cn } from '@/lib/utils';
  * Oberflaeche nach dem Schwaerzen weiter das ungeschwaerzte Bild.
  */
 
+/**
+ * Zeigt die Anzeige die geschwaerzten Seiten? EINE Bedingung fuer Bild und
+ * Ueberschrift — bis 30.11.2026 stand ueber geschwaerzten Seiten „Original-Scan“.
+ */
+export const zeigtGeschwaerztenScan = (item: BatchFile): boolean =>
+    !!item.isRedacted && !!item.redactedDataUrls && item.redactedDataUrls.length > 0;
+
 interface BatchScanViewerProps {
     item: BatchFile;
     previewUrl: string | null;
@@ -25,7 +32,7 @@ interface BatchScanViewerProps {
 export const BatchScanViewer: React.FC<BatchScanViewerProps> = ({ item, previewUrl, className }) => (
     <div className={cn("flex-1 border border-border rounded-xl bg-card overflow-hidden relative shadow-sm h-[80vh] md:h-[600px] transition-all duration-300", className)}>
         <div className="w-full h-full overflow-auto custom-scrollbar bg-background/50 flex flex-col items-center">
-            {item.isRedacted && item.redactedDataUrls && item.redactedDataUrls.length > 0 ? (
+            {zeigtGeschwaerztenScan(item) && item.redactedDataUrls ? (
                 item.redactedDataUrls.map((url, pIdx) => (
                     <img key={pIdx} src={url} alt={`Geschwärzter Scan Seite ${pIdx + 1}`} className="w-full h-auto object-contain p-1 border-b border-border last:border-0 shadow-sm" />
                 ))
