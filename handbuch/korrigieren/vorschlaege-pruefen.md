@@ -35,6 +35,8 @@ Das Markieren ist freiwillig. Wer es nicht nutzt, bestätigt vor dem Export einm
 
 Mit **−** und **+** neben den Punkten änderst du die Punkte einer Aufgabe in halben Schritten, höchstens bis zur Höchstpunktzahl. Weichst du vom Vorschlag ab, steht daneben klein, was die KI vorgeschlagen hat, zum Beispiel **KI: 2 P**.
 
+**Kulanz** ist für Grenzfälle gedacht: Eine Antwort liegt nach der Musterlösung knapp unter einer Punktstufe, du gibst aber aus pädagogischen Gründen trotzdem mehr, etwa weil der Gedanke erkennbar stimmt, aber ungenau formuliert ist.
+
 Sobald deine Punkte über dem Vorschlag liegen, erscheint daneben das Häkchen **Kulanz**, schon angehakt. Alles über dem Vorschlag der KI gilt dann als Kulanz. Korrigierst du dagegen einen Fehler der KI, nimm den Haken heraus. Der Haken bleibt draußen, auch wenn du danach weiter erhöhst.
 
 Ist **Kulanz** angehakt:
