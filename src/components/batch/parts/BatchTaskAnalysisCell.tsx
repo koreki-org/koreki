@@ -82,16 +82,21 @@ export const BatchTaskAnalysisCell: React.FC<BatchTaskAnalysisCellProps> = ({
                         <span className="hidden sm:inline">{taskName}</span>
                     </span>
                     <VertrauensChip vertrauen={confidence} getConfidenceColor={getConfidenceColor} />
-                    <div className="ml-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1 min-w-0 pl-2 pr-3 mr-1 border-r border-border">
+                    <div className="ml-auto flex items-center gap-2 pl-2 pr-3 mr-1 border-r border-border">
                         {aiResult && <KiVorschlag task={aiResult} />}
-                        <PointInput
-                            value={Number(aiResult?.pointsObtained ?? 0)}
-                            maxPoints={Number(task.maxPoints || 0)}
-                            onChange={(val) => handleReviewPointChange(idx, taskName, val)}
-                            showMaxPoints={true}
-                            zahlKlasse={aiResult?.kulanz ? KULANZ_FARBE.zahl : undefined}
-                        />
-                        {aiResult && <KulanzSchalter task={aiResult} onUmschalten={(an) => handleReviewPointChange(idx, taskName, Number(aiResult.pointsObtained ?? 0), an)} />}
+                        {/* Punktefeld und Kulanz in EINEM Behaelter: Reicht der Platz nicht,
+                            bricht Kulanz um und steht dann buendig unter dem Punktefeld —
+                            nicht irgendwo rechts (Andreas, 30.11.2026). */}
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <PointInput
+                                value={Number(aiResult?.pointsObtained ?? 0)}
+                                maxPoints={Number(task.maxPoints || 0)}
+                                onChange={(val) => handleReviewPointChange(idx, taskName, val)}
+                                showMaxPoints={true}
+                                zahlKlasse={aiResult?.kulanz ? KULANZ_FARBE.zahl : undefined}
+                            />
+                            {aiResult && <KulanzSchalter task={aiResult} onUmschalten={(an) => handleReviewPointChange(idx, taskName, Number(aiResult.pointsObtained ?? 0), an)} />}
+                        </div>
                     </div>
                 </>}
                 value={aiResult?.feedback || ''} aiNotes={aiResult?.correctionNotes}

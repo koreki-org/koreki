@@ -19,7 +19,7 @@ export const KULANZ_FARBE = { zahl: 'text-success', haken: 'accent-success' } as
 export const KiVorschlag: React.FC<{ task: Task }> = ({ task }) => {
     if (!weichtVomVorschlagAb(task)) return null;
     return (
-        <span className="text-xs text-muted-foreground tabular-nums whitespace-nowrap" title="Vorschlag der KI">
+        <span className="shrink-0 text-xs text-muted-foreground tabular-nums whitespace-nowrap" title="Vorschlag der KI">
             KI: {kiVorschlag(task).toLocaleString('de-DE')} P
         </span>
     );

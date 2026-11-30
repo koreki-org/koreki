@@ -30,8 +30,10 @@ export const VertrauensChip: React.FC<VertrauensChipProps> = ({ vertrauen, getCo
     if (vertrauen >= VERTRAUEN_SCHWELLE) {
         return (
             <span
-                title="So sicher war sich die KI nach eigener Einschätzung — keine gemessene Trefferquote."
-                className="text-xs text-muted-foreground tabular-nums whitespace-nowrap"
+                title={`KI-Vertrauen ${vertrauen} % — so sicher war sich die KI nach eigener Einschätzung, keine gemessene Trefferquote.`}
+                // Darf als Einziges in der Kopfzeile kuerzer werden („KI-Vertr…“): Bei
+                // schmalen Spalten schob es sonst „/ 6 P“ unter den Stift (30.11.2026).
+                className="min-w-0 truncate text-xs text-muted-foreground tabular-nums whitespace-nowrap"
             >
                 KI-Vertrauen {vertrauen} %
             </span>
