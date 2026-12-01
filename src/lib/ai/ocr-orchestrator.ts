@@ -13,6 +13,17 @@ import { DEFAULT_OPENAI_COMPATIBLE_MODEL } from './provider-connection';
  * Industrial Parallel Architecture (Tier-1 Safe Concurrency: 2)
  */
 export async function performOCRRequest(
+    ...args: Parameters<typeof performOCRSeiten>
+): Promise<string> {
+    return (await performOCRSeiten(...args)).join('\n\n');
+}
+
+/**
+ * Wie `performOCRRequest`, aber der Text je Seite einzeln (01.12.2026): Daraus
+ * findet die Pruefansicht die Scan-Seite einer Aufgabe (`lib/seite-fuer-aufgabe`).
+ * Dieselben Anbieter-Aufrufe — nur das Zusammenkleben entfaellt.
+ */
+export async function performOCRSeiten(
     bufferOrBuffers: string | string[],
     mimeType: string,
     isRedacted: boolean,
@@ -22,7 +33,7 @@ export async function performOCRRequest(
     pageCount?: number,
     isComplex?: boolean,
     signal?: AbortSignal
-): Promise<string> {
+): Promise<string[]> {
     const buffers = Array.isArray(bufferOrBuffers) ? bufferOrBuffers : [bufferOrBuffers];
 
     if (appMode === 'PURE') {
@@ -89,7 +100,7 @@ export async function performOCRRequest(
             }
         });
 
-        const fullText = pageResults.join('\n\n');
+        const seiten = pageResults.map(t => t ?? '');
 
         // Billing for PURE mode (Ping only, no data) - Skipped on Local/Desktop to prevent Network/CSP errors
         // und bei lokalem Ollama: dieselbe Bedingung wie im ai-orchestrator.
@@ -108,7 +119,7 @@ export async function performOCRRequest(
             }).catch(e => logger.error("Billing ping failed", e));
         }
 
-        return fullText;
+        return seiten;
     } else {
         const res = await apiClient.fetch('/api/extract-image', {
             method: 'POST',
@@ -125,6 +136,7 @@ export async function performOCRRequest(
         });
         const extractData = await res.json();
         if (!res.ok) throw new Error(extractData.error || 'Fehler bei der OCR-Bilderkennung');
-        return extractData.text;
+        // Aeltere Server liefern nur den Gesamttext — dann eine einzige "Seite".
+        return Array.isArray(extractData.seiten) ? extractData.seiten : [extractData.text];
     }
 }

@@ -224,6 +224,12 @@ export interface BatchFile {
     tasks?: Task[];
     previewDataUrls?: string[]; // Multiple preview images for PDFs or original images
     /**
+     * Erkannter Text je Scan-Seite (01.12.2026). Daraus findet die Pruefansicht,
+     * auf welcher Seite eine Aufgabe beginnt (`lib/seite-fuer-aufgabe`). Fehlt bei
+     * Arbeiten, die vorher erkannt wurden — dann springt die Ansicht nicht.
+     */
+    seitenTexte?: string[];
+    /**
      * Text- und Quelltextdateien einer ZIP-Abgabe, woertlich. Werden an den
      * erkannten Text gehaengt statt durch die Bilderkennung zu gehen
      * (`abgabe-buendeln.ts`).

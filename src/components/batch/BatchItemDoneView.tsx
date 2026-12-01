@@ -7,6 +7,7 @@ import { useSecondOpinion } from '@/hooks/useSecondOpinion';
 import { BatchDoneHeader } from './parts/BatchDoneHeader';
 import { BatchPanelKopf } from './parts/BatchPanelKopf';
 import { BatchScanViewer, zeigtGeschwaerztenScan } from './parts/BatchScanViewer';
+import { seiteFuerReiter } from '@/lib/seite-fuer-aufgabe';
 import { BatchSolutionTaskCell } from './parts/BatchSolutionTaskCell';
 import { BatchTaskAnalysisCell } from './parts/BatchTaskAnalysisCell';
 import { SecondOpinionDrawer } from './parts/SecondOpinionDrawer';
@@ -68,6 +69,11 @@ export const BatchItemDoneView: React.FC<BatchItemDoneViewProps> = (props) => {
     const aufgaben = activeGroupName && groupedTasks[activeGroupName]
         ? groupedTasks[activeGroupName]
         : (item.result?.tasks || []);
+    /** Scan-Seite, auf der der offene Reiter beginnt — dorthin springt die Scan-Ansicht. */
+    const zielSeite = seiteFuerReiter(
+        aufgaben.map(t => studentSections[tasksLayout.findIndex(l => l.name === t.name)] || ''),
+        item.seitenTexte
+    );
 
     /** Eine Rasterzeile: zwei Spalten, ausser eine Seite ist maximiert. */
     const zeile = cn(
@@ -132,7 +138,7 @@ export const BatchItemDoneView: React.FC<BatchItemDoneViewProps> = (props) => {
                    nach Aufgaben zerlegt. Deshalb hier weiter zwei Spalten. */
                 <div className={zeile}>
                     <div className={linkeZelle}>
-                        <BatchScanViewer item={item} previewUrl={previewUrl} />
+                        <BatchScanViewer item={item} previewUrl={previewUrl} zielSeite={zielSeite} />
                     </div>
                     <div className={cn(rechteZelle, "space-y-3")}>
                         {aufgaben.map(task => (

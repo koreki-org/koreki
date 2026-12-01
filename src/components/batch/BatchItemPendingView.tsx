@@ -11,6 +11,7 @@ import { ReiterNadel } from './parts/ReiterNadel';
 import { entferneOcrMarken, zaehleOcrMarken } from '../../lib/ocr-marken-entfernen';
 import { BatchFile, Task } from '../../types';
 import { hasOcrWarnings } from '../../lib/task-utils';
+import { seiteFuerReiter } from '../../lib/seite-fuer-aufgabe';
 import { cn } from '@/lib/utils';
 
 interface BatchItemPendingViewProps {
@@ -57,6 +58,12 @@ export const BatchItemPendingView: React.FC<BatchItemPendingViewProps> = ({
         }
         onUpdateText(idx, "", updatedTasks);
     };
+
+    /** Scan-Seite, auf der der offene Reiter beginnt — dorthin springt die Scan-Ansicht. */
+    const zielSeite = seiteFuerReiter(
+        (groupedTasks[activeGroupName] ?? []).map(t => studentSections[tasksLayout.findIndex(l => l.name === t.name)] || ''),
+        item.seitenTexte
+    );
 
     return (
         <div className={cn("grid grid-cols-1 gap-4 sm:gap-8 h-fit", item.documentType === 'scanned' && "md:grid-cols-2")}>
@@ -136,6 +143,7 @@ export const BatchItemPendingView: React.FC<BatchItemPendingViewProps> = ({
                 <BatchScanViewer
                     item={item}
                     previewUrl={previewUrl}
+                    zielSeite={zielSeite}
                     className={cn(mobileViewMode === 'text' ? "hidden md:block" : "block", "md:block")}
                 />
             )}

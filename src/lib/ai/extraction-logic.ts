@@ -1,5 +1,6 @@
 import { extractTextFromFile, renderSinglePage, toBase64, SEITEN_RENDER_FAKTOR } from '../file-utils';
 import { performOCRRequest } from '../ai-logic';
+import { performOCRSeiten } from './ocr-orchestrator';
 import { promisePool } from '../ai/promise-pool';
 import * as pdfjsLib from 'pdfjs-dist';
 import { verkleinereFuerLokaleBilderkennung } from '../bild-verkleinern';
@@ -10,6 +11,8 @@ export interface OCRResult {
     pageCount: number;
     documentType: 'typed' | 'scanned' | 'unknown';
     previewDataUrls?: string[];
+    /** Erkannter Text je Scan-Seite — nur bei Scans (`lib/seite-fuer-aufgabe`). */
+    seitenTexte?: string[];
 }
 
 /**
@@ -43,8 +46,8 @@ export async function runExtractionStrategy(
         const quelle = lokal
             ? await Promise.all(sourceOverride.buffers.map(b => verkleinereFuerLokaleBilderkennung({ base64: b, mimeType: sourceOverride.mimeType })))
             : sourceOverride.buffers.map(b => ({ base64: b, mimeType: sourceOverride.mimeType }));
-        const text = await performOCRRequest(
-            quelle.map(q => q.base64), 
+        const seitenTexte = await performOCRSeiten(
+            quelle.map(q => q.base64),
             quelle[0]?.mimeType ?? sourceOverride.mimeType, 
             false, 
             appMode, 
@@ -54,8 +57,9 @@ export async function runExtractionStrategy(
             isComplex,
             signal
         );
-        return { 
-            text, 
+        return {
+            text: seitenTexte.join('\n\n'),
+            seitenTexte,
             pageCount: sourceOverride.buffers.length,
             documentType: sourceOverride.isScanned ? 'scanned' : 'typed',
             previewDataUrls: sourceOverride.buffers.map(b => `data:${sourceOverride.mimeType};base64,${b}`)
@@ -117,6 +121,7 @@ export async function runExtractionStrategy(
 
         return {
             text: textResults.join('\n\n'),
+            seitenTexte: textResults,
             pageCount,
             documentType: 'scanned',
             previewDataUrls: needsPreview ? previewDataUrls : undefined
@@ -141,6 +146,7 @@ export async function runExtractionStrategy(
     );
     return {
         text,
+        seitenTexte: [text],
         pageCount: 1,
         documentType: 'scanned',
         previewDataUrls: [`data:${file.type};base64,${base64}`]

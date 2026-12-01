@@ -76,6 +76,8 @@ Ein Scan oder Foto ist für die KI zunächst nur ein Bild. Bevor Koreki korrigie
 2. Klicke auf **Bilderkennung**. Koreki fragt einmal nach und sagt dabei, wohin die Arbeiten gehen. Sind Blätter nicht geschwärzt, steht dort ein Hinweis mit dem Knopf **Jetzt schwärzen**. Danach liest Koreki alle Scans.
 3. **Lies den erkannten Text gegen.** Öffne die Arbeiten und vergleiche mit dem Original. Ein falsch gelesenes Wort kannst du direkt im Text verbessern — die Korrektur arbeitet mit dem, was dort steht.
 
+Hat ein Scan mehrere Seiten, springt das Original mit, wenn du oben eine Aufgabe anklickst: zu der Seite, auf der die Antwort beginnt. Geht sie auf der nächsten Seite weiter, scrollst du einfach weiter. Bei sehr kurzen Antworten findet Koreki die Seite manchmal nicht. Dann bleibt das Original stehen. Arbeiten, die eine ältere Koreki-Version gelesen hat, springen erst nach einer neuen Bilderkennung mit. Dasselbe gilt in der Prüfansicht nach der Korrektur, wenn du dort das Original einblendest.
+
 ::: warning Handschrift genau ansehen
 Bei schwer lesbarer Handschrift kann die KI ein Wort falsch lesen und dabei etwas Plausibles hinschreiben, das so nicht auf dem Blatt steht. Das fällt beim Überfliegen nicht auf. Skizzen, Pfeile und Randnotizen werden oft gar nicht erfasst — solche Teile bewertest du von Hand.
 :::

@@ -43,6 +43,27 @@ const extractImageSchema = z.object({
     message: 'Bilddaten fehlen (buffer oder buffers erforderlich).'
 });
 
+interface SeitenErgebnis { content: string; promptTokens: number; completionTokens: number }
+
+/** Eine erkannte Seite, wie der Anbieter sie liefert (Ollama meldet keine Tokens). */
+const alsSeite = (result: { text: string; usage?: { prompt_tokens?: number; completion_tokens?: number } }): SeitenErgebnis => ({
+    content: result.text,
+    promptTokens: result.usage?.prompt_tokens || 0,
+    completionTokens: result.usage?.completion_tokens || 0
+});
+
+/**
+ * Die Seiten einer Bilderkennung zusammenfassen. `seiten` bleibt einzeln
+ * erhalten (01.12.2026): Daraus findet die Pruefansicht die Scan-Seite einer
+ * Aufgabe (`lib/seite-fuer-aufgabe`).
+ */
+const zusammenfassen = (seiten: SeitenErgebnis[]) => ({
+    text: seiten.map(r => r.content).join('\n\n'),
+    seiten: seiten.map(r => r.content),
+    inputTokens: seiten.reduce((sum, r) => sum + r.promptTokens, 0),
+    outputTokens: seiten.reduce((sum, r) => sum + r.completionTokens, 0)
+});
+
 export default withSecurity(async (req: AuthenticatedRequest, res: NextApiResponse) => {
     try {
         if (req.method !== 'POST') {
@@ -156,22 +177,10 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
                     { isScan, model: settings?.model }
                 );
 
-                return {
-                    content: result.text,
-                    promptTokens: result.usage?.prompt_tokens || 0,
-                    completionTokens: result.usage?.completion_tokens || 0
-                };
+                return alsSeite(result);
             });
 
-            const fullText = pageResults.map(r => r.content).join('\n\n');
-            const totalPromptTokens = pageResults.reduce((sum, r) => sum + r.promptTokens, 0);
-            const totalCompletionTokens = pageResults.reduce((sum, r) => sum + r.completionTokens, 0);
-
-            return { 
-                text: fullText, 
-                inputTokens: totalPromptTokens, 
-                outputTokens: totalCompletionTokens 
-            };
+            return zusammenfassen(pageResults);
         };
 
         const tryOpenAI = async (buffers: Buffer[]) => {
@@ -192,22 +201,10 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
                     }
                 );
 
-                return {
-                    content: result.text,
-                    promptTokens: result.usage?.prompt_tokens || 0,
-                    completionTokens: result.usage?.completion_tokens || 0
-                };
+                return alsSeite(result);
             });
 
-            const fullText = pageResults.map(r => r.content).join('\n\n');
-            const totalPromptTokens = pageResults.reduce((sum, r) => sum + r.promptTokens, 0);
-            const totalCompletionTokens = pageResults.reduce((sum, r) => sum + r.completionTokens, 0);
-
-            return { 
-                text: fullText, 
-                inputTokens: totalPromptTokens, 
-                outputTokens: totalCompletionTokens 
-            };
+            return zusammenfassen(pageResults);
         };
 
         // Die Einstellungen kommen als Parameter herein, damit die Verengung aus
@@ -222,20 +219,10 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
                     ollamaSettings
                 );
 
-                return {
-                    content: result.text,
-                    promptTokens: 0,
-                    completionTokens: 0
-                };
+                return alsSeite(result);
             });
 
-            const fullText = pageResults.map(r => r.content).join('\n\n');
-
-            return { 
-                text: fullText, 
-                inputTokens: 0, 
-                outputTokens: 0 
-            };
+            return zusammenfassen(pageResults);
         };
 
         // Guthaben VOR dem Anbieter-Aufruf pruefen — die Abrechnung unten laeuft
@@ -265,7 +252,8 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
             creditCost: OCR_CREDIT_COST
         });
 
-        return res.status(200).json({ text: resultData.text });
+        // `seiten` je Seite: daraus findet die Pruefansicht die Scan-Seite einer Aufgabe.
+        return res.status(200).json({ text: resultData.text, seiten: resultData.seiten });
     } catch (error) {
         logger.error('[API/extract-image] OCR Error', { endpoint: req.url, message: toErrorMessage(error) });
         const { status, message } = resolveAiHttpError(error, 'Fehler bei der Bilderkennung (OCR).');
