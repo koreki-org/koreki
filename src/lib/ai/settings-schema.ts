@@ -32,5 +32,8 @@ export const anbieterEinstellungenSchema = z.object({
      * ihn fuer `correction`, `second-opinion` und `student-simulator` auswertet —
      * ohne Eintrag kaeme er zwar durch `passthrough()` an, waere aber untypisiert.
      */
-    enableThinking: z.boolean().optional()
+    enableThinking: z.boolean().optional(),
+    /** Expertise-Ergaenzung und aktive Skills — die Zweitmeinung urteilt nach denselben Regeln wie die Korrektur. */
+    correctionPrompt: z.string().optional(),
+    activeSkillIds: z.array(z.string()).optional()
 }).passthrough();

@@ -89,7 +89,6 @@ const DUPLICATION_BASELINE: Record<string, number> = {
     'pages/api/generate-calc-trace.ts <-> pages/api/refine-graph.ts': 13,
     'pages/api/generate-graph.ts <-> pages/api/refine-graph.ts': 13,
     'lib/ai/mistral-provider.ts <-> lib/ai/openai-provider.ts': 12,
-    'pages/api/second-opinion.ts <-> pages/api/user/grading-memories/anonymize.ts': 6,
     'pages/api/user/grading-memories/anonymize.ts <-> pages/api/user/grading-memories/generate.ts': 10,
     'components/AiParamsModal.tsx <-> components/PromptSettingsModal.tsx': 10,
     'components/AiParamsModal.tsx <-> components/SkillsSettingsModal.tsx': 10,

@@ -197,7 +197,7 @@ const FAELLE: Record<string, () => StructuredPrompt | Promise<StructuredPrompt>>
         sampleSolution: 'Einfacher Aufbau, gleicher Strom.', maxPoints: 2,
         studentText: 'Man braucht wenig Kabel.', currentPoints: 1, currentFeedback: 'Ein Vorteil fehlt.',
         teacherDoubt: 'Ist „wenig Kabel“ nicht dasselbe wie einfacher Aufbau?', chatHistory: [],
-    }),
+    }, { customPrompt: EXPERTE, activeSkillIds: MINT_SKILLS }),
     'graph-erzeugen': () => buildPromptForAction('generate-graph', { taskText: MUSTER.split('### Aufgabe 2')[0], discipline: 'math' }),
     'graph-verfeinern': () => buildPromptForAction('refine-graph', {
         taskText: MUSTER.split('### Aufgabe 2')[0],

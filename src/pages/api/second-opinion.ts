@@ -33,8 +33,6 @@ const secondOpinionSchema = z.object({
         role: z.enum(['user', 'assistant']),
         content: z.string()
     })).optional(),
-    activeSkillIds: z.array(z.string()).optional(),
-    correctionPrompt: z.string().optional(),
     settings: anbieterEinstellungenSchema
 });
 
@@ -59,8 +57,6 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
             currentFeedback,
             teacherDoubt,
             chatHistory,
-            activeSkillIds,
-            correctionPrompt,
             settings: clientSettings
         } = validation.data;
 
@@ -116,9 +112,15 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
             currentPoints,
             currentFeedback,
             teacherDoubt,
-            chatHistory,
-            activeSkillIds,
-            correctionPrompt
+            chatHistory
+        };
+
+        // Dieselbe Expertise und dieselben Skills wie bei der Korrektur (01.12.2026):
+        // Korrekturzeichen, Feedback-Stil und Kulanz-Regeln. Ollama holt sie selbst
+        // aus den Einstellungen.
+        const lehrkraftRegeln = {
+            customPrompt: settings.correctionPrompt,
+            activeSkillIds: settings.activeSkillIds
         };
 
         if (settings.provider === 'ollama') {
@@ -135,7 +137,7 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
                 payload,
                 baseUrl,
                 apiKey,
-                { model, enableThinking: settings.enableThinking }
+                { model, enableThinking: settings.enableThinking, ...lehrkraftRegeln }
             );
         } else {
             const apiKey = settings.mistralKey || process.env.MISTRAL_API_KEY;
@@ -145,7 +147,7 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
                 'second-opinion',
                 payload,
                 apiKey,
-                { model: settings.model }
+                { model: settings.model, ...lehrkraftRegeln }
             );
         }
 

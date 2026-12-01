@@ -157,7 +157,8 @@ export function buildPromptForAction(
             return buildSecondOpinionPrompt(
                 pflicht(payload.taskName), payload.taskInstructions, payload.sampleSolution,
                 payload.maxPoints, payload.studentText, payload.currentPoints,
-                payload.currentFeedback, payload.teacherDoubt, payload.chatHistory
+                payload.currentFeedback, payload.teacherDoubt, payload.chatHistory,
+                customPrompt, activeSkillIds
             );
 
         case 'generate-graph':

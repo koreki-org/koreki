@@ -75,6 +75,34 @@ export interface StructuredPrompt {
 }
 
 /**
+ * Expertise-Ergaenzung und aktive Skills der Lehrkraft — fuer die Korrektur UND
+ * die Zweitmeinung. Bis 01.12.2026 bekam die Zweitmeinung keins von beiden: Ihr
+ * Feedback kam ohne Korrekturzeichen und in eigenem Ton zurueck, und sie
+ * urteilte ohne die Kulanz-Regeln, nach denen korrigiert worden war.
+ */
+function expertenAbschnitt(customPrompt?: string): string {
+    // MIGRATION: Ignore legacy huge default prompts if stuck in DB
+    let cleanCustom = customPrompt?.trim();
+    if (cleanCustom && cleanCustom.startsWith('Du bist ein erfahrener Lehrer')) {
+        cleanCustom = '';
+    }
+    return cleanCustom ? `\n\nPÄDAGOGISCHE SPEZIALISIERUNG DES LEHRERS (ERGÄNZUNG):\n${cleanCustom}\n\n` : '';
+}
+
+function skillsAbschnitt(activeSkillIds?: string[]): string {
+    if (!activeSkillIds || activeSkillIds.length === 0) return '';
+    let skillsSection = '\n\n### AKTIVIERTE BEWERTUNGS-SKILLS (STRIKT BEFOLGEN):\n';
+    activeSkillIds.forEach(id => {
+        const skillEntry = SKILL_REGISTRY[id];
+        if (skillEntry) {
+            const { correctionSnippet } = splitSkillSnippet(skillEntry.promptSnippet);
+            skillsSection += `\n--- [KORREKTUR-SKILL: ${skillEntry.metadata.name}] ---\n${correctionSnippet.trim()}\n`;
+        }
+    });
+    return skillsSection + '\n--------------------------------------------\n';
+}
+
+/**
  * Builds the correction prompt for pedagogical grading.
  * Separates strict mathematical/pedagogical rules (System) from the actual content (User).
  */
@@ -95,28 +123,8 @@ export function buildCorrectionPrompt(
         system = system + "\n\n" + gemma4CorrectionGuard;
     }
     
-    // MIGRATION: Ignore legacy huge default prompts if stuck in DB
-    let cleanCustom = customPrompt?.trim();
-    if (cleanCustom && cleanCustom.startsWith('Du bist ein erfahrener Lehrer')) {
-        cleanCustom = ''; 
-    }
-
-    const expertText = cleanCustom ? `\n\nPÄDAGOGISCHE SPEZIALISIERUNG DES LEHRERS (ERGÄNZUNG):\n${cleanCustom}\n\n` : '';
-    system = setzeEin(system, '{{expertInstructions}}', expertText);
-
-    // Dynamic compilation and injection of active modular skills
-    let skillsSection = '';
-    if (activeSkillIds && activeSkillIds.length > 0) {
-        skillsSection = '\n\n### AKTIVIERTE BEWERTUNGS-SKILLS (STRIKT BEFOLGEN):\n';
-        activeSkillIds.forEach(id => {
-            const skillEntry = SKILL_REGISTRY[id];
-            if (skillEntry) {
-                const { correctionSnippet } = splitSkillSnippet(skillEntry.promptSnippet);
-                skillsSection += `\n--- [KORREKTUR-SKILL: ${skillEntry.metadata.name}] ---\n${correctionSnippet.trim()}\n`;
-            }
-        });
-        skillsSection += '\n--------------------------------------------\n';
-    }
+    system = setzeEin(system, '{{expertInstructions}}', expertenAbschnitt(customPrompt));
+    const skillsSection = skillsAbschnitt(activeSkillIds);
 
     if (system.includes('{{activeSkills}}')) {
         system = setzeEin(system, '{{activeSkills}}', skillsSection);
@@ -354,7 +362,9 @@ export function buildSecondOpinionPrompt(
     currentPoints?: number,
     currentFeedback?: string,
     teacherDoubt?: string,
-    chatHistory?: ChatMessage[]
+    chatHistory?: ChatMessage[],
+    customPrompt?: string,
+    activeSkillIds?: string[]
 ): StructuredPrompt {
     const safeTaskInstructions = taskInstructions?.trim() || 'Keine Angabe';
     const safeSampleSolution = sampleSolution?.trim() || 'Keine Angabe';
@@ -371,7 +381,8 @@ export function buildSecondOpinionPrompt(
         ).join('\n') + '\n';
     }
 
-    const system = secondOpinionSystemDefault;
+    let system = setzeEin(secondOpinionSystemDefault, '{{expertInstructions}}', expertenAbschnitt(customPrompt));
+    system = setzeEin(system, '{{activeSkills}}', skillsAbschnitt(activeSkillIds));
 
     // Interpolate variables into User Prompt Markdown
     const einsetzungen: [string, string][] = [

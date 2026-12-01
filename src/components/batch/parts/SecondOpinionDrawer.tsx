@@ -1,6 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { Sparkles, X, Check, Loader2, HelpCircle, Award, MessageSquare, Send, Scale, ChevronRight } from 'lucide-react';
+import { Sparkles, X, Check, Loader2, HelpCircle, Award, MessageSquare, Send, Scale, ChevronRight, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { ChatMessage } from '@/types';
@@ -21,6 +21,9 @@ interface SecondOpinionDrawerProps {
     onSubmit: (teacherDoubt: string, chatHistory?: ChatMessage[]) => Promise<any>;
     isSaaSService: boolean;
 }
+
+/** Die Frage hinter „Neu bewerten“ — steht im Chat wie getippt. */
+const NEU_BEWERTEN = 'Bewerte die Aufgabe bitte noch einmal unabhängig von der bisherigen Bewertung anhand der Musterlösung und mach mir einen neuen Vorschlag.';
 
 interface DisplayMessage {
     role: 'user' | 'assistant';
@@ -83,38 +86,26 @@ Wo genau hast du Zweifel oder wo soll ich dir helfen? Frag mich z.B.:
 
     if (!isOpen || typeof window === 'undefined') return null;
 
-    const handleSendMessage = async (e?: React.FormEvent) => {
+    /** `vorgabe`: fertige Frage per Knopf, ohne Tippen (01.12.2026, Andreas). */
+    const handleSendMessage = async (e?: React.FormEvent, vorgabe?: string) => {
         if (e) e.preventDefault();
-        const cleanInput = input.trim();
+        const cleanInput = (vorgabe ?? input).trim();
         if (!cleanInput || loading) return;
 
         setError(null);
         setLoading(true);
         setInput('');
 
-        // 1. Füge Benutzer-Nachricht dem Verlauf hinzu
-        const userMsg: DisplayMessage = {
-            role: 'user',
-            content: cleanInput,
-            cleanContent: cleanInput
-        };
+        const userMsg: DisplayMessage = { role: 'user', content: cleanInput, cleanContent: cleanInput };
         const updatedMessages = [...messages, userMsg];
         setMessages(updatedMessages);
 
         try {
-            // 2. Sende Chatverlauf an das Backend
-            // Transformiere zu API-Typen ChatMessage[]
-            const payloadHistory = updatedMessages.map(m => ({
-                role: m.role,
-                content: m.content
-            }));
-
+            const payloadHistory = updatedMessages.map(m => ({ role: m.role, content: m.content }));
             const data = await onSubmit(cleanInput, payloadHistory);
 
             if (data && data.response) {
                 const aiResponseText = data.response;
-                
-                // 3. Scanne nach XML Noten-Vorschlag
                 const proposalMatch = leseVorschlag(aiResponseText, maxPoints);
                 setOhneVorschlag(!proposalMatch);
                 let cleanText = aiResponseText;
@@ -335,6 +326,9 @@ Wo genau hast du Zweifel oder wo soll ich dir helfen? Frag mich z.B.:
 
                         {/* Message Input Form */}
                         <form onSubmit={handleSendMessage} className="border-t border-border/60 p-4 bg-muted/20 flex flex-col gap-2">
+                            <Button type="button" variant="outline" size="sm" disabled={loading} onClick={() => handleSendMessage(undefined, NEU_BEWERTEN)} className="self-start gap-1.5">
+                                <RotateCcw size={13} /> Neu bewerten
+                            </Button>
                             <div className="flex gap-2 items-center">
                                 <Input
                                     type="text"
