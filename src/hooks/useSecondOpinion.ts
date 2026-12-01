@@ -64,21 +64,16 @@ export function useSecondOpinion({
         if (!activeDoubleCheckTask) return;
         const sIdx = tasksLayout.findIndex(t => t.name === activeDoubleCheckTask.name);
         /*
-         * FUND 08.09.2026: `instructions` und `sampleSolution` gibt es auf `Task`
-         * nicht, und NICHTS im Baum schreibt sie je auf einen Layout-Eintrag. Die
-         * Zweitmeinung sendet also seit jeher leere Werte, und der Prompt-Baukasten
-         * setzt dafuer "Keine Angabe" ein.
+         * Die Musterloesung DIESER Aufgabe geht mit (01.12.2026, Andreas).
          *
-         * Sichtbar wurde das erst beim Umzug hierher: In der Komponente stand
-         * `tasksLayout: any[]`, und ein `any` zeigt keine fehlenden Felder an.
-         *
-         * Das Verhalten bleibt bewusst unveraendert — welches Feld gemeint ist
-         * (vermutlich `content`), ist eine fachliche Entscheidung und gehoert nicht
-         * in einen Umbau.
+         * Bis dahin las diese Stelle `instructions` und `sampleSolution` — Felder,
+         * die es an `Task` nicht gibt (FUND 08.09.2026). Die Zweitmeinung urteilte
+         * also immer ohne Erwartungshorizont ("Keine Angabe"). Die Musterloesung
+         * der Aufgabe steht in `content`, so wie sie in der Einrichtung unter der
+         * Aufgabe angezeigt wird. Eine eigene Aufgabenstellung gibt es am Layout
+         * nicht; sie steht, wo vorhanden, im Musterloesungs-Abschnitt mit drin.
          */
-        const eintrag = sIdx !== -1
-            ? (tasksLayout[sIdx] as Task & { instructions?: string; sampleSolution?: string })
-            : undefined;
+        const eintrag: Task | undefined = sIdx !== -1 ? tasksLayout[sIdx] : undefined;
 
         return await performAIRequest(
             'second-opinion',
@@ -89,8 +84,8 @@ export function useSecondOpinion({
                 maxPoints: activeDoubleCheckTask.maxPoints,
                 currentFeedback: activeDoubleCheckTask.currentFeedback,
                 teacherDoubt: doubt,
-                taskInstructions: eintrag?.instructions || '',
-                sampleSolution: eintrag?.sampleSolution || '',
+                taskInstructions: '',
+                sampleSolution: eintrag?.content || '',
                 chatHistory
             },
             appMode,

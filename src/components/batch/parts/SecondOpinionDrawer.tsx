@@ -7,6 +7,7 @@ import { ChatMessage } from '@/types';
 import { cn } from '@/lib/utils';
 import { MathMarkdown } from '@/components/ui/MathMarkdown';
 import { toErrorMessage } from '../../../lib/error-message';
+import { leseVorschlag, aendertBewertung } from '@/lib/zweitmeinung-vorschlag';
 
 interface SecondOpinionDrawerProps {
     isOpen: boolean;
@@ -44,6 +45,8 @@ export const SecondOpinionDrawer: React.FC<SecondOpinionDrawerProps> = ({
     const [loading, setLoading] = React.useState(false);
     const [error, setError] = React.useState<string | null>(null);
     const [activeProposal, setActiveProposal] = React.useState<{ points: number; feedback: string } | null>(null);
+    /** Die letzte Antwort enthielt keinen lesbaren Vorschlag — dann sagt die rechte Seite das. */
+    const [ohneVorschlag, setOhneVorschlag] = React.useState(false);
     const chatEndRef = React.useRef<HTMLDivElement>(null);
 
     // Initialisiere die Besprechung mit einer freundlichen Begrüßung durch Koreki
@@ -66,6 +69,7 @@ Wo genau hast du Zweifel oder wo soll ich dir helfen? Frag mich z.B.:
                 }
             ]);
             setActiveProposal(null);
+            setOhneVorschlag(false);
             setError(null);
             setLoading(false);
             setInput('');
@@ -78,19 +82,6 @@ Wo genau hast du Zweifel oder wo soll ich dir helfen? Frag mich z.B.:
     }, [messages, loading]);
 
     if (!isOpen || typeof window === 'undefined') return null;
-
-    // Parser für das <grading_proposal> XML Tag
-    const parseProposal = (text: string): { points: number; feedback: string; cleanText: string } | null => {
-        const regex = /<grading_proposal\s+points="([\d.,]+)">([\s\S]*?)<\/grading_proposal>/i;
-        const match = text.match(regex);
-        if (match) {
-            const points = parseFloat(match[1].replace(',', '.'));
-            const feedback = match[2].trim();
-            const cleanText = text.replace(regex, '').trim();
-            return { points, feedback, cleanText };
-        }
-        return null;
-    };
 
     const handleSendMessage = async (e?: React.FormEvent) => {
         if (e) e.preventDefault();
@@ -124,7 +115,8 @@ Wo genau hast du Zweifel oder wo soll ich dir helfen? Frag mich z.B.:
                 const aiResponseText = data.response;
                 
                 // 3. Scanne nach XML Noten-Vorschlag
-                const proposalMatch = parseProposal(aiResponseText);
+                const proposalMatch = leseVorschlag(aiResponseText, maxPoints);
+                setOhneVorschlag(!proposalMatch);
                 let cleanText = aiResponseText;
 
                 if (proposalMatch) {
@@ -252,7 +244,9 @@ Wo genau hast du Zweifel oder wo soll ich dir helfen? Frag mich z.B.:
                                             </div>
                                         </div>
 
-                                        <Button
+                                        {!aendertBewertung(activeProposal, currentPoints, currentFeedback) ? (
+                                            <p className="text-xs text-muted-foreground text-center">Keine Änderung empfohlen — die KI bestätigt die bisherige Bewertung.</p>
+                                        ) : <Button
                                             onClick={() => {
                                                 onApply(activeProposal.points, activeProposal.feedback);
                                                 onClose();
@@ -261,7 +255,7 @@ Wo genau hast du Zweifel oder wo soll ich dir helfen? Frag mich z.B.:
                                         >
                                             <Check size={14} />
                                             Vorschlag übernehmen
-                                        </Button>
+                                        </Button>}
                                     </div>
                                 ) : (
                                     <div className="space-y-3 max-w-[220px]">
@@ -271,7 +265,9 @@ Wo genau hast du Zweifel oder wo soll ich dir helfen? Frag mich z.B.:
                                         <div className="space-y-1">
                                             <p className="text-sm font-bold text-foreground">Noch kein Vorschlag</p>
                                             <p className="text-xs text-muted-foreground leading-normal font-inter">
-                                                Diskutiere mit der KI. Sobald ein konkreter Notenvorschlag generiert wird, erscheint er hier zur Übernahme.
+                                                {ohneVorschlag
+                                                    ? 'Die letzte Antwort enthält keinen Punktevorschlag. Frag z. B.: „Welche Punktzahl schlägst du vor?“'
+                                                    : 'Diskutiere mit der KI. Sobald ein konkreter Notenvorschlag generiert wird, erscheint er hier zur Übernahme.'}
                                             </p>
                                         </div>
                                     </div>
