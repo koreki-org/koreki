@@ -48,7 +48,8 @@ export const useBatchItemDerivations = ({
         // Priority 2: If we have NO markers, even if initial OCR was low confidence, we consider it "cleared" by the user.
         // However, if we HAVE markers, or if no edit was made AND the flag is true, we show the badge.
         const noStudentContent = (!item.fileText || item.fileText.trim() === '') && (!item.tasks || item.tasks.length === 0);
-        return textHasMarkers || (item.hasLowConfidenceOcr && noStudentContent);
+        // Festgefahrene Seite (`lib/ocr-schleife`): Dort fehlt vermutlich Text — das gehoert in die Liste.
+        return textHasMarkers || !!item.unvollstaendigeSeiten?.length || (item.hasLowConfidenceOcr && noStudentContent);
     }, [item]);
 
     // Status derivations

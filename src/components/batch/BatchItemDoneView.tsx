@@ -8,6 +8,8 @@ import { BatchDoneHeader } from './parts/BatchDoneHeader';
 import { BatchPanelKopf } from './parts/BatchPanelKopf';
 import { BatchScanViewer, zeigtGeschwaerztenScan } from './parts/BatchScanViewer';
 import { seiteFuerReiter } from '@/lib/seite-fuer-aufgabe';
+import { hinweisUnvollstaendig } from '@/lib/ocr-schleife';
+import { ZuordnungsHinweis } from './parts/ZuordnungsHinweis';
 import { BatchSolutionTaskCell } from './parts/BatchSolutionTaskCell';
 import { BatchTaskAnalysisCell } from './parts/BatchTaskAnalysisCell';
 import { SecondOpinionDrawer } from './parts/SecondOpinionDrawer';
@@ -111,6 +113,7 @@ export const BatchItemDoneView: React.FC<BatchItemDoneViewProps> = (props) => {
     return (
         <div>
             <BatchDoneHeader {...props} />
+            <ZuordnungsHinweis text={hinweisUnvollstaendig(item.unvollstaendigeSeiten)} />
 
             <div className={cn(zeile, "mt-2")}>
                 <div className={linkeZelle}>

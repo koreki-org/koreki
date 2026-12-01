@@ -95,6 +95,10 @@ Die Wörter davor bleiben stehen, ebenso andere Kennzeichen wie [GESTRICHEN]. R�
 
 Entferne die Markierungen erst, wenn du die Stellen angesehen hast. Bleibt eine stehen, ist der Vorschlag zu dieser Aufgabe in der Regel als **„KI unsicher“** gekennzeichnet. Nach dem Entfernen gibt es diesen Hinweis nicht mehr.
 
+### Seite nicht vollständig gelesen {#festgefahren}
+
+Selten verhakt sich die Bilderkennung auf einer Seite und schreibt dasselbe Wort hundertfach hintereinander, statt weiterzulesen. Was danach auf der Seite steht, fehlt dann. Koreki erkennt das und liest die Seite sofort ein zweites Mal. Klappt auch das nicht, steht an der Arbeit **„Seite … wurde vermutlich nicht vollständig gelesen“**. Sieh dir die Seite im Scan an und ergänze fehlende Antworten, oder starte die Bilderkennung für diese Arbeit neu.
+
 ## 4. Korrigieren lassen {#korrigieren}
 
 ![Alle Arbeiten mit zwei Arbeiten, bereit zur Korrektur](/bilder/app-stapel.png){.app-bild}

@@ -230,6 +230,11 @@ export interface BatchFile {
      */
     seitenTexte?: string[];
     /**
+     * Seiten (ab 0), auf denen sich die Bilderkennung festgefahren hat — auch
+     * nach einem zweiten Versuch (`lib/ocr-schleife`). Dort fehlt vermutlich Text.
+     */
+    unvollstaendigeSeiten?: number[];
+    /**
      * Text- und Quelltextdateien einer ZIP-Abgabe, woertlich. Werden an den
      * erkannten Text gehaengt statt durch die Bilderkennung zu gehen
      * (`abgabe-buendeln.ts`).

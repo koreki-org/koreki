@@ -5,6 +5,7 @@ import { promisePool } from '../ai/promise-pool';
 import * as pdfjsLib from 'pdfjs-dist';
 import { verkleinereFuerLokaleBilderkennung } from '../bild-verkleinern';
 import { istTextDatei } from '../upload-dateiarten';
+import { istFestgefahren, kuerzeSchleife } from '../ocr-schleife';
 
 export interface OCRResult {
     text: string;
@@ -13,7 +14,38 @@ export interface OCRResult {
     previewDataUrls?: string[];
     /** Erkannter Text je Scan-Seite — nur bei Scans (`lib/seite-fuer-aufgabe`). */
     seitenTexte?: string[];
+    /** Seiten (ab 0), auf denen sich die Bilderkennung auch beim zweiten Versuch festfuhr. */
+    unvollstaendigeSeiten?: number[];
 }
+
+/**
+ * Festgefahrene Seiten einmal neu lesen, den Rest der Wiederholung kuerzen und
+ * melden, was kaputt bleibt (`lib/ocr-schleife`, 01.12.2026).
+ */
+async function mitSchleifenPruefung(
+    seiten: string[],
+    nochmal: (index: number) => Promise<string>
+): Promise<Pick<OCRResult, 'text' | 'seitenTexte' | 'unvollstaendigeSeiten'>> {
+    const gelesen = [...seiten];
+    for (let i = 0; i < gelesen.length; i++) {
+        if (istFestgefahren(gelesen[i])) gelesen[i] = await nochmal(i);
+    }
+    const kaputt = gelesen.map((t, i) => (istFestgefahren(t) ? i : -1)).filter(i => i >= 0);
+    const seitenTexte = gelesen.map(kuerzeSchleife);
+    return {
+        text: seitenTexte.join('\n\n'),
+        seitenTexte,
+        unvollstaendigeSeiten: kaputt.length > 0 ? kaputt : undefined
+    };
+}
+
+/**
+ * Einstellungen fuer den zweiten Versuch. Bei Temperatur 0 liefert dasselbe
+ * Modell fuer dasselbe Bild in der Regel dieselbe Schleife; etwas Spielraum
+ * gibt ihm die Chance, aus ihr herauszufinden. (Vermutung, nicht gemessen.)
+ */
+const fuerZweitenVersuch = <T extends { visionTemperature?: number }>(settings: T): T =>
+    ({ ...settings, visionTemperature: Math.max(settings?.visionTemperature ?? 0, 0.3) });
 
 /**
  * Industrial Document Extraction Strategy (Logic in Lib)
@@ -57,9 +89,12 @@ export async function runExtractionStrategy(
             isComplex,
             signal
         );
+        const geprueft = await mitSchleifenPruefung(seitenTexte, i => performOCRRequest(
+            [quelle[i].base64], quelle[i].mimeType, false, appMode, fuerZweitenVersuch(settings),
+            sourceOverride.isScanned, 1, isComplex, signal
+        ));
         return {
-            text: seitenTexte.join('\n\n'),
-            seitenTexte,
+            ...geprueft,
             pageCount: sourceOverride.buffers.length,
             documentType: sourceOverride.isScanned ? 'scanned' : 'typed',
             previewDataUrls: sourceOverride.buffers.map(b => `data:${sourceOverride.mimeType};base64,${b}`)
@@ -92,6 +127,7 @@ export async function runExtractionStrategy(
 
         const pageCount = pageIndices.length;
         const previewDataUrls: string[] = [];
+        const gerendert: string[] = [];
         let fertigeSeiten = 0;
         onSeite?.(0, pageCount);
 
@@ -101,6 +137,7 @@ export async function runExtractionStrategy(
                 await new Promise(r => setTimeout(r, 1000));
             }
             const buffer = await renderSinglePage(pdf, pageNum, SEITEN_RENDER_FAKTOR);
+            gerendert[idx] = buffer;
             if (needsPreview) {
                 previewDataUrls[idx] = `data:image/jpeg;base64,${buffer}`;
             }
@@ -119,9 +156,11 @@ export async function runExtractionStrategy(
             return seitenText;
         });
 
+        const geprueft = await mitSchleifenPruefung(textResults, i => performOCRRequest(
+            [gerendert[i]], 'image/jpeg', true, appMode, fuerZweitenVersuch(settings), true, 1, isComplex, signal
+        ));
         return {
-            text: textResults.join('\n\n'),
-            seitenTexte: textResults,
+            ...geprueft,
             pageCount,
             documentType: 'scanned',
             previewDataUrls: needsPreview ? previewDataUrls : undefined
@@ -144,9 +183,11 @@ export async function runExtractionStrategy(
         isComplex,
         signal
     );
+    const geprueft = await mitSchleifenPruefung([text], () => performOCRRequest(
+        [bild.base64], bild.mimeType, true, appMode, fuerZweitenVersuch(settings), true, 1, isComplex, signal
+    ));
     return {
-        text,
-        seitenTexte: [text],
+        ...geprueft,
         pageCount: 1,
         documentType: 'scanned',
         previewDataUrls: [`data:${file.type};base64,${base64}`]

@@ -51,6 +51,7 @@ Senkst du die Punkte wieder auf den Vorschlag oder darunter, verschwindet das H�
 
 - **„KI unsicher“** — die KI hat sich bei diesem Vorschlag selbst als unsicher eingeschätzt. Sieh hier besonders genau hin. Das heißt nicht, dass die übrigen Vorschläge stimmen: Prüfen musst du jede Arbeit. Neben den Aufgaben führt ein Knopf direkt zu den unsicheren.
 - **„KI-Vertrauen“** — wie sicher sich die KI selbst einschätzt. Das ist eine Selbstauskunft, keine gemessene Trefferquote. Auch ein hoher Wert ersetzt deinen Blick nicht.
+- **„Im Antwortfeld dieser Aufgabe steht nichts …“** — das Feld ist leer, die KI hat aber Punkte vergeben. Meist steht die Antwort im Feld einer anderen Aufgabe, weil eine Aufgabennummer falsch gelesen wurde. Die Korrektur sieht alle Felder zusammen und hat die Antwort dort gefunden. Die Punkte können also stimmen, das Feld nicht. Der Vorschlag gilt dann auch als „KI unsicher“.
 
 ## Was du aus den Vorschlägen nicht ablesen kannst
 

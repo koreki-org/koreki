@@ -10,6 +10,7 @@ import { alsModellzahl } from '../zahlen';
 import { hasOcrWarnings } from '../task-utils';
 import { alsVertrauen, mitMarkerDeckelung } from '../vertrauen';
 import { hatOcrMarkerFuerAufgabe } from '../schuelertext';
+import { mitLeeremFeldGeprueft, mitZuordnungsHinweis } from '../leeres-feld-mit-punkten';
 
 // Die Regel wohnt jetzt in `lib/zahlen` — sie wird auch beim Nachrechnen
 // nach einer manuellen Punktekorrektur gebraucht. Hier weiterhin sichtbar,
@@ -445,7 +446,7 @@ export function mapMissingTask(layoutTask: Task): TaskMappingResult {
  * Feedback: Das Feedback geht an den Schueler (siehe `findeKiAufgabe`).
  */
 function mitHinweis(ergebnis: TaskMappingResult, hinweis: string): TaskMappingResult {
-    return { ...ergebnis, task: { ...ergebnis.task, zuordnungsHinweis: hinweis } };
+    return { ...ergebnis, task: mitZuordnungsHinweis(ergebnis.task, hinweis) };
 }
 
 /**
@@ -493,5 +494,6 @@ export function mapLayoutTask(
         : layoutTask.gradingResult ? mapGraphTask(layoutTask, aiTask)
         : mapModelTask(layoutTask, aiTask, schuelertext);
 
-    return hinweis ? mitHinweis(ergebnis, hinweis) : ergebnis;
+    const geprueft = { ...ergebnis, task: mitLeeremFeldGeprueft(ergebnis.task, schuelertext, layoutTask.name ?? '') };
+    return hinweis ? mitHinweis(geprueft, hinweis) : geprueft;
 }

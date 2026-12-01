@@ -12,6 +12,7 @@ import { entferneOcrMarken, zaehleOcrMarken } from '../../lib/ocr-marken-entfern
 import { BatchFile, Task } from '../../types';
 import { hasOcrWarnings } from '../../lib/task-utils';
 import { seiteFuerReiter } from '../../lib/seite-fuer-aufgabe';
+import { hinweisUnvollstaendig } from '../../lib/ocr-schleife';
 import { cn } from '@/lib/utils';
 
 interface BatchItemPendingViewProps {
@@ -82,6 +83,8 @@ export const BatchItemPendingView: React.FC<BatchItemPendingViewProps> = ({
                             onUebernehmen={(aufgaben) => onUpdateText(idx, "", aufgaben)}
                         />
                     </div>
+
+                    <ZuordnungsHinweis text={hinweisUnvollstaendig(item.unvollstaendigeSeiten)} />
 
                     <div className="flex items-center gap-2 mb-4 shrink-0">
                         <AufgabenReiter

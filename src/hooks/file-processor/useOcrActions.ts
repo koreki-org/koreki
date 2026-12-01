@@ -109,7 +109,7 @@ export function useOcrActions({
                             ocrRes.text, 
                             ocrRes.pageCount || currentBatch[i].pageCount || 1, 
                             2, // Multiplier for OCR
-                            { previewDataUrls: ocrRes.previewDataUrls || currentBatch[i].previewDataUrls, seitenTexte: ocrRes.seitenTexte },
+                            { previewDataUrls: ocrRes.previewDataUrls || currentBatch[i].previewDataUrls, seitenTexte: ocrRes.seitenTexte, unvollstaendigeSeiten: ocrRes.unvollstaendigeSeiten },
                             signal
                         );
                         if (signal.aborted) break;
@@ -193,7 +193,7 @@ export function useOcrActions({
                 ocrRes.text, 
                 ocrRes.pageCount || currentFile.pageCount || 1, 
                 2, // Multiplier for OCR
-                { previewDataUrls: ocrRes.previewDataUrls || currentFile.previewDataUrls, seitenTexte: ocrRes.seitenTexte },
+                { previewDataUrls: ocrRes.previewDataUrls || currentFile.previewDataUrls, seitenTexte: ocrRes.seitenTexte, unvollstaendigeSeiten: ocrRes.unvollstaendigeSeiten },
                 signal
             );
         } catch (err) {
