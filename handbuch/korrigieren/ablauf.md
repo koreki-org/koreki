@@ -31,6 +31,7 @@ Klicke rechts auf **Schülerarbeiten** und wähle die Arbeiten aus. Möglich sin
 
 - **Eine Datei je Schülerin oder Schüler** — oder ein ZIP, siehe unten. Mehrseitige Arbeiten am besten als ein PDF.
 - **Du kannst jederzeit weitere Arbeiten hinzufügen** — sie kommen zu den vorhandenen dazu.
+- **Danach geht es von selbst weiter:** Ist die Musterlösung schon geladen, wechselt Koreki nach dem Hochladen zu **Alle Arbeiten**. Fehlt sie noch, bleibst du in der Einrichtung.
 - **Scans:** gerade, gleichmäßig hell, ohne Schatten über der Schrift. Je besser der Scan, desto weniger musst du später nachlesen.
 
 Bei einem einzelnen PDF fragt Koreki, was darin steckt: **Digitaler Text / PDF** (am Rechner geschrieben) oder **Scan / Bilder / Handschrift**. Diese Wahl entscheidet, ob Koreki die Arbeit erst lesen muss. Hast du dich vertan, klickst du in der Liste auf das Abzeichen **Scan** oder **Digital** der Arbeit und stellst es um.
