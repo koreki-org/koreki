@@ -20,9 +20,16 @@ import { buendleAbgabe, mitTextBeilagen, dateiKopf } from '@/lib/abgabe-buendeln
  * die Inhalte sind erfunden.
  */
 
-/** Ein PDF mit einer leeren Seite — Inhalt egal, es muss sich oeffnen lassen. */
+/**
+ * Ein PDF mit leeren Seiten — Inhalt egal, es muss sich oeffnen lassen.
+ *
+ * Ohne Metadaten: Sonst traegt jedes PDF die aktuelle Uhrzeit als Erstellungsdatum,
+ * und zwei „gleiche“ Vorlagen, die ueber eine Sekundengrenze hinweg entstehen,
+ * sind nicht mehr byte-gleich. Unter Last im Pre-Push-Hook schlug der Test so
+ * gelegentlich fehl (01.12.2026).
+ */
 async function pdf(seiten = 1): Promise<Uint8Array> {
-    const d = await PDFDocument.create();
+    const d = await PDFDocument.create({ updateMetadata: false });
     for (let i = 0; i < seiten; i++) d.addPage();
     return d.save();
 }
