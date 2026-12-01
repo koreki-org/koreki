@@ -157,7 +157,8 @@ export const BatchFileListItem: React.FC<BatchFileListItemProps> = (props) => {
                     {!isProcessing && item.status === 'pending' && (
                         <>
                             {item.pageCount && item.pageCount > 1 && <Button variant="outline" size="icon" disabled={loading} title={loading ? LAUF_SPERRE_HINWEIS : undefined} aria-label="Aufteilen" onClick={(e) => { e.stopPropagation(); onSplit(idx); }} className="h-8 w-8 text-primary border-primary/20 bg-primary/10 hover:bg-primary hover:text-white transition-all"><Scissors size={14}/></Button>}
-                            {item.documentType === 'scanned' && <Button variant="outline" size="icon" onClick={(e) => { e.stopPropagation(); onRedact(idx); }} className="h-8 w-8 text-primary border-primary/20 bg-primary/5 hover:bg-primary hover:text-white transition-all rounded-lg"><Highlighter size={14}/></Button>}
+                            {/* Nach der Bilderkennung leiser: Neue Balken verwerfen den erkannten Text (`useRedactionBroadcast`). */}
+                            {item.documentType === 'scanned' && <Button variant="outline" size="icon" aria-label="Schwärzen" title={item.ocrDone ? 'Nachträglich schwärzen – die Bilderkennung läuft dann erneut' : 'Schwärzen'} onClick={(e) => { e.stopPropagation(); onRedact(idx); }} className={cn("h-8 w-8 transition-all rounded-lg", item.ocrDone ? "text-muted-foreground" : "text-primary border-primary/20 bg-primary/5 hover:bg-primary hover:text-white")}><Highlighter size={14}/></Button>}
                         </>
                     )}
                     {isDone && fokusModus && <GeprueftKnopf idx={idx} item={item} />}

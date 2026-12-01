@@ -189,7 +189,8 @@ export const BatchHeader: React.FC<BatchHeaderProps> = ({
                           * Gespeichert werden kann jederzeit — nur nicht, waehrend etwas
                           * laeuft, sonst steht ein halber Lauf in der Datei.
                           */}
-                        <RechengraphHaken disabled={loading} />
+                        {/* Erst wenn korrigiert werden kann — vorher wartet die Bilderkennung, und der Haken wirkt nur auf die Korrektur. */}
+                        {ocrCreditsRequired === 0 && <RechengraphHaken disabled={loading} />}
                         {(onExportKoreki || onExportSL) && (
                             <SpeichernMenue disabled={loading} onSpeichern={(scans) => (hasFinishedFiles ? onExportKoreki : onExportSL)?.(scans)} />
                         )}

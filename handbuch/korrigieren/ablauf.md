@@ -107,7 +107,7 @@ Bei Rechenaufgaben kann Koreki an der Musterlösung einen Rechengraphen bilden �
 
 Willst du eine Korrektur ohne Rechengraphen, musst du ihn nicht löschen:
 
-- **Rechengraphen verwenden** neben **Korrigieren** schaltet alle auf einmal ein oder aus. Sind nur einige an, steht dort zum Beispiel „(3 von 5)“.
+- **Rechengraphen verwenden** neben **Korrigieren** schaltet alle auf einmal ein oder aus. Der Haken erscheint, sobald korrigiert werden kann — warten noch Scans auf die Bilderkennung, ist er noch nicht da. Sind nur einige an, steht dort zum Beispiel „(3 von 5)“.
 - Für eine einzelne Aufgabe öffnest du ihren Rechengraphen über das Funken-Symbol und nimmst dort den Haken bei **Rechengraph verwenden** heraus. Das Funken-Symbol an der Aufgabe ist danach grau.
 
 Ausgeschaltete Rechengraphen bleiben gespeichert, auch in der `.koreki`-Datei. Die Einstellung gilt für die nächste Korrektur. Schon korrigierte Arbeiten ändern sich erst, wenn du sie erneut korrigierst.

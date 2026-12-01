@@ -17,6 +17,8 @@ Wähle einen der beiden Wege:
 - **Nummern statt Namen.** Lass die Klasse von vornherein eine Nummer statt des Namens auf die Arbeit schreiben. Das ist der einfachste Weg.
 - **Schwärzen in Koreki.** Markiere die Stelle des Namens einmal mit einem Balken. Der Balken gilt dann für jedes Blatt und für alle Arbeiten des Stapels. Koreki liest danach nur noch die geschwärzte Fassung. Fehlt auf einem Blatt ein Balken, weist Koreki dich vor der Korrektur darauf hin.
 
+Schwärze am besten vor der Bilderkennung. Bis zur Korrektur geht es auch noch danach, das Symbol ist dann grau: Der erkannte Text wird verworfen, und die Bilderkennung läuft erneut. So kommt der Name nicht mit in die Korrektur. Das Bild mit dem Namen hat die KI bei der ersten Bilderkennung allerdings schon gesehen.
+
 ::: tip Lokal ist am sichersten
 Mit einer KI auf deinem eigenen Rechner verlässt keine Arbeit dein Gerät — siehe [KI verbinden](/erste-schritte/ki-verbinden).
 :::
