@@ -117,6 +117,33 @@ describe('sanitizeClientAiSettings', () => {
             // der Cloud-Instanz, also der klassische SSRF-Versuch.
             expect(result.ollamaUrl).not.toBe('http://169.254.169.254');
         });
+
+        /**
+         * In der Schule waehlt der Administrator Anbieter und Modell (04.12.2026).
+         * Die Oberflaeche zeigt Lehrkraeften die Wahl gar nicht — hier wird
+         * geprueft, dass auch eine von Hand geschickte Wahl nicht durchkommt.
+         */
+        it('nimmt Anbieter und Modell des Administrators, nicht die des Clients', () => {
+            mockAdminSettings.getSettingsSync.mockReturnValue({
+                provider: 'ollama',
+                ollamaModel: 'qwen3.8:27b-mtp-q4_K_M',
+                openaiModel: 'modell-der-schule'
+            });
+
+            const result = sanitizeClientAiSettings({ ...clientSettings, ollamaModel: 'eigenes-modell' }) as Record<string, unknown>;
+
+            expect(result.provider).toBe('ollama');
+            expect(result.ollamaModel).toBe('qwen3.8:27b-mtp-q4_K_M');
+            expect(result.openaiModel).toBe('modell-der-schule');
+        });
+
+        it('verwirft das Modell des Clients auch, wenn der Administrator keines hinterlegt hat', () => {
+            const result = sanitizeClientAiSettings({ ...clientSettings, ollamaModel: 'eigenes-modell' }) as Record<string, unknown>;
+
+            // Dann gilt beim Senden die Server-Env — nicht die Wahl der Lehrkraft.
+            expect(result.ollamaModel).toBeUndefined();
+            expect(result.openaiModel).toBeUndefined();
+        });
     });
 
     describe('Desktop / Community Single-User', () => {

@@ -79,7 +79,7 @@ Jedes Beispiel bleibt einsehbar und änderbar. Und du wählst je Klassenarbeit, 
 
 ## Intelligenz {#intelligenz}
 
-Unter **Intelligenz** stellst du das Modell fein ein, das korrigiert. Welches Modell das ist, bestimmst du in den Einstellungen — siehe [KI verbinden](/erste-schritte/ki-verbinden).
+Unter **Intelligenz** stellst du das Modell fein ein, das korrigiert. Welches Modell das ist, bestimmst du in den Einstellungen — siehe [KI verbinden](/erste-schritte/ki-verbinden). In einer Schulinstallation mit mehreren Lehrkräften legt das die Administration fest; dann steht dort „von der Schule festgelegt“.
 
 Für die allermeisten reicht die Vorlage **Standard**. Sie passt sich dem verbundenen Modell an, und neben ihr steht, ob Koreki mit genau dieser Einstellung gemessen ist:
 

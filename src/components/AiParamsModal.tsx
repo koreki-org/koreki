@@ -22,6 +22,8 @@ interface AiParamsModalProps {
     onSave: (newSettings: AppSettings, profileName?: string, profileId?: string) => void;
     sessionAiProfileName: string;
     setSessionAiProfileName: (n: string) => void;
+    /** Schulinstallation, Lehrkraft ohne Admin-Rolle: Das Modell legt die Schule fest (s. client-settings-gate). */
+    modellVonSchule?: boolean;
 }
 
 export const AiParamsModal: React.FC<AiParamsModalProps> = ({
@@ -30,7 +32,8 @@ export const AiParamsModal: React.FC<AiParamsModalProps> = ({
     settings,
     onSave,
     sessionAiProfileName,
-    setSessionAiProfileName
+    setSessionAiProfileName,
+    modellVonSchule = false
 }) => {
     const [activeTab, setActiveTab] = useState<'correction' | 'vision'>('correction');
 
@@ -129,7 +132,7 @@ export const AiParamsModal: React.FC<AiParamsModalProps> = ({
                         </div>
                         <div className="min-w-0">
                             <h2 className="text-lg sm:text-2xl font-bold text-foreground tracking-tight truncate">Intelligenz</h2>
-                            <p className="text-xxs sm:text-sm text-muted-foreground font-medium italic truncate">Feineinstellung für {aktivesModell(settings) ? modellAnzeige(settings) : 'dein Modell'}</p>
+                            <p className="text-xxs sm:text-sm text-muted-foreground font-medium italic truncate">Feineinstellung für {aktivesModell(settings) ? modellAnzeige(settings) : 'dein Modell'}{modellVonSchule && ' · von der Schule festgelegt'}</p>
                         </div>
                     </div>
                     <Button variant="ghost" size="icon" className="rounded-full hover:bg-foreground/5 shrink-0" onClick={onClose}>

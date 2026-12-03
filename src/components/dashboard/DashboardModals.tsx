@@ -18,7 +18,7 @@ import ModelTypeModal from '../ModelTypeModal';
 import AiSetupModal from '../AiSetupModal';
 import { AiParamsModal } from '../AiParamsModal';
 import { AppSettings, Task, BatchFile, User, PromptProfile, AktiveAuswahl } from '../../types';
-import { isLocalInstance } from '../../lib/env-context';
+import { isLocalInstance, isKeycloakAuth } from '../../lib/env-context';
 import { useRedactionBroadcast, isBroadcastTarget } from '../../hooks/useRedactionBroadcast';
 import { apiClient } from '../../lib/api-client';
 import { merkeKiProfilWahl } from '../../lib/ki-profil-wahl';
@@ -396,7 +396,7 @@ export const DashboardModals: React.FC<DashboardModalsProps> = ({
                 <AiParamsModal
                     isOpen={showAiParamsSettings}
                     onClose={() => setShowAiParamsSettings(false)}
-                    settings={settings}
+                    settings={settings} modellVonSchule={isKeycloakAuth() && userData?.role !== 'ADMIN'}
                     sessionAiProfileName={sessionAiProfileName}
                     setSessionAiProfileName={setSessionAiProfileName}
                     onSave={(newSettings, profileName) => {

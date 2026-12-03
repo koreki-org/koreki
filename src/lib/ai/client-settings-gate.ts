@@ -86,7 +86,17 @@ export function sanitizeClientAiSettings<T>(settings: T, endpoint?: string): T {
  * Nur in lokalen Instanzen: Im SaaS ist das Modal gar nicht erreichbar
  * (`global-ai-settings.ts` antwortet dort mit 403), dort bleibt die Server-Env
  * die einzige Quelle — aufgeloest weiter hinten in `provider-connection.ts`.
+ *
+ * ANBIETER UND MODELL (04.12.2026): In einer Schule waehlt sie der
+ * Administrator, nicht die einzelne Lehrkraft — die Schule hat den Vertrag zur
+ * Auftragsverarbeitung mit dem Anbieter, nicht die Lehrkraft. Das
+ * Einstellungsfenster zeigt Nicht-Admins den Bereich gar nicht (SettingsModal);
+ * das ist Darstellung, keine Absicherung. Hier steht die Regel: Was der Browser
+ * an Modell schickt, faellt weg, und es gilt das des Administrators. Ohne
+ * Eintrag dort greift wie ueberall die Server-Env.
  */
+const VOM_ADMIN_GEWAEHLT = ['provider', 'ollamaModel', 'customOllamaModel', 'openaiModel'] as const;
+
 function applyAdminProviderEndpoint(settings: Record<string, unknown>): Record<string, unknown> {
     if (!isLocalInstance()) return settings;
 
@@ -95,6 +105,14 @@ function applyAdminProviderEndpoint(settings: Record<string, unknown>): Record<s
 
     if (admin.openaiUrl) withAdminEndpoint.openaiUrl = admin.openaiUrl;
     if (admin.ollamaUrl) withAdminEndpoint.ollamaUrl = admin.ollamaUrl;
+
+    // Das Modell des Browsers zaehlt nicht — auch dann nicht, wenn der
+    // Administrator keines hinterlegt hat. Den Anbieter behaelt er nur, wenn
+    // der Administrator keinen nennt (ohne Anbieter liefe die Anfrage ins Leere).
+    for (const feld of ['ollamaModel', 'customOllamaModel', 'openaiModel'] as const) delete withAdminEndpoint[feld];
+    for (const feld of VOM_ADMIN_GEWAEHLT) {
+        if (admin[feld]) withAdminEndpoint[feld] = admin[feld];
+    }
 
     return withAdminEndpoint;
 }
