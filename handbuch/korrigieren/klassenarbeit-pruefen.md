@@ -11,7 +11,7 @@ Der Check läuft in deinem eigenen Konto bei diesem Anbieter. Koreki ist daran n
 - **Erwartungshorizont:** Steht bei jeder Teilaufgabe, wofür es jeden Punkt gibt? Legen Textaufgaben mit mehreren Punkten fest, was eine teilweise richtige Antwort bekommt? Passt der Operator zum Erwartungshorizont? Sind Rechenaufgaben so aufgeteilt, dass Folgefehler fair gewertet werden (siehe [Eine gute Musterlösung](/korrigieren/ablauf#musterloesung))?
 - **Rechenaufgaben:** Steht der vollständige Rechenweg da? Ist geregelt, wie gerundet wird und was ein Einheitenfehler kostet?
 - **Aufgabenformate:** Lassen sich die Antworten gut lesen? Der Check schlägt zum Beispiel vor, Beschriftungen in Abbildungen zu nummerieren und auf dem Antwortblatt beantworten zu lassen, statt direkt in die Zeichnung zu schreiben.
-- **Antwortblatt:** Antworten auf eigenen Blättern statt auf dem Aufgabenblatt, Aufgabennummer vor jeder Antwort, dunkler Stift, Name nur oben.
+- **Antwortblatt:** Antworten auf eigenen Blättern statt auf dem Aufgabenblatt, Aufgabennummer vor jeder Antwort, dunkler Stift, Namensfeld an einer festen Stelle (einmal oben oder auf jeder Seite an derselben Stelle, dann genügt beim [Schwärzen](/datenschutz/namen) ein Balken).
 
 Am Ende zeigt die KI, wie Koreki deine Aufgaben lesen würde, und sortiert die Vorschläge nach **Muss**, **Sollte** und **Kann**. Wo du entscheiden musst, etwa ob ein Operator oder der Erwartungshorizont angepasst wird, fragt sie nach.
 
