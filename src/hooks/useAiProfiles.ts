@@ -1,6 +1,7 @@
 import { TEMPERATURE_MINIMUM, TOP_P_DEFAULT, visionTemperaturUntergrenze } from '@/lib/ai/temperature-guidance';
 import { aktivesModell } from '@/lib/ai/gepruefte-konfiguration';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { GRUNDWERTE, standardVorlage, modellAnzeige, STANDARD_VORLAGE_ID } from '@/lib/ai/ki-vorlagen';
 import { AppSettings, AiProfile } from '@/types';
 import { isDesktopTarget } from '@/lib/env-context';
 import { apiClient } from '@/lib/api-client';
@@ -21,36 +22,14 @@ const aiProfileStore = createProfileStore<AiProfile>({
  * Standard default AI model profile values.
  */
 export const STANDARD_AI_PROFILE: AiProfile & { isSystem: boolean } = {
-    id: 'system-standard',
+    id: STANDARD_VORLAGE_ID,
     name: 'Standard',
-    temperature: TEMPERATURE_MINIMUM,
-    topP: TOP_P_DEFAULT,
-    maxTokens: 32768,
-    presencePenalty: 0.0,
-    enableThinking: true,
-    visionTemperature: 0.0,
-    visionTopP: 0.8,
-    visionMaxTokens: 32768,
-    visionPresencePenalty: 0.0,
-    ollamaNumCtx: 0,
+    ...GRUNDWERTE,
     isSystem: true
 };
 
-export const MATH_AI_PROFILE: AiProfile & { isSystem: boolean } = {
-    id: 'system-math',
-    name: 'Logik & Mathe',
-    temperature: 0.0,
-    topP: 0.1,
-    maxTokens: 32768,
-    presencePenalty: 0.0,
-    enableThinking: true,
-    visionTemperature: 0.0,
-    visionTopP: 0.5,
-    visionMaxTokens: 32768,
-    visionPresencePenalty: 0.0,
-    ollamaNumCtx: 0,
-    isSystem: true
-};
+// „Logik & Mathe“ (system-math) entfiel am 03.12.2026: nie gemessen, und Mathe
+// regeln die MINT-Skills. Wer sie aktiv hatte, landet auf Standard (useAiGovernance).
 
 /**
  * Unified state hook for saving and loading custom AI parameters.
@@ -87,6 +66,8 @@ export const useAiProfiles = (
     const [visionPresencePenalty, setVisionPresencePenalty] = useState(settings.visionPresencePenalty ?? 0.0);
     
     const [ollamaNumCtx, setOllamaNumCtxState] = useState(settings.ollamaNumCtx ?? 0);
+    /** Woraus ein neues Profil kopiert wurde, z. B. „Standard · Qwen 3.8“ — Anzeige in der Liste. */
+    const [herkunft, setHerkunft] = useState<string | undefined>(undefined);
 
     const setMaxTokens = (val: number) => {
         setMaxTokensState(val);
@@ -120,10 +101,12 @@ export const useAiProfiles = (
     const isSystemSelected = !!selectedProfileData?.isSystem;
 
     const isLocal = isDesktopTarget();
+    const { provider, ollamaModel, openaiModel, model } = settings;
+    const vorlage = useMemo(() => standardVorlage({ provider, ollamaModel, openaiModel, model }), [provider, ollamaModel, openaiModel, model]);
 
     // Compare current state parameters to loaded baseline to detect unsaved changes
     const isDirty = (() => {
-        const base = selectedProfileData || STANDARD_AI_PROFILE;
+        const base = selectedProfileData || vorlage;
         return (
             temperature !== base.temperature ||
             topP !== base.topP ||
@@ -145,7 +128,7 @@ export const useAiProfiles = (
             if (stored) {
                 try { customProfiles = JSON.parse(stored); } catch(e) {}
             }
-            const allProfiles = [STANDARD_AI_PROFILE, MATH_AI_PROFILE, ...customProfiles];
+            const allProfiles = [vorlage, ...customProfiles];
             setProfiles(allProfiles);
             return;
         }
@@ -156,15 +139,15 @@ export const useAiProfiles = (
                 const data = await res.json();
                 
                 if (Array.isArray(data)) {
-                    setProfiles([STANDARD_AI_PROFILE, MATH_AI_PROFILE, ...data]);
+                    setProfiles([vorlage, ...data]);
                 } else {
-                    setProfiles([STANDARD_AI_PROFILE, MATH_AI_PROFILE]);
+                    setProfiles([vorlage]);
                 }
             }
         } catch (err) {
             console.error("Fehler beim Laden der KI-Profile", err);
         }
-    }, [isLocal]);
+    }, [isLocal, vorlage]);
 
     useEffect(() => {
         fetchProfiles();
@@ -175,7 +158,8 @@ export const useAiProfiles = (
     // Initial Hydration matching settings.activeAiProfileId
     useEffect(() => {
         if (profiles.length > 0 && !hasHydratedRef.current) {
-            const found = resolveProfileRef<AiProfile>(profiles, settings.activeAiProfileId || currentProfileId);
+            const found = resolveProfileRef<AiProfile>(profiles, settings.activeAiProfileId || currentProfileId)
+                ?? profiles.find(p => p.id === STANDARD_VORLAGE_ID);
             if (found) {
                 setSelectedProfileId(found.id);
                 setTemperature(found.temperature);
@@ -217,6 +201,7 @@ export const useAiProfiles = (
 
         if (template) {
             setNewProfileName(`Kopie von ${template.name}`);
+            setHerkunft(template.isSystem ? `${template.name} · ${modellAnzeige(settings)}` : (template.herkunft ?? undefined));
             setTemperature(template.temperature ?? TEMPERATURE_MINIMUM);
             setTopP(template.topP ?? TOP_P_DEFAULT);
             setMaxTokensState(template.maxTokens ?? 32768);
@@ -230,6 +215,7 @@ export const useAiProfiles = (
             setOllamaNumCtxState(template.ollamaNumCtx ?? 0);
         } else {
             setNewProfileName('');
+            setHerkunft(undefined);
             // Reset settings to default values for a clean start
             setTemperature(TEMPERATURE_MINIMUM);
             setTopP(TOP_P_DEFAULT);
@@ -287,7 +273,8 @@ export const useAiProfiles = (
             visionTopP,
             visionMaxTokens,
             visionPresencePenalty,
-            ollamaNumCtx
+            ollamaNumCtx,
+            herkunft: isCreatingNew ? herkunft : selectedProfileData?.herkunft
         };
 
         if (isLocal) {
@@ -368,7 +355,7 @@ export const useAiProfiles = (
             await aiProfileStore.loesche(id);
             await fetchProfiles();
             if (selectedProfileData?.id === id) {
-                handleSelectProfile(STANDARD_AI_PROFILE);
+                handleSelectProfile(vorlage);
             }
         } catch (err) {
             meldeFehler(toErrorMessage(err, 'Löschen fehlgeschlagen.'));

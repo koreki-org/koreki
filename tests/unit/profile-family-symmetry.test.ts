@@ -365,3 +365,78 @@ describe('Profil-Familien-Symmetrie: Mengengrenze', () => {
         expect(quelle).toContain('pruefeSkillGrenze');
     });
 });
+
+/**
+ * Vorlagen sind gesperrt — in jeder Familie, die Vorlagen hat (03.12.2026).
+ *
+ * Bis dahin galt das nur fuer Skills. In Intelligenz und Expertise liessen sich
+ * die Regler und der Text einer Vorlage frei verstellen, und „Zuweisen"
+ * uebernahm die veraenderten Werte in die Korrektur, waehrend oben weiter
+ * „Vorlage" stand. Dieselbe Fehlerklasse wie oben: eine Regel, die in einer
+ * Familie gilt und in der naechsten fehlt.
+ *
+ * Der Erfahrungsschatz steht hier nicht, weil er keine Vorlagen hat. Bekommt
+ * er welche, gehoert er in diese Tabelle.
+ */
+const VORLAGEN_EDITOREN: Record<string, { datei: string; sperre: string[] }> = {
+    'KI-Profile': {
+        datei: 'components/settings/AiProfileModules.tsx',
+        sperre: ['disabled={isSystemSelected}']
+    },
+    'Expertise-Profile': {
+        datei: 'components/settings/ProfileModules.tsx',
+        sperre: ['readOnly={isSystemSelected}']
+    },
+    'Skill-Sets': {
+        datei: 'components/settings/SkillsModules.tsx',
+        sperre: ['isSystemSelected && !skill.isCustom', 'if (isSystemSelected && !isCreatingNew) return']
+    }
+};
+
+describe('Profil-Familien-Symmetrie: Vorlagen sind gesperrt', () => {
+    const quelle = (datei: string) => readFileSync(join(SRC_DIR, ...datei.split('/')), 'utf8');
+
+    it('zeigt in jeder Familie dasselbe Schloss und denselben Weg zur Kopie', () => {
+        const fehlt: string[] = [];
+        Object.entries(VORLAGEN_EDITOREN).forEach(([familie, { datei }]) => {
+            const text = quelle(datei);
+            if (!text.includes('<VorlageAbzeichen')) fehlt.push(`${familie}: <VorlageAbzeichen /> fehlt`);
+            if (!text.includes('<VorlageKopierenKnopf')) fehlt.push(`${familie}: <VorlageKopierenKnopf /> fehlt`);
+        });
+        if (fehlt.length > 0) {
+            throw new Error('VORLAGE OHNE SCHLOSS ODER OHNE WEG ZUR KOPIE:\n  - ' + fehlt.join('\n  - '));
+        }
+    });
+
+    it('sperrt die Bedienelemente einer Vorlage tatsaechlich', () => {
+        const offen = Object.entries(VORLAGEN_EDITOREN)
+            .filter(([, { datei, sperre }]) => !sperre.every(m => quelle(datei).includes(m)))
+            .map(([familie, { sperre }]) => `${familie}: erwartet ${sperre.join(' UND ')}`);
+        if (offen.length > 0) {
+            throw new Error(
+                'VORLAGE BEARBEITBAR — „Zuweisen" uebernaehme die Aenderung in die Korrektur:\n  - '
+                + offen.join('\n  - ')
+            );
+        }
+    });
+
+    /**
+     * Der wahrscheinlichste Weg zurueck in die Luecke: ein neuer Regler, der
+     * das `disabled` vergisst. Jeder einzelne muss es tragen.
+     */
+    it('sperrt jeden Regler der KI-Profile, auch kuenftige', () => {
+        const text = quelle(VORLAGEN_EDITOREN['KI-Profile'].datei);
+        const regler = text.split('<ParameterSlider').length - 1;
+        const gesperrt = text.split('<ParameterSlider disabled={isSystemSelected}').length - 1;
+        expect(regler).toBeGreaterThan(0);
+        expect(gesperrt).toBe(regler);
+    });
+
+    it('zeigt das Wort „Vorlage" nirgends ohne Schloss', () => {
+        const ohneSchloss = getFilesRecursively(join(SRC_DIR, 'components'))
+            .filter(p => /\.tsx$/.test(p))
+            .filter(p => readFileSync(p, 'utf8').includes('Vorlage</Badge>'))
+            .map(toRelative);
+        expect(ohneSchloss).toEqual([]);
+    });
+});

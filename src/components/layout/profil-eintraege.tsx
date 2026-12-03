@@ -1,5 +1,6 @@
 import React from 'react';
 import { GraduationCap, Wrench, BookOpen, Brain } from 'lucide-react';
+import type { KiStatusAnzeige } from '@/lib/ai/ki-vorlagen';
 
 /**
  * Die vier Profil-Familien als EINE Liste.
@@ -17,6 +18,8 @@ export interface ProfilEintrag {
     beschreibung: string;
     /** Weicht vom Vorgabewert ab. */
     aktiv: boolean;
+    /** Kurzer Zusatz hinter dem Wert, z. B. „geprüft“ — eigenes Feld, damit `aktiv` weiter am Namen haengt. */
+    zusatz?: { text: string; warnung: boolean };
     onOeffnen: () => void;
 }
 
@@ -25,6 +28,7 @@ export interface ProfilQuellen {
     skills?: string;
     erfahrungsschatz?: string;
     intelligenz?: string;
+    intelligenzStatus?: KiStatusAnzeige;
     onExpertise?: () => void;
     onSkills?: () => void;
     onErfahrungsschatz?: () => void;
@@ -33,9 +37,11 @@ export interface ProfilQuellen {
 
 const eintrag = (
     schluessel: string, icon: React.ReactNode, label: string, wert: string | undefined,
-    vorgabe: string, beschreibung: string, onOeffnen: (() => void) | undefined
+    vorgabe: string, beschreibung: string, onOeffnen: (() => void) | undefined, status?: KiStatusAnzeige
 ): ProfilEintrag => ({
-    schluessel, icon, label, beschreibung,
+    schluessel, icon, label,
+    beschreibung: status ? `${beschreibung} — ${status.erklaerung}` : beschreibung,
+    zusatz: status && { text: status.text, warnung: status.warnung },
     wert: wert || vorgabe,
     aktiv: !!wert && wert !== vorgabe,
     onOeffnen: onOeffnen ?? (() => undefined)
@@ -50,6 +56,6 @@ export function profilEintraege(q: ProfilQuellen): ProfilEintrag[] {
         eintrag('erfahrungsschatz', <BookOpen size={16} />, 'Erfahrungsschatz', q.erfahrungsschatz, 'Standard-Korrektur',
             'Bewertete Beispiele als Maßstab', q.onErfahrungsschatz),
         eintrag('intelligenz', <Brain size={16} />, 'Intelligenz', q.intelligenz, 'Standard',
-            'Welches Modell korrigiert und wie genau', q.onIntelligenz)
+            'Feineinstellung für dein Modell', q.onIntelligenz, q.intelligenzStatus)
     ];
 }

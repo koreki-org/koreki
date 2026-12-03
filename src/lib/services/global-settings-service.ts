@@ -2,6 +2,7 @@ import { logger } from '@/lib/logger';
 import fs from 'fs';
 import path from 'path';
 import { readJsonObject, withFileMutex, writeJsonAtomic } from './json-vault';
+import { resolveOpenAiConnection } from '@/lib/ai/provider-connection';
 
 /** Systemweite KI-Routing-Parameter. Enthält bewusst KEINE Secrets (API-Keys). */
 export interface GlobalAiSettings {
@@ -59,6 +60,42 @@ const getGlobalSettingsPath = () => {
     return targetPath;
 };
 
+/** Ollama aus der Umgebung — dieselben Variablen wie `serverOllamaEnv` in provider-connection.ts. */
+const ollamaAusUmgebung = () => ({
+    url: process.env.OLLAMA_BASE_URL || process.env.OLLAMA_URL || undefined,
+    model: process.env.OLLAMA_MODEL || undefined
+});
+
+/**
+ * Leere Felder zeigen, was beim Senden fuer sie eingesetzt wird.
+ *
+ * ANLASS (03.12.2026). Im Einstellungsfenster und bei „Intelligenz“ stand
+ * „kein Modell“, obwohl korrigiert wurde: In der gespeicherten Datei standen
+ * Modell und Adresse als leere Zeichenkette. Der Browser uebernimmt das Leere,
+ * und erst beim Senden setzt der Server `.env` oder den eingebauten
+ * Vorgabewert ein (`resolveOpenAiConnection`). Angezeigt und gesendet wurde
+ * also Verschiedenes — und niemand sah, welches Modell wirklich korrigiert.
+ *
+ * Gefuellt wird NUR ein Feld, das leer in der Datei STEHT (`""`). Fehlt es
+ * ganz, nimmt der Browser seinen eigenen gespeicherten Wert — den darf ein
+ * Vorgabewert des Servers nicht ueberschreiben. Am Senden aendert sich nichts:
+ * Dort wird dasselbe eingesetzt, nur eben unsichtbar.
+ *
+ * Wer danach im Einstellungsfenster speichert, schreibt den angezeigten Wert
+ * fest. Das ist gewollt: Was man sieht, ist dann auch, was gilt.
+ */
+function mitWirksamenWerten(gespeichert: GlobalAiSettings): GlobalAiSettings {
+    const leer = (wert: string | undefined) => wert !== undefined && wert.trim() === '';
+    const openai = resolveOpenAiConnection(gespeichert);
+    const ollama = ollamaAusUmgebung();
+    const ergebnis = { ...gespeichert };
+    if (leer(gespeichert.openaiUrl)) ergebnis.openaiUrl = openai.baseUrl;
+    if (leer(gespeichert.openaiModel)) ergebnis.openaiModel = openai.model;
+    if (leer(gespeichert.ollamaUrl) && ollama.url) ergebnis.ollamaUrl = ollama.url;
+    if (leer(gespeichert.ollamaModel) && ollama.model) ergebnis.ollamaModel = ollama.model;
+    return ergebnis;
+}
+
 export const GlobalSettingsService = {
     /**
      * Was der Administrator im Einstellungs-Modal gespeichert hat — und solange
@@ -72,7 +109,7 @@ export const GlobalSettingsService = {
     getSettingsSync(): GlobalAiSettings {
         try {
             const stored = readJsonObject<GlobalAiSettings>(getGlobalSettingsPath());
-            if (stored) return stored;
+            if (stored) return mitWirksamenWerten(stored);
         } catch (err) {
             logger.error('[GlobalSettingsService] Error reading settings:', err);
         }
@@ -80,8 +117,8 @@ export const GlobalSettingsService = {
         // Environment Fallbacks if no admin settings file exists yet
         const envDefaults: GlobalAiSettings = {
             provider: process.env.DEFAULT_AI_PROVIDER || process.env.DEFAULT_PROVIDER || 'mistral',
-            ollamaUrl: process.env.OLLAMA_BASE_URL || process.env.OLLAMA_URL || undefined,
-            ollamaModel: process.env.OLLAMA_MODEL || undefined,
+            ollamaUrl: ollamaAusUmgebung().url,
+            ollamaModel: ollamaAusUmgebung().model,
             openaiUrl: process.env.OPENAI_API_BASE || process.env.OPENAI_API_URL || undefined,
             openaiModel: process.env.OPENAI_API_MODEL || process.env.OPENAI_MODEL || undefined,
         };

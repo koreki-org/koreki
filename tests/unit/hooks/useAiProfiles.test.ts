@@ -1,5 +1,7 @@
 import { renderHook, act, waitFor } from '@testing-library/react';
-import { useAiProfiles, STANDARD_AI_PROFILE, MATH_AI_PROFILE } from '../../../src/hooks/useAiProfiles';
+import * as profilModul from '../../../src/hooks/useAiProfiles';
+import { useAiProfiles, STANDARD_AI_PROFILE } from '../../../src/hooks/useAiProfiles';
+import { GRUNDWERTE } from '@/lib/ai/ki-vorlagen';
 import { AppSettings } from '../../../src/types';
 import { TEMPERATURE_MINIMUM } from '@/lib/ai/temperature-guidance';
 import { askConfirmation, confirmOverwrite } from '@/lib/confirm-dialog';
@@ -54,9 +56,10 @@ describe('useAiProfiles - Industrial Hook Verification', () => {
             expect(STANDARD_AI_PROFILE.isSystem).toBe(true);
             expect(STANDARD_AI_PROFILE.name).toBe('Standard');
 
-            expect(MATH_AI_PROFILE.isSystem).toBe(true);
-            expect(MATH_AI_PROFILE.name).toBe('Logik & Mathe');
-            expect(MATH_AI_PROFILE.temperature).toBe(0.0);
+            expect(STANDARD_AI_PROFILE.temperature).toBe(GRUNDWERTE.temperature);
+            expect(STANDARD_AI_PROFILE.topP).toBe(GRUNDWERTE.topP);
+            // „Logik & Mathe“ entfiel am 03.12.2026 — nie gemessen.
+            expect(profilModul).not.toHaveProperty('MATH_AI_PROFILE');
         });
     });
 
@@ -78,15 +81,16 @@ describe('useAiProfiles - Industrial Hook Verification', () => {
             const { result } = renderHook(() =>
                 useAiProfiles(defaultSettings, mockOnSave, mockOnClose)
             );
-            await waitFor(() => expect(result.current.profiles.length).toBeGreaterThan(1));
+            // Genau EINE Vorlage: Standard fuer das verbundene Modell.
+            await waitFor(() => expect(result.current.profiles.length).toBe(1));
 
             // Auswahl ueber die Kennung statt ueber den Namen.
             act(() => {
-                result.current.handleSelectProfile(MATH_AI_PROFILE);
+                result.current.handleSelectProfile(result.current.profiles[0]);
             });
 
-            expect(result.current.selectedProfileId).toBe('system-math');
-            expect(result.current.selectedProfile).toBe('Logik & Mathe');
+            expect(result.current.selectedProfileId).toBe('system-standard');
+            expect(result.current.selectedProfile).toBe('Standard');
 
             act(() => {
                 result.current.setIsCreatingNew(true);
@@ -135,7 +139,7 @@ describe('useAiProfiles - Industrial Hook Verification', () => {
             const { result } = renderHook(() =>
                 useAiProfiles(defaultSettings, mockOnSave, mockOnClose)
             );
-            await waitFor(() => expect(result.current.profiles.length).toBe(3));
+            await waitFor(() => expect(result.current.profiles.length).toBe(2));
 
             act(() => {
                 result.current.handleStartNew();
@@ -169,10 +173,31 @@ describe('useAiProfiles - Industrial Hook Verification', () => {
             expect(gespeichert[0].temperature).toBe(TEMPERATURE_MINIMUM);
         });
 
+        /**
+         * Wer mehrere eigene Profile hat, soll spaeter noch sehen, fuer welches
+         * Modell welches gedacht war (03.12.2026).
+         */
+        it('vermerkt beim Kopieren aus der Vorlage, fuer welches Modell sie galt', async () => {
+            const qwen = { provider: 'ollama', ollamaModel: 'qwen3.8:27b-mtp-q4_K_M' } as AppSettings;
+            const { result } = renderHook(() => useAiProfiles(qwen, mockOnSave, mockOnClose));
+            await waitFor(() => expect(result.current.profiles.length).toBe(2));
+
+            act(() => {
+                result.current.handleStartNew(result.current.profiles[0]);
+            });
+            await act(async () => {
+                await result.current.handleSaveProfile();
+            });
+
+            const gespeichert = JSON.parse(localStorage.getItem('koreki_local_ai_profiles') || '[]');
+            const kopie = gespeichert.find((p: { name: string }) => p.name === 'Kopie von Standard');
+            expect(kopie.herkunft).toBe('Standard · Qwen 3.8');
+        });
+
         it('weist den Namen einer System-Vorlage ab', async () => {
             const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
 
-            const gespeichert = await anlegenAls('Logik & Mathe');
+            const gespeichert = await anlegenAls('Standard');
 
             expect(gespeichert).toHaveLength(1);
             expect(meldeHinweis).toHaveBeenCalledWith(expect.stringContaining('System-Vorlage'));

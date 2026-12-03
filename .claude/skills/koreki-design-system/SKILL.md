@@ -45,7 +45,7 @@ Koreki soll aussehen wie ein Werkzeug, dem eine Schulleitung Schülerarbeiten an
 | Fach-Anweisungen der Lehrkraft | Expertise | Expert Center, Experten-Modus, Fach-Prompts |
 | Zuschaltbare Bewertungsbausteine | Skills | Kompetenzbereiche, Module |
 | Gespeicherte Bewertungsbeispiele | Erfahrungsschatz | GradingMemory, Memory, Erfahrung, Präzedenzfälle |
-| Modell- und Genauigkeitswahl | Intelligenz | KI-Parameter-Center, AI-Leistungskraft |
+| Feineinstellung des Modells (Werte wie Temperatur, Gründlich nachdenken) | Intelligenz | KI-Parameter-Center, AI-Leistungskraft |
 | Ergebnis der KI | Vorschlag | Bewertung, automatische Korrektur |
 | Texterkennung | Texterkennung | OCR (höchstens einmal in Klammern) |
 | Liste der geladenen Arbeiten | Alle Arbeiten | Stapelverarbeitung, Batch, Stapel (als Bezeichnung) |

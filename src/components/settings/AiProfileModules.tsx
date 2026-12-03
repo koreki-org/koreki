@@ -2,18 +2,18 @@ import React from 'react';
 import { SlidersHorizontal, RefreshCcw, Save, Brain, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { Badge } from '@/components/ui/Badge';
+import { VorlageAbzeichen, VorlageKopierenKnopf, KiStatusEtikett, type KiStatus } from './VorlageGesperrt';
 import { FloatingActions } from '@/components/ui/FloatingActions';
 import { cn } from '@/lib/utils';
 import { KorekiTooltip } from '@/components/ui/KorekiTooltip';
 import { describeTemperature, TEMPERATURE_MINIMUM, TOP_P_DEFAULT } from '@/lib/ai/temperature-guidance';
 import { ParameterSlider } from './ParameterSlider';
 
-
 interface EditorProps {
     isCreatingNew: boolean;
     selectedProfile: string;
     isSystemSelected: boolean;
+    kiStatus: KiStatus; // Liegen die angezeigten Werte mit dem verbundenen Modell in der gemessenen Konfiguration?
     isDirty: boolean;
     saving: boolean;
     newProfileName: string;
@@ -51,7 +51,7 @@ interface EditorProps {
 }
 
 export const AiProfileEditor: React.FC<EditorProps> = ({
-    isCreatingNew, selectedProfile, isSystemSelected, isDirty, saving, 
+    isCreatingNew, selectedProfile, isSystemSelected, isDirty, saving, kiStatus,
     newProfileName, setNewProfileName, onSaveToDB, onStartNew,
     activeTab, setActiveTab,
     enableThinking, setEnableThinking,
@@ -84,7 +84,7 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                     ) : (
                         <h3 className="text-xl sm:text-2xl font-bold text-foreground flex items-center gap-3 truncate">
                             {selectedProfile}
-                            {isSystemSelected && <Badge variant="outline" className="text-xxs bg-muted text-muted-foreground px-3 py-1 rounded-full border-transparent">Vorlage</Badge>}
+                            {isSystemSelected && <VorlageAbzeichen />}<KiStatusEtikett status={kiStatus} />
                         </h3>
                     )}
                 </div>
@@ -95,7 +95,7 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                             <span className="text-xs font-medium">Ungespeichert</span>
                         </div>
                     )}
-                    {!isSystemSelected && (
+                    {isSystemSelected ? <VorlageKopierenKnopf onKopieren={() => onStartNew({ name: selectedProfile, temperature, topP, maxTokens, presencePenalty, enableThinking, visionTemperature, visionTopP, visionMaxTokens, visionPresencePenalty, ollamaNumCtx })} /> : (
                         <Button 
                             onClick={onSaveToDB} 
                             disabled={!isDirty || saving}
@@ -159,12 +159,12 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                                             <Brain size={14} />
                                         </div>
                                         <div>
-                                            <p className="text-xs font-medium tracking-tight text-foreground">Deep Reasoning</p>
-                                            <p className="text-xxs text-muted-foreground font-medium">Aktiviert tiefere Überlegungen vor Notenerteilung</p>
+                                            <p className="text-xs font-medium tracking-tight text-foreground">Gründlich nachdenken</p>
+                                            <p className="text-xxs text-muted-foreground font-medium">Überlegt vor der Bewertung ausführlicher — genauer, aber langsamer</p>
                                         </div>
                                     </div>
                                     <button
-                                        type="button"
+                                        type="button" disabled={isSystemSelected}
                                         role="switch"
                                         aria-checked={enableThinking}
                                         onClick={() => {
@@ -179,7 +179,7 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                                             }
                                         }}
                                         className={cn(
-                                            "relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
+                                            "relative inline-flex h-5 w-10 shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
                                             enableThinking ? "bg-primary" : "bg-muted"
                                         )}
                                     >
@@ -193,7 +193,7 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                                 </div>
                             </div>
 
-                            <ParameterSlider
+                            <ParameterSlider disabled={isSystemSelected}
                                 label="Temperatur (Kreativität)"
                                 tooltipTitle="Temperatur"
                                 tooltipContent="Steuert die Kreativität des Modells. 0.0 ist maximal deterministisch (präzise). Höhere Werte erlauben kreativeres und abwechslungsreicheres Feedback."
@@ -207,7 +207,7 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                                 defaultHint={String(TEMPERATURE_MINIMUM)}
                             />
 
-                            <ParameterSlider
+                            <ParameterSlider disabled={isSystemSelected}
                                 label="Top P (Nucleus Sampling)"
                                 tooltipTitle="Top P"
                                 tooltipContent="Eingrenzung des Wortschatzes. 0.95 bedeutet, dass nur die obersten 95% der wahrscheinlichsten Wörter berücksichtigt werden, um Ausreißer zu vermeiden."
@@ -221,7 +221,7 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                                 defaultHint={String(TOP_P_DEFAULT)}
                             />
 
-                            <ParameterSlider
+                            <ParameterSlider disabled={isSystemSelected}
                                 label="Max Tokens (num_predict)"
                                 tooltipTitle="Max Tokens"
                                 tooltipContent="Die absolute Obergrenze für die Länge der KI-Generierung. Verhindert unendliche Textschleifen. System-Aktionen (z. B. Mapping) werden im Backend automatisch auf 8.192 gedeckelt, um Kontextüberläufe zu verhindern."
@@ -234,7 +234,7 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                                 defaultHint="32.768"
                             />
 
-                            <ParameterSlider
+                            <ParameterSlider disabled={isSystemSelected}
                                 label="Presence Penalty"
                                 tooltipTitle="Presence Penalty"
                                 tooltipContent="Bestraft die wiederholte Verwendung gleicher Wörter. Ein Wert von 0.0 ist empfohlen für mathematische Aufgaben und präzise Tabellen-Mappings, um Auslassungen von Aufgabenbezeichnern zu vermeiden."
@@ -250,7 +250,7 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                         </>
                     ) : (
                         <>
-                            <ParameterSlider
+                            <ParameterSlider disabled={isSystemSelected}
                                 label="Vision Temperatur"
                                 tooltipTitle="Vision Temperatur"
                                 tooltipContent="Steuert die Temperatur speziell für die Handschriften-Erkennung (OCR). Für Qwen ist 0 am besten. Andere lokale Modelle brauchen mindestens 0.4, sonst bleiben sie bei unklaren Schriftzeichen hängen."
@@ -264,7 +264,7 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                                 defaultHint={visionMinimum.toFixed(1)}
                             />
 
-                            <ParameterSlider
+                            <ParameterSlider disabled={isSystemSelected}
                                 label="Vision Top P"
                                 tooltipTitle="Vision Top P"
                                 tooltipContent="Begrenzung des Wortschatzes bei der OCR. Hilft dem Vision-Modell, sich auf wahrscheinliche Zeichenkombinationen zu fokussieren."
@@ -278,7 +278,7 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                                 defaultHint="0.80"
                             />
 
-                            <ParameterSlider
+                            <ParameterSlider disabled={isSystemSelected}
                                 label="Vision Max Tokens (num_predict)"
                                 tooltipTitle="Vision Max Tokens"
                                 tooltipContent="Die maximale Token-Länge für die OCR-Erkennung pro Seite. Standardmäßig auf 32.768 begrenzt."
@@ -291,7 +291,7 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                                 defaultHint="16.000"
                             />
 
-                            <ParameterSlider
+                            <ParameterSlider disabled={isSystemSelected}
                                 label="Vision Presence Penalty"
                                 tooltipTitle="Vision Presence Penalty"
                                 tooltipContent="Bestrafung wiederholter Wörter beim OCR-Durchlauf. Empfohlener Standard ist 0.0."
@@ -313,11 +313,11 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                             <div className="flex justify-between items-center">
                                 <div className="flex items-center gap-1">
                                     <label className="text-xs font-medium text-foreground flex items-center gap-1.5">
-                                        Kontext-Größe (num_ctx)
+                                        Kontext-Größe
                                     </label>
                                     <KorekiTooltip 
-                                        title="Kontext-Größe (num_ctx)" 
-                                        content="Das Gesamtfenster (Prompt + Antwort) des Modells. Im automatischen Modus skaliert das System die Größe dynamisch passend zur OCR-Textlänge. num_predict (die maximale Generierung) wird im Backend immer automatisch auf das verbleibende Kontextfenster gedeckelt, damit die Antwort nicht unvollständig abgeschnitten wird."
+                                        title="Kontext-Größe" 
+                                        content="Wie viel Text das Modell in einem Durchgang verarbeiten kann: Aufgaben, Musterlösung, Schülerantwort und seine eigene Antwort zusammen. Automatisch wählt Koreki die Größe passend zur Arbeit. Ist sie zu klein, wird die Antwort abgeschnitten — Koreki weist dann darauf hin."
                                         buttonClassName="h-6 w-6"
                                         iconSize={14}
                                         align="left"
@@ -328,7 +328,7 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                                 </span>
                             </div>
 
-                            <div className="flex items-center gap-2 bg-muted border border-border p-2.5 rounded-xl hover:bg-foreground/5 transition-all cursor-pointer" onClick={() => {
+                            <div className="flex items-center gap-2 bg-muted border border-border p-2.5 rounded-xl hover:bg-foreground/5 transition-all cursor-pointer" onClick={() => { if (isSystemSelected) return;
                                 if (ollamaNumCtx === 0) {
                                     setOllamaNumCtx(16384);
                                 } else {
@@ -336,7 +336,7 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                                 }
                             }}>
                                 <input
-                                    type="checkbox"
+                                    type="checkbox" disabled={isSystemSelected}
                                     id="ollamaNumCtxAuto"
                                     checked={!ollamaNumCtx || ollamaNumCtx === 0}
                                     onChange={(e) => {
@@ -356,7 +356,7 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                             
                             {ollamaNumCtx > 0 && (
                                 <div className="flex gap-2 animate-fade-in">
-                                    <select
+                                    <select disabled={isSystemSelected}
                                         value={[8192, 16384, 32768, 65536].includes(ollamaNumCtx) ? ollamaNumCtx : 'custom'}
                                         onChange={e => {
                                             const val = e.target.value;
@@ -373,7 +373,7 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                                         <option value="custom">Benutzerdefiniert</option>
                                     </select>
                                     
-                                    <Input 
+                                    <Input disabled={isSystemSelected}
                                         type="number"
                                         placeholder="z.B. 16384"
                                         value={ollamaNumCtx || ''} 

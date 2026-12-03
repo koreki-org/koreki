@@ -41,7 +41,7 @@ export const GEPRUEFTER_ANBIETER = 'ollama';
 export const EXPERIMENTELL_KENNZEICHEN = 'Experimentell';
 
 export const EXPERIMENTELL_BEGRUENDUNG =
-    'Diese Kombination ist nicht gegen den Referenzsatz gemessen. Gemessen sind allein Qwen 3.6 und Qwen 3.8 (27b-mtp-q4_K_M) über lokales Ollama; dort greifen auch Schutzmaßnahmen, die auf anderen Wegen entfallen. Die Bewertung bleibt nutzbar — prüfen Sie sie nur besonders sorgfältig.';
+    'Diese Kombination ist nicht gegen den Referenzsatz gemessen. Gemessen sind allein Qwen 3.6 und Qwen 3.8 (27b-mtp-q4_K_M) über lokales Ollama; dort greifen auch Schutzmaßnahmen, die auf anderen Wegen entfallen. Die Bewertung bleibt nutzbar — prüfe sie nur besonders sorgfältig.';
 
 /** Modellkennung, die fuer den gewaehlten Anbieter tatsaechlich gesendet wird. */
 export function aktivesModell(settings: Pick<AppSettings, 'provider' | 'ollamaModel' | 'openaiModel' | 'model'>): string {

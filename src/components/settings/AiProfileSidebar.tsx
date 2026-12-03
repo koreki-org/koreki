@@ -21,6 +21,8 @@ interface SidebarProps {
     editingProfileId: string | null;
     editingName: string;
     onStartNew: (template?: any) => void;
+    /** Unter dem Namen der Vorlage: verbundenes Modell und ob es geprueft ist, z. B. „Qwen 3.8 · geprüft“. */
+    vorlageHinweis?: string;
     onSelectProfile: (p: any) => void;
     onStartRename: (e: React.MouseEvent, p: any) => void;
     onDeleteProfile: (id: string, e: React.MouseEvent) => void;
@@ -37,7 +39,7 @@ export const AiProfileSidebar: React.FC<SidebarProps> = ({
     isCreatingNew,
     editingProfileId, 
     editingName,
-    onStartNew, 
+    onStartNew, vorlageHinweis,
     onSelectProfile, 
     onStartRename, 
     onDeleteProfile, 
@@ -74,7 +76,7 @@ export const AiProfileSidebar: React.FC<SidebarProps> = ({
                 </div>
             )}
             <div className="p-4 border-b border-border space-y-2">
-                <Button onClick={onStartNew} className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-2xl shadow-md gap-2">
+                <Button onClick={() => onStartNew()} className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-2xl shadow-md gap-2">
                     <PlusCircle size={18} /> Neues Profil
                 </Button>
                 <Button onClick={() => fileInputRef.current?.click()} variant="outline" className="w-full h-10 border-dashed border-primary/20 text-primary font-bold rounded-xl hover:bg-primary/5 gap-2">
@@ -108,7 +110,7 @@ export const AiProfileSidebar: React.FC<SidebarProps> = ({
                                             onBlur={onConfirmRename} onKeyDown={(e) => e.key === 'Enter' && onConfirmRename()}
                                         />
                                     ) : (
-                                        <span className={`text-xs md:text-sm font-bold truncate transition-all duration-300 ${selectedProfileId === p.id ? 'text-primary' : 'text-foreground'} group-hover:pr-[80px]`}>{p.name}</span>
+                                        <span className="flex flex-col min-w-0"><span className={`text-xs md:text-sm font-bold truncate transition-all duration-300 ${selectedProfileId === p.id ? 'text-primary' : 'text-foreground'} group-hover:pr-[80px]`}>{p.name}</span>{p.herkunft && <span className="text-xs text-muted-foreground truncate">aus {p.herkunft}</span>}</span>
                                     )}
                                 </div>
                                 
@@ -155,7 +157,7 @@ export const AiProfileSidebar: React.FC<SidebarProps> = ({
                 )}
                 {/* System Templates */}
                 <div className="space-y-2">
-                    <label className="text-xs font-medium text-muted-foreground px-2">System-Vorlagen</label>
+                    <label className="text-xs font-medium text-muted-foreground px-2">Vorlage für dein Modell</label>
                     {profiles.filter(p => p.isSystem).map(p => (
                         <div
                             key={p.name}
@@ -164,7 +166,7 @@ export const AiProfileSidebar: React.FC<SidebarProps> = ({
                         >
                             <div className="flex items-center gap-3 flex-1 min-w-0">
                                 <SlidersHorizontal size={18} className={selectedProfileId === p.id ? 'text-primary' : 'text-muted-foreground'} />
-                                <span className={`text-xs md:text-sm font-bold truncate transition-all duration-300 ${selectedProfileId === p.id ? 'text-primary' : 'text-foreground'} group-hover:pr-[40px]`}>{p.name}</span>
+                                <span className="flex flex-col min-w-0"><span className={`text-xs md:text-sm font-bold truncate transition-all duration-300 ${selectedProfileId === p.id ? 'text-primary' : 'text-foreground'} group-hover:pr-[40px]`}>{p.name}</span>{vorlageHinweis && <span className="text-xs text-muted-foreground truncate">{vorlageHinweis}</span>}</span>
                             </div>
                             <FloatingActions className="-top-2 -right-2">
                                 <Button 

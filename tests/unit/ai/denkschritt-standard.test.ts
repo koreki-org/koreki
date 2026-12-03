@@ -57,7 +57,7 @@ describe('Speicherweg', () => {
 
 describe('Nur ein Ort fuer die Bedienung', () => {
     it('das KI-Intelligenz-Modal traegt den Schalter', () => {
-        expect(lies('src/components/settings/AiProfileModules.tsx')).toContain('Deep Reasoning');
+        expect(lies('src/components/settings/AiProfileModules.tsx')).toContain('Gründlich nachdenken');
     });
 
     /**
@@ -71,7 +71,9 @@ describe('Nur ein Ort fuer die Bedienung', () => {
     ])('%s bedient den Denkschritt nicht selbst', datei => {
         const inhalt = lies(datei);
 
+        // Alter und neuer Wortlaut (umbenannt am 03.12.2026).
         expect(inhalt).not.toContain('Deep Reasoning');
+        expect(inhalt).not.toContain('Gründlich nachdenken');
         expect(inhalt).not.toMatch(/onSave\(\{[^}]*enableThinking/);
     });
 });

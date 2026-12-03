@@ -1,6 +1,9 @@
 import { useCallback } from 'react';
 import { AppSettings } from '../types';
 import { apiClient } from '@/lib/api-client';
+import { nachModellwechsel, modellAnzeige } from '@/lib/ai/ki-vorlagen';
+import { merkeKiProfilWahl } from '@/lib/ki-profil-wahl';
+import { meldeHinweis } from '@/lib/notify';
 
 export const useDashboardActions = (
     userData: any,
@@ -10,10 +13,24 @@ export const useDashboardActions = (
     fetchAiStatus: () => void
 ) => {
     
+    /**
+     * Wechselt dabei das Modell, wird die Standard-Vorlage des neuen Modells
+     * aktiv (`nachModellwechsel`) — und zwar dauerhaft: Ohne `merkeKiProfilWahl`
+     * kaeme beim naechsten Start das alte eigene Profil zurueck.
+     */
     const saveSettings = useCallback((newSettings: AppSettings) => {
-        setSettings(newSettings);
-        // Persist logic can go here or in app.tsx
-    }, [setSettings]);
+        const wechsel = nachModellwechsel(settings, newSettings);
+        if (!wechsel) {
+            setSettings(newSettings);
+            return;
+        }
+        setSettings(wechsel.settings);
+        merkeKiProfilWahl(null);
+        setUserData((prev: Record<string, unknown> | null) => (prev ? { ...prev, activeAiProfileId: null } : prev));
+        if (!wechsel.warStandard) {
+            meldeHinweis(`Neues Modell — „Intelligenz“ steht jetzt auf „Standard“ für ${modellAnzeige(newSettings)}. Dein eigenes Profil findest du weiter in der Liste.`);
+        }
+    }, [settings, setSettings, setUserData]);
 
     const handleModeSelect = useCallback(async (mode: 'STANDARD' | 'PURE' | 'TRIAL') => {
         try {

@@ -21,6 +21,7 @@ import { AppSettings, Task, BatchFile, User, PromptProfile, AktiveAuswahl } from
 import { isLocalInstance } from '../../lib/env-context';
 import { useRedactionBroadcast, isBroadcastTarget } from '../../hooks/useRedactionBroadcast';
 import { apiClient } from '../../lib/api-client';
+import { merkeKiProfilWahl } from '../../lib/ki-profil-wahl';
 
 /**
  * Der Nutzer, wie ihn der Abfrage-Zwischenspeicher haelt.
@@ -403,25 +404,8 @@ export const DashboardModals: React.FC<DashboardModalsProps> = ({
                         saveSettings(newSettings);
                         if (profileName) setSessionAiProfileName(profileName);
                         
-                        const targetAiProfileId = newSettings.activeAiProfileId && newSettings.activeAiProfileId !== 'system-standard' ? newSettings.activeAiProfileId : null;
-
-                        if (targetAiProfileId) {
-                            localStorage.setItem('koreki_active_ai_profile_id', targetAiProfileId);
-                        } else {
-                            localStorage.removeItem('koreki_active_ai_profile_id');
-                        }
-
-                        // Optimistically update query data cache
-                        merkeAuswahl(queryClient, 'activeAiProfileId', targetAiProfileId);
-
-                        // Hybrid Sync (Arch §2): SaaS → DB persist for AI profile selection
-                        if (!isLocalInstance()) {
-                            apiClient.fetch('/api/user/update-ai-profile', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ profileId: targetAiProfileId })
-                            }).catch(err => console.error('AI Profile persist failed', err));
-                        }
+                        // Browser und (im SaaS) Datenbank — derselbe Weg wie beim Modellwechsel.
+                        merkeAuswahl(queryClient, 'activeAiProfileId', merkeKiProfilWahl(newSettings.activeAiProfileId));
                     }}
                 />
             )}

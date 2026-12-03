@@ -29,6 +29,8 @@ const aiProfileSchema = z.object({
     visionMaxTokens: z.number().default(32768),
     visionPresencePenalty: z.number().default(0.0),
     ollamaNumCtx: z.number().optional(),
+    /** Woraus kopiert, z. B. „Standard · Qwen 3.8“ — nur Anzeige (03.12.2026). */
+    herkunft: z.string().max(200).nullable().optional(),
 });
 
 /**

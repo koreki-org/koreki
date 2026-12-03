@@ -315,6 +315,13 @@ export interface AiProfile {
 
     ollamaNumCtx?: number;
 
+    /**
+     * Woraus das Profil kopiert wurde, z. B. „Standard · Qwen 3.8“. Nur Anzeige:
+     * Wer mehrere eigene Profile hat, weiss so spaeter noch, fuer welches Modell
+     * welches gedacht war. Fehlt bei Profilen von vor dem 03.12.2026.
+     */
+    herkunft?: string | null;
+
     userId?: string | null;
     createdAt?: string;
 }

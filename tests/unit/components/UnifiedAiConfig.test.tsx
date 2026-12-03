@@ -132,6 +132,7 @@ describe('Deep Reasoning', () => {
 
         expect(screen.queryByText('Deep Reasoning')).toBeNull();
     });
+        expect(screen.queryByText('Gründlich nachdenken')).toBeNull();
 
     /** Die eigentliche Konfiguration muss dabei stehen bleiben. */
     it('laesst Adresse, Schlüssel und Modell unberührt', () => {

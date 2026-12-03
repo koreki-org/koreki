@@ -14,6 +14,7 @@ import type { CustomSkillDefinition, GespeicherterSkill } from '@/types';
 import { applySkillToggle } from '@/lib/skills/skill-selection';
 import { SKILL_REGISTRY } from '@/prompts/skills';
 import { SkillEditorPanel } from './SkillEditorPanel';
+import { VorlageAbzeichen, VorlageKopierenKnopf } from './VorlageGesperrt';
 import { useSkillGeneration } from '@/hooks/useSkillGeneration';
 import { CalcTraceModal } from '../batch/CalcTraceModal';
 import { isLocalInstance } from '@/lib/env-context';
@@ -270,7 +271,7 @@ Dieses Dokument enthält die deklarierten KI-Bewertungs-Skills für die automati
                             <h3 className="text-xl sm:text-2xl font-bold text-foreground flex items-center gap-3">
                                 {selectedProfile}
                             </h3>
-                            {isSystemSelected && <Badge variant="outline" className="text-xxs bg-muted text-muted-foreground px-3 py-1 rounded-full border-transparent font-bold">Vorlage</Badge>}
+                            {isSystemSelected && <VorlageAbzeichen />}
                         </div>
                     )}
                 </div>
@@ -317,10 +318,9 @@ Dieses Dokument enthält die deklarierten KI-Bewertungs-Skills für die automati
                     >
                         <PlusCircle size={14} /> Skill hinzufügen
                     </Button>
-                    <Button 
-                        disabled={saving || isSystemSelected || !isDirty} 
+                    {isSystemSelected ? <VorlageKopierenKnopf onKopieren={() => { onStartNew(activeSkillIds); setNewProfileName(`Kopie von ${selectedProfile}`); }} /> : <Button 
+                        disabled={saving || !isDirty} 
                         onClick={onSaveToDB} 
-                        title={isSystemSelected ? "System-Vorlagen können nicht direkt bearbeitet werden. Erstelle eine Kopie." : ""}
                         className="h-9 px-4 text-xs whitespace-nowrap font-medium rounded-full flex items-center gap-1.5 shadow-md transition-all border-0"
                     >
                         {saving ? (
@@ -329,7 +329,7 @@ Dieses Dokument enthält die deklarierten KI-Bewertungs-Skills für die automati
                             <Save size={14} />
                         )}
                         Speichern
-                    </Button>
+                    </Button>}
                 </div>
             </div>
 

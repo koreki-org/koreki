@@ -15,6 +15,7 @@ import { isLocalInstance, isKeycloakAuth, getAuthType } from '../../lib/env-cont
 import { User } from '../../types';
 import { cn } from '@/lib/utils';
 import { useSeitenleisteStore } from '@/hooks/store/useSeitenleisteStore';
+import type { KiStatusAnzeige } from '@/lib/ai/ki-vorlagen';
 
 interface HeaderProps {
     userData: User | null;
@@ -38,6 +39,8 @@ interface HeaderProps {
     activeProfileName?: string;
     activeSkillsProfileName?: string;
     activeAiProfileName?: string;
+    /** Ob die laufende Intelligenz-Einstellung gemessen ist — steht in der Seitenleiste daneben. */
+    aiProfilStatus?: KiStatusAnzeige;
     activeGradingMemoryName?: string;
     hasActiveWork?: boolean;
 }
@@ -115,13 +118,14 @@ const Header: React.FC<HeaderProps> = ({
     activeProfileName,
     activeSkillsProfileName,
     activeAiProfileName,
+    aiProfilStatus,
     activeGradingMemoryName,
     hasActiveWork
 }) => {
     const { refs, logic, actions } = useGlobalStatus(userData, onImportSession, onRelinkFiles);
     const leisteOffen = useSeitenleisteStore(s => s.offen); // Offen traegt sie die drei Knoepfe — dann nicht doppelt.
     const profile = profilEintraege({
-        expertise: activeProfileName, skills: activeSkillsProfileName, erfahrungsschatz: activeGradingMemoryName, intelligenz: activeAiProfileName,
+        expertise: activeProfileName, skills: activeSkillsProfileName, erfahrungsschatz: activeGradingMemoryName, intelligenz: activeAiProfileName, intelligenzStatus: aiProfilStatus,
         onExpertise: onShowPrompts, onSkills: onShowSkills, onErfahrungsschatz: onShowGradingMemory, onIntelligenz: onShowAiParams
     });
 

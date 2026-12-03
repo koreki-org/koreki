@@ -9,6 +9,7 @@ import { AiProfileSidebar } from './settings/AiProfileSidebar';
 import { AiProfileEditor } from './settings/AiProfileModules';
 import { visionTemperaturUntergrenze } from '@/lib/ai/temperature-guidance';
 import { aktivesModell } from '@/lib/ai/gepruefte-konfiguration';
+import { modellAnzeige, kiStatus, geprueftesModell, KI_STATUS_TEXT } from '@/lib/ai/ki-vorlagen';
 
 // Hooks
 import { useAiProfiles } from '../hooks/useAiProfiles';
@@ -128,7 +129,7 @@ export const AiParamsModal: React.FC<AiParamsModalProps> = ({
                         </div>
                         <div className="min-w-0">
                             <h2 className="text-lg sm:text-2xl font-bold text-foreground tracking-tight truncate">Intelligenz</h2>
-                            <p className="text-xxs sm:text-sm text-muted-foreground font-medium italic truncate">Welches Modell korrigiert und wie genau</p>
+                            <p className="text-xxs sm:text-sm text-muted-foreground font-medium italic truncate">Feineinstellung für {aktivesModell(settings) ? modellAnzeige(settings) : 'dein Modell'}</p>
                         </div>
                     </div>
                     <Button variant="ghost" size="icon" className="rounded-full hover:bg-foreground/5 shrink-0" onClick={onClose}>
@@ -141,6 +142,7 @@ export const AiParamsModal: React.FC<AiParamsModalProps> = ({
                     <div className={`${showEditorMobile ? 'hidden md:flex' : 'flex'} w-full md:w-1/3 border-b md:border-b-0 md:border-r border-border bg-muted/50 flex-col overflow-hidden`}>
                         <AiProfileSidebar
                             profiles={profiles}
+                            vorlageHinweis={`${modellAnzeige(settings)} · ${KI_STATUS_TEXT[geprueftesModell(settings) ? 'geprueft' : 'experimentell'].kurz}`}
                             selectedProfileId={selectedProfileId}
                             isCreatingNew={isCreatingNew}
                             editingProfileId={editingProfileId}
@@ -166,6 +168,7 @@ export const AiParamsModal: React.FC<AiParamsModalProps> = ({
                             isCreatingNew={isCreatingNew}
                             selectedProfile={selectedProfile}
                             isSystemSelected={isSystemSelected}
+                            kiStatus={kiStatus({ temperature, topP, maxTokens, presencePenalty, enableThinking, ollamaNumCtx }, settings)}
                             isDirty={isDirty}
                             saving={saving}
                             newProfileName={newProfileName}

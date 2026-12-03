@@ -4,7 +4,7 @@ import { FileText, PlusCircle, Pencil, Trash2, Check, RefreshCcw, Save, MessageS
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
-import { Badge } from '@/components/ui/Badge';
+import { VorlageAbzeichen, VorlageKopierenKnopf } from './VorlageGesperrt';
 import { FloatingActions } from '@/components/ui/FloatingActions';
 import { cn } from '@/lib/utils';
 import { parseMarkdownProfile } from '@/lib/parsers/markdown-profile-parser';
@@ -230,7 +230,7 @@ interface EditorProps {
     setNewProfileName: (v: string) => void;
     setCorrectionPrompt: (v: string) => void;
     onSaveToDB: () => void;
-    onStartNew: (p?: string) => void;
+    onStartNew: (p?: string, name?: string) => void;
 }
 
 export const ProfileEditor: React.FC<EditorProps> = ({
@@ -272,7 +272,7 @@ ${correctionPrompt}`;
                 ) : (
                     <h3 className="text-xl sm:text-2xl font-bold text-foreground flex items-center gap-3">
                         {selectedProfile}
-                        {isSystemSelected && <Badge variant="outline" className="text-xxs bg-muted text-muted-foreground px-3 py-1 rounded-full border-transparent font-bold">Vorlage</Badge>}
+                        {isSystemSelected && <VorlageAbzeichen />}
                     </h3>
                 )}
             </div>
@@ -313,7 +313,7 @@ ${correctionPrompt}`;
                     <MessageSquare size={18} className="text-primary" /> Pädagogische Expertise
                 </label>
                 <div className="flex gap-2">
-                    {!isSystemSelected && (
+                    {isSystemSelected ? <VorlageKopierenKnopf onKopieren={() => onStartNew(correctionPrompt, `Kopie von ${selectedProfile}`)} /> : (
                         <Button 
                             onClick={onSaveToDB}
                             disabled={saving || !isDirty}
@@ -330,7 +330,7 @@ ${correctionPrompt}`;
                 </div>
             </div>
             <Textarea
-                value={correctionPrompt} onChange={e => setCorrectionPrompt(e.target.value)}
+                value={correctionPrompt} onChange={e => setCorrectionPrompt(e.target.value)} readOnly={isSystemSelected}
                 placeholder="Hier deine fachliche Expertise eingeben..."
                 className="flex-1 w-full p-6 rounded-xl border-border bg-muted/30 text-sm sm:text-base leading-relaxed focus:ring-4 focus:ring-primary/10 resize-none font-medium"
             />

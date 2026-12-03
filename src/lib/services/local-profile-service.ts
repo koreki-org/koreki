@@ -168,7 +168,8 @@ export const LocalAiProfileService = {
             visionTopP: Number(data.visionTopP ?? 0.8),
             visionMaxTokens: Number(data.visionMaxTokens ?? 32768),
             visionPresencePenalty: Number(data.visionPresencePenalty ?? 0.0),
-            ollamaNumCtx: data.ollamaNumCtx !== undefined ? Number(data.ollamaNumCtx) : undefined
+            ollamaNumCtx: data.ollamaNumCtx !== undefined ? Number(data.ollamaNumCtx) : undefined,
+            herkunft: typeof data.herkunft === 'string' ? data.herkunft : undefined
         };
 
         if (existingIdx >= 0) {

@@ -136,6 +136,9 @@ model AiProfile {
   visionTopP            Float    @default(0.8)
   visionMaxTokens       Int      @default(4000)
   visionPresencePenalty Float    @default(0.0)
+
+  // Woraus kopiert, z. B. „Standard · Qwen 3.8“ — nur Anzeige (03.12.2026).
+  herkunft              String?
   
   userId                String?
   user                  User?    @relation(fields: [userId], references: [id], onDelete: Cascade)

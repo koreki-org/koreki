@@ -112,7 +112,7 @@ export function describeTemperature(value: number, context: TemperatureContext):
     }
 
     if (value === 0) return 'Strikte Konsistenz (Deterministisch)';
-    if (value <= 0.6) return 'Empfohlen für Deep Reasoning (Präzise)';
+    if (value <= 0.6) return 'Empfohlen für „Gründlich nachdenken“ (präzise)';
     if (value <= 0.8) return 'Ausgewogene Notengebung (Standard)';
     if (value <= CORRECTION_TEMPERATURE_LIMIT) return 'Abwechslungsreiches Feedback';
     return 'Hochgradig kreativ (Nicht für Noten empfohlen)';

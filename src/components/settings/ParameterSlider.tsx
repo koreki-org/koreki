@@ -29,6 +29,8 @@ interface ParameterSliderProps {
     description: React.ReactNode;
     /** Empfohlener Wert. Steht rechts unter dem Regler. */
     defaultHint: React.ReactNode;
+    /** Gesperrt bei Vorlagen (s. VorlageGesperrt.tsx). Die Erklaerung bleibt offen. */
+    disabled?: boolean;
 }
 
 export const ParameterSlider: React.FC<ParameterSliderProps> = ({
@@ -42,7 +44,8 @@ export const ParameterSlider: React.FC<ParameterSliderProps> = ({
     step,
     decimals,
     description,
-    defaultHint
+    defaultHint,
+    disabled = false
 }) => {
     const istGanzzahlig = decimals === undefined;
     const anzeige = istGanzzahlig ? value.toLocaleString() : value.toFixed(decimals);
@@ -67,6 +70,7 @@ export const ParameterSlider: React.FC<ParameterSliderProps> = ({
                 value={value}
                 integer={istGanzzahlig}
                 onValueChange={onChange}
+                disabled={disabled}
             />
             <div className="flex justify-between items-center text-xxs text-muted-foreground font-semibold leading-relaxed">
                 <span>{description}</span>

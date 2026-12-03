@@ -54,7 +54,7 @@ export const exportPerformanceExcel = async (
         ['Top P (Korrektur):', metadata?.topP !== undefined ? metadata.topP : 'Standard (0.8)'],
         ['Max Tokens (Korrektur):', metadata?.maxTokens !== undefined ? metadata.maxTokens : 'Standard (2048)'],
         ['Presence Penalty (Korrektur):', metadata?.presencePenalty !== undefined ? metadata.presencePenalty : 'Standard (0.0)'],
-        ['Deep Reasoning:', metadata?.enableThinking ? 'Aktiviert (Thinking Mode)' : 'Deaktiviert'],
+        ['Gründlich nachdenken:', metadata?.enableThinking ? 'an' : 'aus'],
         ['Export-Datum:', new Date().toLocaleString('de-DE')],
         [''],
         ['GESAMT-STATISTIK (OVERALL)'],

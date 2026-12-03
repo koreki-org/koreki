@@ -23,7 +23,7 @@ Die Expertise beschreibt in deinen eigenen Worten, **worauf es in deinem Fach an
 
 > Bewerte vor allem die logische Korrektheit der Argumentation. Rechtschreibung ist zweitrangig. Eine richtige Antwort mit eigenem Lösungsweg ist genauso viel wert wie die der Musterlösung.
 
-**Vorlagen zum Start:** Koreki bringt Profile für Ethik, Gemeinschaftskunde, Geschichte, Informatik, Mathematik und Wirtschaftskunde mit, dazu eine „Allgemeine Korrektur“. Du kannst sie unverändert nutzen oder kopieren und anpassen.
+**Vorlagen zum Start:** Koreki bringt Profile für Ethik, Gemeinschaftskunde, Geschichte, Informatik, Mathematik und Wirtschaftskunde mit, dazu eine „Allgemeine Korrektur“. Du kannst sie unverändert nutzen oder kopieren und anpassen. Die Vorlagen selbst sind gesperrt (Schloss am Namen) — zum Anpassen legst du mit **Als Kopie bearbeiten** ein eigenes Profil an.
 
 **So legst du ein eigenes Profil an:**
 
@@ -79,9 +79,19 @@ Jedes Beispiel bleibt einsehbar und änderbar. Und du wählst je Klassenarbeit, 
 
 ## Intelligenz {#intelligenz}
 
-Unter **Intelligenz** legst du fest, **welches Modell korrigiert und wie**. Welche KI überhaupt angebunden ist, bestimmst du in den Einstellungen — siehe [KI verbinden](/erste-schritte/ki-verbinden).
+Unter **Intelligenz** stellst du das Modell fein ein, das korrigiert. Welches Modell das ist, bestimmst du in den Einstellungen — siehe [KI verbinden](/erste-schritte/ki-verbinden).
 
-Für die allermeisten reicht die mitgelieferte Vorlage. Die Regler darunter — etwa Temperatur oder Kontext-Größe — sind für Fortgeschrittene, die ein Modell gezielt ausprobieren wollen. Willst du etwas ändern, kopiere eine Vorlage und probiere es an einer Arbeit aus, die du schon kennst.
+Für die allermeisten reicht die Vorlage **Standard**. Sie passt sich dem verbundenen Modell an, und neben ihr steht, ob Koreki mit genau dieser Einstellung gemessen ist:
+
+- **geprüft** — ein gemessenes Modell mit den Standard-Werten. Zur gemessenen Einstellung gehören außerdem die Standard-Skills.
+- **nicht geprüft** — das Modell ist gemessen, aber nicht mit diesen Werten.
+- **Experimentell** — das Modell selbst ist nicht gemessen.
+
+Welche Modelle gemessen sind, steht in der Betriebsanleitung. Das Etikett siehst du auch in der Seitenleiste neben **Intelligenz**.
+
+Die Regler — etwa Temperatur oder Kontext-Größe — sind für Fortgeschrittene, die ein Modell gezielt ausprobieren wollen. In der Vorlage sind sie deshalb gesperrt. Willst du etwas ändern, lege mit **Als Kopie bearbeiten** ein eigenes Profil an und probiere es an einer Arbeit aus, die du schon kennst. Du kannst mehrere eigene Profile anlegen; in der Liste steht jeweils, aus welcher Vorlage und für welches Modell es entstanden ist.
+
+**Wechselst du das Modell**, steht **Intelligenz** danach wieder auf **Standard** für das neue Modell. Ein eigenes Profil passt meist nur zu dem Modell, für das du es eingestellt hast. Es bleibt in der Liste, und du kannst es jederzeit wieder wählen.
 
 ## Mit dem Kollegium teilen {#teilen}
 

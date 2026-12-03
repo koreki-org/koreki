@@ -56,6 +56,7 @@ export const SeitenleisteNav: React.FC<SeitenleisteNavProps> = ({ eintraege, onD
                     <span className={cn("shrink-0", !e.aktiv && "text-muted-foreground")}>{e.icon}</span>
                     <span className="shrink-0">{e.label}</span>
                     <span className={cn("ml-auto truncate text-xs", e.aktiv ? "text-primary font-medium" : "text-muted-foreground")}>{e.wert}</span>
+                    {e.zusatz && <span className={cn("shrink-0 text-xs", e.zusatz.warnung ? "text-warning" : "text-success")}>{e.zusatz.text}</span>}
                 </Button>
             ))}
 

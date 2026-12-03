@@ -132,7 +132,7 @@ const SIZE_BASELINE: Record<string, number> = {
     // gewinnt. Ohne ihn wird die Zeile beim naechsten Aufraeumen entfernt.
     // 498 -> 468: Loeschen und Umbenennen gehen jetzt ueber den
     // gemeinsamen profile-store, nicht mehr ueber eigene Desktop/Server-Zweige.
-    'hooks/useAiProfiles.ts': 469,
+    'hooks/useAiProfiles.ts': 456,
     // +5: initialTrace nimmt ausdruecklich beide Rechenketten-Formen entgegen —
     // der Rumpf unterschied sie schon, der Typ verschwieg es.
     'components/batch/CalcTraceModal.tsx': 413,
@@ -141,7 +141,7 @@ const SIZE_BASELINE: Record<string, number> = {
     // 436 -> 431: der optimistische Cache-Block stand dreimal wortgleich
     // darin (Expertise, Skill-Set, KI-Profil), knapp unter der
     // Nachweisgrenze des Duplikat-Waechters.
-    'components/dashboard/DashboardModals.tsx': 431,
+    'components/dashboard/DashboardModals.tsx': 415,
     // 420 -> 400: dieselbe Umstellung wie bei useAiProfiles.
     'hooks/usePromptProfiles.ts': 398, // s. useSkillProfiles — gleicher Wächter
     'components/batch/parts/SecondOpinionDrawer.tsx': 378,

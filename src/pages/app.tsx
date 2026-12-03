@@ -56,7 +56,7 @@ export default function Home() {
     // Governance & Actions
     const { profiles, sessionProfileName, setSessionProfileName } = usePromptGovernance(userData, authLoading, aiSettings, setAiSettings);
     const { sessionSkillsProfileName, setSessionSkillsProfileName } = useSkillGovernance(userData, authLoading, aiSettings, setAiSettings);
-    const { sessionAiProfileName, setSessionAiProfileName } = useAiGovernance(userData, authLoading, aiSettings, setAiSettings);
+    const { sessionAiProfileName, setSessionAiProfileName, kiStatusAnzeige } = useAiGovernance(userData, authLoading, aiSettings, setAiSettings);
 
     const fileProcessor = useFileProcessor(
         userData, 
@@ -171,6 +171,7 @@ export default function Home() {
                         activeProfileName={sessionProfileName}
                         activeSkillsProfileName={sessionSkillsProfileName}
                         activeAiProfileName={sessionAiProfileName}
+                        aiProfilStatus={kiStatusAnzeige}
                         activeGradingMemoryName={activeGradingMemoryName}
                         onLoadDemo={loadDemoData}
                         onNeueKorrektur={neueKorrektur}
@@ -204,10 +205,9 @@ export default function Home() {
                                     if (activeAiProfileId) {
                                         setAiSettings(prev => ({ ...prev, activeAiProfileId: activeAiProfileId }));
                                     } else {
-                                        if (activeAiProfileName === 'Standard' || activeAiProfileName === 'system-standard') {
+                                        // „Mathematik“ (system-math) entfiel am 03.12.2026 und fällt auf Standard zurück.
+                                        if (['Standard', 'system-standard', 'Mathematik', 'system-math'].includes(activeAiProfileName)) {
                                             setAiSettings(prev => ({ ...prev, activeAiProfileId: undefined }));
-                                        } else if (activeAiProfileName === 'Mathematik' || activeAiProfileName === 'system-math') {
-                                            setAiSettings(prev => ({ ...prev, activeAiProfileId: 'system-math' }));
                                         }
                                     }
                                 }
