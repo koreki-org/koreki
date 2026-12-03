@@ -12,57 +12,11 @@ try {
         
         // Allowed vulnerabilities that we have mitigated locally or are dev-tooling only
         const allowedPackages = [
-            'brace-expansion',  // Dev tooling only (ESLint/TS parser, no runtime impact)
-            'js-yaml',          // Dev tooling only (ESLint config parser, no runtime impact)
-
-            // --- braces, eingetragen am 07.10.2026 ---------------------------
-            // EINE Meldung (GHSA-grv7-fg5c-xmjg, HIGH): braces kann bei stark
-            // verschachtelten Mustern den Stack erschoepfen. Sie stand fuer die
-            // 36 unmitigierten Treffer, die dieses Tor zuletzt rot gehalten
-            // haben — alle 36 sind nur der Weiterleitungspfad dorthin:
-            // tailwindcss -> chokidar / micromatch -> braces.
-            //
-            // Warum vertretbar: Tailwind ist ein BAUWERKZEUG. braces loest dort
-            // Glob-Muster aus `tailwind.config.js` auf, um Klassennamen zu
-            // finden — das laeuft beim Build, nie zur Laufzeit, und die Muster
-            // schreiben wir selbst. `npm audit --omit=dev` meldet braces nicht.
-            // Kein Schuelertext, kein Anfragepfad, kein Nutzereinfluss.
-            //
-            // Warum kein Fix moeglich: npm meldet `range: *` — es gibt KEINE
-            // fehlerfreie braces-Version. Der vorgeschlagene "Fix" ist
-            // tailwindcss@4, ein Hauptversionssprung, der das Design System
-            // umwirft (Tokens, @apply, die ganze Konfigurationsform).
-            //
-            // WARUM DIESER EINTRAG UEBERHAUPT: Ein Tor, das dauerhaft rot
-            // meldet, wird mit --no-verify umgangen — und dann prueft beim Push
-            // gar nichts mehr, auch nicht Tests und Typen. Das ist die
-            // Spiegelung des Fehlers vom 19.08.2026, als der Hook ohne `set -e`
-            // immer gruen meldete: Beide Zustaende schalten den Waechter ab.
-            //
-            // ABBAUBEDINGUNG — ZWEI, es genuegt eine:
-            //   1. `npm view braces versions` zeigt eine Version, die npm audit
-            //      nicht mehr beanstandet. Dann aktualisieren, Eintrag weg.
-            //   2. Koreki wechselt auf tailwindcss@4. Dann pruefen mit
-            //      `npm ls braces`; bringt Tailwind es nicht mehr mit, MUSS
-            //      dieser Eintrag sofort weg — nicht geprueft, sondern entfernt.
-            'braces',
-
-            // --- picomatch, eingetragen am 17.11.2026 ------------------------
-            // EINE Meldung (GHSA-fc5q-39xc-vjpf, HIGH): ReDoS durch wiederholte
-            // Extglobs in einem Muster. Derselbe Fall wie braces oben:
-            // picomatch kommt nur ueber Bauwerkzeuge herein (tailwindcss ->
-            // chokidar / micromatch, jest-util, tinyglobby fuer ESLint). Die
-            // Muster schreiben wir selbst, kein Nutzereinfluss, kein
-            // Anfragepfad; `npm audit --omit=dev` meldet picomatch nicht.
-            //
-            // Kein Fix moeglich: betroffen ist `<=4.0.7`, die neueste Version.
-            // npm schlaegt tailwindcss@4 vor — derselbe Hauptversionssprung.
-            //
-            // ABBAUBEDINGUNG — es genuegt eine:
-            //   1. `npm view picomatch versions` zeigt eine Version > 4.0.7,
-            //      die npm audit nicht beanstandet. Aktualisieren, Eintrag weg.
-            //   2. Kein Paket bringt picomatch mehr mit (`npm ls picomatch`).
-            'picomatch',
+            // ABGEBAUT AM 03.12.2026: brace-expansion, js-yaml, braces und
+            // picomatch. Nach dem Austausch von expr-eval (expr-eval-fork) und
+            // den Updates von Next.js, DOMPurify, KaTeX, qs und minimatch meldet
+            // npm audit keine einzige Luecke mehr — auch keine moderate. Die
+            // Abbaubedingungen aller vier Eintraege waren damit erfuellt.
 
             // ABGEBAUT AM 29.10.2026: die Prisma-Kette (deepmerge-ts,
             // @prisma/config, prisma) und mysql2. Prisma 7.10.1 bringt
