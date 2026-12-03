@@ -2,7 +2,10 @@
  * Domain-Specific Helper Engines (Plugins)
  * Provides standardized mathematical and logical helpers for the Graph Engine.
  */
-import { Parser } from 'expr-eval';
+// Fork von expr-eval: enthaelt die Sicherheitsreparaturen (GHSA-q9v2-7m5w-4693,
+// GHSA-jc85-fpwf-qm7x, GHSA-8gw3-rxh4-v6jx), die im Original nie veroeffentlicht
+// wurden. Gleiche Formelsprache, gleiche Schnittstelle.
+import { Parser } from 'expr-eval-fork';
 
 
 // Helper to convert IP to number and vice versa for network math

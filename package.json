@@ -57,7 +57,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "diff": "^5.1.0",
-    "expr-eval": "^2.0.2",
+    "expr-eval-fork": "^3.0.3",
     "jose": "^5.10.0",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.7",

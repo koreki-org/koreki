@@ -92,7 +92,7 @@ export interface GraphVariable {
 ```
 
 ### 3.2 Algebraischer Formel-Parser & Dynamic Math Sandboxing
-Die PANG Engine unterstützt die voll-dynamische Auswertung komplexer mathematischer, physikalischer und logischer Formeln (z. B. für Drehstrommotoren `sqrt(S^2 - P^2)` oder Strangwerte `U_L / sqrt(3)`). Sie nutzt dafür eine sichere, sandboxed mathematische Parser-Engine (`expr-eval`).
+Die PANG Engine unterstützt die voll-dynamische Auswertung komplexer mathematischer, physikalischer und logischer Formeln (z. B. für Drehstrommotoren `sqrt(S^2 - P^2)` oder Strangwerte `U_L / sqrt(3)`). Sie nutzt dafür eine sichere, sandboxed mathematische Parser-Engine (`expr-eval-fork`, ein Fork von `expr-eval` mit den dort nie veröffentlichten Sicherheitsreparaturen).
 
 #### Dynamische Formelevaluierung (`plugins.ts`):
 Der Parser liest mathematische Zeichenketten ein, setzt die Werte der referenzierten Graphenvariablen aus dem aktuellen Kontext ein und wertet das Ergebnis sicher aus. Er unterstützt standardmäßig:
@@ -116,7 +116,7 @@ Um bestehende Graphen-Presets weiterhin fehlerfrei auszuführen, registriert das
 > **RAID entfernt (2026-08-05):** `raidPlugin` wurde vollständig entfernt (Plugin, Registrierung und `raid.`→`raid_`-Mapping). Es gab keine gespeicherten Musterlösungen, die darauf angewiesen waren. RAID-Kapazitätsrechnungen (eine Formel, ein Zielwert mit Einheit) passen strukturell ohnehin besser zu CalcTrace als zu PANG.
 
 ```typescript
-import { Parser } from 'expr-eval';
+import { Parser } from 'expr-eval-fork';
 
 const parser = new Parser();
 

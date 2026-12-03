@@ -12,7 +12,6 @@ try {
         
         // Allowed vulnerabilities that we have mitigated locally or are dev-tooling only
         const allowedPackages = [
-            'expr-eval',        // Mitigated via regex guard in plugins.ts
             'brace-expansion',  // Dev tooling only (ESLint/TS parser, no runtime impact)
             'js-yaml',          // Dev tooling only (ESLint config parser, no runtime impact)
 

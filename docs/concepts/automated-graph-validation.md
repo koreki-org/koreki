@@ -130,7 +130,7 @@ public static grade(graph: GradingGraph, studentResults: Record<string, any>): G
 
 ## 4. Security & Compliance (Mandatory for Industrial Grade)
 
-* **Sichere & Sandboxed Evaluation:** Die Berechnung mathematischer Formeln erfolgt über die hochgradig isolierte Bibliothek `expr-eval`. Es finden keine nativen `eval()`-Aufrufe statt, was Code-Injection-Vektoren ausschließt.
+* **Sichere & Sandboxed Evaluation:** Die Berechnung mathematischer Formeln erfolgt über die Bibliothek `expr-eval-fork` (Fork von `expr-eval` mit Sicherheitsreparaturen gegen Prototype Pollution und Code Injection). Es finden keine nativen `eval()`-Aufrufe statt, was Code-Injection-Vektoren ausschließt.
 * **100% DSGVO-Konform (Privacy by Design):** Da die Permutationen ausschließlich auf abstrakten fachlichen Bezeichnern und mathematischen Symbolen im RAM operieren, werden keinerlei personenbezogene Daten (PII) verarbeitet oder persistiert.
 * **Zero-Ops & Skalierbarkeit:** Der DIRM/MSPM Algorithmus läuft vollständig CPU-bound im Speicher ohne Latenzen durch externe APIs oder Datenbankzugriffe. Selbst bei 4 symmetrischen Variablen ($4! = 24$ Permutationen) liegt die Latenz bei $< 1.5\text{ ms}$.
 
