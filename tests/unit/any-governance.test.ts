@@ -58,7 +58,7 @@ const ANY_BASELINE: Record<string, number> = {
     'pages/api/generate-calc-trace.ts': 2,
     'hooks/useAiGovernance.ts': 4,
     'hooks/useDashboardActions.ts': 4,
-    'lib/file-utils.ts': 4,
+    'lib/file-utils.ts': 3,
     'lib/grading/types.ts': 1,
     'pages/api/ai-correct.ts': 1,
     'pages/api/stripe/checkout.ts': 3,

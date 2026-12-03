@@ -4,6 +4,7 @@
  */
 import { logger } from './logger';
 import { isDesktopTarget } from './env-context';
+import { seitenTextAusStuecken } from './pdf-textzeilen';
 
 
 /**
@@ -77,50 +78,7 @@ export const extractTextFromFile = async (
                     page.getAnnotations()
                 ]);
 
-                const rawItems = textContent.items as any[];
-
-                // 🏗️ Step 1: Filter and Sort
-                const items = rawItems
-                    .filter(item => item && item.str != null && item.str.trim().length > 0)
-                    .sort((a, b) => {
-                        if (!a.transform || !b.transform) return 0;
-                        const ay = Math.round(a.transform[5] * 10) / 10;
-                        const by = Math.round(b.transform[5] * 10) / 10;
-                        if (by !== ay) return by - ay;
-                        return a.transform[4] - b.transform[4];
-                    });
-
-                let lastY: number | null = null;
-                let lastStr: string = "";
-                let pageText = '';
-                
-                for (let item of items) {
-                    const currentY = Math.round(item.transform[5] * 10) / 10;
-                    const currentStr = item.str || "";
-                    
-                    if (lastY !== null) {
-                        const isLineBreak = Math.abs(lastY - currentY) > 5;
-                        
-                        if (isLineBreak) {
-                            // 🚫 FIX 3: Hyphenation across line break
-                            if (lastStr.endsWith('-')) {
-                                // Remove hyphen and SKIP newline
-                                pageText = pageText.slice(0, -1);
-                            } else {
-                                pageText += '\n';
-                            }
-                        } else {
-                            // 🚫 FIX 2: Same line: only add space if not already present
-                            if (pageText.length > 0 && !pageText.endsWith(' ') && !currentStr.startsWith(' ')) {
-                                pageText += ' ';
-                            }
-                        }
-                    }
-                    
-                    pageText += currentStr;
-                    lastY = currentY;
-                    lastStr = currentStr;
-                }
+                const pageText = seitenTextAusStuecken(textContent.items);
                 fullText += pageText + "\n\n";
             }
 
