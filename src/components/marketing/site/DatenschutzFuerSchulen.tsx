@@ -79,7 +79,7 @@ const FUER_BEIDE = [
 
 const SCHRITTE = [
     'KI wählen: lokal über Ollama oder ein Zugang bei DeutschlandGPT, Mittwald (beide Deutschland) oder Mistral (Frankreich).',
-    'Bei einem Anbieter: Vertrag zur Auftragsverarbeitung abschließen.',
+    'Bei einem Anbieter: mit der Schule klären, auch wenn die Lehrkraft den Zugang selbst bezahlt, und einen Vertrag zur Auftragsverarbeitung abschließen.',
     'Verarbeitungsverzeichnis ergänzen.',
     'Datenschutzbeauftragte einbeziehen.',
     'Eltern und Schüler informieren.',

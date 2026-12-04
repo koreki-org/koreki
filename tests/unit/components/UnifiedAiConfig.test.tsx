@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, within, fireEvent } from '@testing-library/react';
+import { render, screen, within, fireEvent, waitFor } from '@testing-library/react';
 import { UnifiedAiConfig } from '../../../src/components/settings/UnifiedAiConfig';
 import { AppSettings } from '../../../src/types';
 import { getKorekiMode, isSingleUserInstance } from '@/lib/env-context';
@@ -193,6 +193,20 @@ describe('Anbieter-Auswahl im OpenAI-kompatiblen Panel', () => {
         expect(sol.textContent).toMatch(/OpenAI Ireland/);
         fireEvent.click(sol);
         expect(mockOnSave).toHaveBeenCalledWith({ openaiUrl: 'https://api.deutschlandgpt.de/v2', openaiModel: 'gpt-6.2-sol' });
+    });
+
+    it('bietet bei DeutschlandGPT „Guthaben aufladen“ an und öffnet die Abrechnung im Browser', async () => {
+        const oeffne = jest.spyOn(window, 'open').mockImplementation(() => null);
+        zeige({ openaiUrl: 'https://api.deutschlandgpt.de/v2', openaiModel: 'qwen3.8-27b', openaiKey: 'x' });
+        fireEvent.click(screen.getByRole('button', { name: /Guthaben aufladen/ }));
+        await waitFor(() => expect(oeffne).toHaveBeenCalledWith(
+            'https://dialog.deutschlandgpt.de/platform-api/organization/billing', '_blank', 'noopener,noreferrer'));
+        oeffne.mockRestore();
+    });
+
+    it('bietet bei Mittwald kein Aufladen an — dort gibt es einen Monatstarif', () => {
+        zeige({ openaiUrl: 'https://llm.aihosting.mittwald.de/v1', openaiKey: 'x' });
+        expect(screen.queryByRole('button', { name: /Guthaben aufladen/ })).toBeNull();
     });
 
     it('zeigt ein gespeichertes GPT-6.2 Sol als gewählt', () => {

@@ -98,6 +98,19 @@ export const AnbieterVoreinstellungWahl: React.FC<Props> = ({ auswahl, onWahl, m
                         >
                             Zugang bei {gewaehlt.name} anlegen <ExternalLink size={12} />
                         </Button>
+                        {gewaehlt.aufladen && (
+                            <>
+                                {' · '}
+                                <Button
+                                    variant="link"
+                                    size="sm"
+                                    className="h-auto p-0 text-xs gap-1 align-baseline"
+                                    onClick={() => { void openExternal(gewaehlt.aufladen as string); }}
+                                >
+                                    Guthaben aufladen <ExternalLink size={12} />
+                                </Button>
+                            </>
+                        )}
                     </p>
                 </div>
             ) : (

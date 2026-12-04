@@ -47,7 +47,7 @@ Was ein Anbieter speichert und protokolliert, steht in seinen eigenen Angaben zu
 ## In fünf Schritten startklar
 
 1. **KI wählen:** lokal über Ollama oder ein Zugang bei DeutschlandGPT, Mittwald oder Mistral.
-2. **Bei einem Anbieter:** Vertrag zur Auftragsverarbeitung abschließen.
+2. **Bei einem Anbieter:** mit der Schule klären, auch wenn die Lehrkraft den Zugang selbst bezahlt, und einen Vertrag zur Auftragsverarbeitung abschließen.
 3. **Verarbeitungsverzeichnis ergänzen** (Vorlage unten).
 4. **Datenschutzbeauftragte einbeziehen** (Bausteine für die Folgenabschätzung unten).
 5. **Eltern und Schüler informieren.**

@@ -25,6 +25,7 @@ describe('Anbieter-Voreinstellungen', () => {
             expect(a.name && a.modell && a.empfaenger && a.zugang && a.hinweis).toBeTruthy();
             expect(new URL(a.adresse).protocol).toBe('https:');
             expect(new URL(a.zugang).protocol).toBe('https:');
+            if (a.aufladen) expect(new URL(a.aufladen).protocol).toBe('https:');
         }
     });
 

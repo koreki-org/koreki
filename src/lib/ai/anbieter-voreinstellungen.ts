@@ -55,6 +55,11 @@ export interface AnbieterVoreinstellung {
     modelle?: readonly VoreinstellungModell[];
     /** Wo eine Lehrkraft einen Zugang anlegt. */
     zugang: string;
+    /**
+     * Wo sie Guthaben nachlädt, falls der Anbieter Guthaben vorab verkauft (04.12.2026).
+     * Nur ein Link in den Browser: Bezahlt wird beim Anbieter, Koreki sieht davon nichts.
+     */
+    aufladen?: string;
     /** Ein Satz zur Einordnung unter der Auswahl. */
     hinweis: string;
 }
@@ -87,7 +92,10 @@ export const ANBIETER_VOREINSTELLUNGEN: readonly AnbieterVoreinstellung[] = [
             },
         ],
         zugang: 'https://www.deutschlandgpt.de/plattform/api',
-        hinweis: 'Guthaben vorab, auch für Einzelpersonen.',
+        // Seite „Abrechnung“ der Platform API laut Dokumentation (docs.deutschlandgpt.de,
+        // 04.12.2026); dort steht „Guthaben kaufen“. Ohne Anmeldung führt sie zum Login.
+        aufladen: 'https://dialog.deutschlandgpt.de/platform-api/organization/billing',
+        hinweis: 'Guthaben vorab, auch für Einzelpersonen. Ob du damit Schülerarbeiten korrigieren darfst, klärst du mit deiner Schule.',
     },
     {
         id: 'mittwald',
