@@ -56,6 +56,6 @@ export function profilEintraege(q: ProfilQuellen): ProfilEintrag[] {
         eintrag('erfahrungsschatz', <BookOpen size={16} />, 'Erfahrungsschatz', q.erfahrungsschatz, 'Standard-Korrektur',
             'Bewertete Beispiele als Maßstab', q.onErfahrungsschatz),
         eintrag('intelligenz', <Brain size={16} />, 'Intelligenz', q.intelligenz, 'Standard',
-            'Feineinstellung für dein Modell', q.onIntelligenz, q.intelligenzStatus)
+            `Feineinstellung für ${q.intelligenzStatus?.verbindung ?? 'dein Modell'}`, q.onIntelligenz, q.intelligenzStatus)
     ];
 }

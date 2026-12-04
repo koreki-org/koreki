@@ -159,12 +159,20 @@ export function kiStatus(werte: Partial<KiWerte>, verbindung: Verbindung): KiSta
     return GEMESSENE_FELDER.every(feld => (werte[feld] ?? soll[feld]) === soll[feld]) ? 'geprueft' : 'eigene-werte';
 }
 
-/** Was die Seitenleiste neben „Intelligenz“ zeigt. `warnung` faerbt alles ausser „geprueft“. */
-export interface KiStatusAnzeige { text: string; warnung: boolean; erklaerung: string }
+/**
+ * Was die Seitenleiste neben „Intelligenz“ zeigt. `warnung` faerbt alles ausser „geprueft“.
+ * `verbindung` (Modell und Anbieter) fehlt, solange kein Modell gewaehlt ist — wie im Fenster selbst.
+ */
+export interface KiStatusAnzeige { text: string; warnung: boolean; erklaerung: string; verbindung?: string }
 
 export function kiStatusAnzeige(settings: AppSettings): KiStatusAnzeige {
     const status = kiStatus(settings, settings);
-    return { text: KI_STATUS_TEXT[status].kurz, warnung: status !== 'geprueft', erklaerung: KI_STATUS_TEXT[status].lang };
+    return {
+        text: KI_STATUS_TEXT[status].kurz,
+        warnung: status !== 'geprueft',
+        erklaerung: KI_STATUS_TEXT[status].lang,
+        verbindung: aktivesModell(settings) ? verbindungAnzeige(settings) : undefined
+    };
 }
 
 export const KI_STATUS_TEXT: Readonly<Record<KiStatus, { kurz: string; lang: string }>> = {

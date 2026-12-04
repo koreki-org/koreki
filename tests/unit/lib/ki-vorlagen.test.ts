@@ -6,6 +6,7 @@ import {
     modellAnzeige,
     anbieterAnzeige,
     verbindungAnzeige,
+    kiStatusAnzeige,
     standardWerte,
     standardVorlage,
     kiStatus,
@@ -127,5 +128,15 @@ describe('verbindungAnzeige', () => {
         expect(anbieterAnzeige(eigene)).toBeUndefined();
         expect(verbindungAnzeige(eigene)).toBe('qwen3.8');
         expect(anbieterAnzeige({})).toBeUndefined();
+    });
+});
+
+describe('kiStatusAnzeige', () => {
+    it('nennt fuer den Tooltip der Seitenleiste dieselbe Verbindung wie das Fenster', () => {
+        expect(kiStatusAnzeige(qwen38).verbindung).toBe('Qwen 3.8 lokal über Ollama');
+    });
+
+    it('nennt keine Verbindung, solange kein Modell gewaehlt ist', () => {
+        expect(kiStatusAnzeige({ provider: 'ollama' } as AppSettings).verbindung).toBeUndefined();
     });
 });
