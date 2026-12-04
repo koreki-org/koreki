@@ -95,7 +95,7 @@ export const ANBIETER_VOREINSTELLUNGEN: readonly AnbieterVoreinstellung[] = [
         // Seite „Abrechnung“ der Platform API laut Dokumentation (docs.deutschlandgpt.de,
         // 04.12.2026); dort steht „Guthaben kaufen“. Ohne Anmeldung führt sie zum Login.
         aufladen: 'https://dialog.deutschlandgpt.de/platform-api/organization/billing',
-        hinweis: 'Guthaben vorab, auch für Einzelpersonen. Ob du damit Schülerarbeiten korrigieren darfst, klärst du mit deiner Schule.',
+        hinweis: 'Guthaben vorab, auch für Einzelpersonen.',
     },
     {
         id: 'mittwald',
@@ -148,6 +148,13 @@ export function denktiefeFuer(adresse: string, modell: string): VoreinstellungMo
  * Qwen 3.8 — der geprüfte Weg (`hooks/store/useDashboardStore.ts`).
  */
 export const STANDARD_VOREINSTELLUNG: VoreinstellungId = 'deutschlandgpt';
+
+/**
+ * Steht unter JEDEM fertigen Eintrag, nicht im `hinweis` eines einzelnen (04.12.2026).
+ * Verantwortlich für die Schülerdaten ist die Schule — bei DeutschlandGPT wie bei
+ * Mittwald kann sich eine Lehrkraft aber selbst einen Zugang holen.
+ */
+export const SCHUL_HINWEIS = 'Ob du damit Schülerarbeiten korrigieren darfst, klärst du mit deiner Schule.';
 
 /** Die Hosts, die die Netzwerksperre im lokalen Betrieb freigibt. */
 export const VOREINSTELLUNG_HOSTS: readonly string[] = ANBIETER_VOREINSTELLUNGEN.map(a => new URL(a.adresse).hostname);

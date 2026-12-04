@@ -204,6 +204,14 @@ describe('Anbieter-Auswahl im OpenAI-kompatiblen Panel', () => {
         oeffne.mockRestore();
     });
 
+    it('sagt bei DeutschlandGPT und Mittwald gleich, dass die Schule zustimmen muss', () => {
+        for (const openaiUrl of ['https://api.deutschlandgpt.de/v2', 'https://llm.aihosting.mittwald.de/v1']) {
+            const { unmount } = zeige({ openaiUrl, openaiKey: 'x' });
+            expect(screen.getByText(/klärst du mit deiner Schule/)).toBeDefined();
+            unmount();
+        }
+    });
+
     it('bietet bei Mittwald kein Aufladen an — dort gibt es einen Monatstarif', () => {
         zeige({ openaiUrl: 'https://llm.aihosting.mittwald.de/v1', openaiKey: 'x' });
         expect(screen.queryByRole('button', { name: /Guthaben aufladen/ })).toBeNull();

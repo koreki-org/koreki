@@ -2,7 +2,7 @@ import React from 'react';
 import { CheckCircle2, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { openExternal } from '@/lib/os-utils';
-import { ANBIETER_VOREINSTELLUNGEN, modellFuer, type AnbieterVoreinstellung, type VoreinstellungId } from '@/lib/ai/anbieter-voreinstellungen';
+import { ANBIETER_VOREINSTELLUNGEN, SCHUL_HINWEIS, modellFuer, type AnbieterVoreinstellung, type VoreinstellungId } from '@/lib/ai/anbieter-voreinstellungen';
 
 export type Auswahl = VoreinstellungId | 'eigene';
 
@@ -84,7 +84,7 @@ export const AnbieterVoreinstellungWahl: React.FC<Props> = ({ auswahl, onWahl, m
             </div>
             {gewaehlt ? (
                 <div className="text-xs text-muted-foreground space-y-2 px-1">
-                    <p className="m-0">{gewaehlt.hinweis}</p>
+                    <p className="m-0">{gewaehlt.hinweis} {SCHUL_HINWEIS}</p>
                     {gewaehlt.modelle && <ModellKarten eintrag={gewaehlt} modell={modell} onModell={onModell} />}
                     <p className="m-0">
                         {!gewaehlt.modelle && (
