@@ -6,6 +6,8 @@ import { AppSettings } from '@/types';
 import { anbieterPanelModus } from './anbieter-panel-modus';
 import { askConfirmation } from '@/lib/confirm-dialog';
 import { DEFAULT_OPENAI_COMPATIBLE_MODEL } from '@/lib/ai/provider-connection';
+import { ANBIETER_VOREINSTELLUNGEN, STANDARD_VOREINSTELLUNG, gewaehlteVoreinstellung, modellFuer } from '@/lib/ai/anbieter-voreinstellungen';
+import { AnbieterVoreinstellungWahl, type Auswahl } from './AnbieterVoreinstellungWahl';
 
 interface OpenAICompatibleConfigProps {
     settings: Partial<AppSettings>;
@@ -17,8 +19,23 @@ export const OpenAICompatibleConfig: React.FC<OpenAICompatibleConfigProps> = ({ 
     const [isSaving, setIsSaving] = React.useState(false);
     const [saveStatus, setSaveStatus] = React.useState<'idle' | 'success' | 'error'>('idle');
     const [localKey, setLocalKey] = React.useState(settings.openaiKey || '');
-    
+    // Welcher Anbieter gilt — bei einer neuen Einrichtung `STANDARD_VOREINSTELLUNG`,
+    // eine bestehende bleibt, wie sie ist (`gewaehlteVoreinstellung`).
+    const [auswahl, setAuswahl] = React.useState<Auswahl>(() => gewaehlteVoreinstellung(settings.openaiUrl, settings.openaiKey));
+    const voreinstellung = ANBIETER_VOREINSTELLUNGEN.find(a => a.id === auswahl);
+
     const { isDesktop, isCommunity, isSaaS, isPure, istEigenverwaltet } = anbieterPanelModus(appMode);
+
+    const waehle = (neu: Auswahl) => {
+        setAuswahl(neu);
+        const v = ANBIETER_VOREINSTELLUNGEN.find(a => a.id === neu);
+        if (v) {
+            onSave({ openaiUrl: v.adresse, openaiModel: v.modell });
+        } else if (gewaehlteVoreinstellung(settings.openaiUrl, settings.openaiKey) !== 'eigene') {
+            // Von einem fertigen Anbieter auf „Eigene Adresse“: dessen Werte nicht stehen lassen.
+            onSave({ openaiUrl: '', openaiModel: '' });
+        }
+    };
 
     const handleClearKey = async () => {
         if (await askConfirmation({ title: 'Zugangsdaten löschen', message: 'Möchtest du die Zugangsdaten wirklich sicher vom Rechner löschen?' })) {
@@ -31,6 +48,7 @@ export const OpenAICompatibleConfig: React.FC<OpenAICompatibleConfigProps> = ({ 
                 }
             }
             setLocalKey('');
+            setAuswahl(STANDARD_VOREINSTELLUNG);
             onSave({ openaiKey: '', openaiUrl: '', openaiModel: '' });
         }
     };
@@ -41,7 +59,11 @@ export const OpenAICompatibleConfig: React.FC<OpenAICompatibleConfigProps> = ({ 
         try {
             const { vaultService } = await import('@/lib/ai/vault-service');
             await vaultService.saveSecret('koreki-openai-key', localKey);
-            onSave({ openaiKey: localKey });
+            // Bei einem fertigen Anbieter Adresse und Modell mitschreiben — auch wenn die
+            // Lehrkraft die Vorgabe nie angeklickt hat, sondern gleich den Schlüssel einträgt.
+            onSave(voreinstellung
+                ? { openaiKey: localKey, openaiUrl: voreinstellung.adresse, openaiModel: modellFuer(voreinstellung, settings.openaiModel) }
+                : { openaiKey: localKey });
             setSaveStatus('success');
             setTimeout(() => setSaveStatus('idle'), 3000);
         } catch (e) {
@@ -77,7 +99,7 @@ export const OpenAICompatibleConfig: React.FC<OpenAICompatibleConfigProps> = ({ 
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                             <Server size={16} className="text-primary/60" />
-                            <label className="text-xs font-medium text-foreground tracking-tight">Eigene Endpunkt-Konfiguration</label>
+                            <label className="text-xs font-medium text-foreground tracking-tight">Zugang</label>
                         </div>
                         {settings.openaiKey && (
                             <Button 
@@ -93,16 +115,25 @@ export const OpenAICompatibleConfig: React.FC<OpenAICompatibleConfigProps> = ({ 
                     </div>
 
                     <div className="space-y-3">
+                        <AnbieterVoreinstellungWahl
+                            auswahl={auswahl}
+                            onWahl={waehle}
+                            modell={settings.openaiModel}
+                            onModell={kennung => voreinstellung && onSave({ openaiUrl: voreinstellung.adresse, openaiModel: kennung })}
+                        />
+
+                        {auswahl === 'eigene' && (
                         <div>
                             <label htmlFor="openai-url" className="block text-xs font-medium text-muted-foreground ml-1 mb-1.5">Base URL</label>
-                            <Input 
+                            <Input
                                 id="openai-url"
-                                placeholder="https://llm.aihosting.mittwald.de/v1" 
-                                value={settings.openaiUrl || ''} 
+                                placeholder="https://llm.example.org/v1"
+                                value={settings.openaiUrl || ''}
                                 onChange={e => onSave({ openaiUrl: e.target.value })}
                                 className="rounded-xl border-2 focus:border-primary/50 transition-all"
                             />
                         </div>
+                        )}
                         <div>
                             <label htmlFor="openai-key" className="block text-xs font-medium text-muted-foreground ml-1 mb-1.5">API Key</label>
                             <div className="flex gap-2">
@@ -128,16 +159,18 @@ export const OpenAICompatibleConfig: React.FC<OpenAICompatibleConfigProps> = ({ 
                                 </Button>
                             </div>
                         </div>
+                        {auswahl === 'eigene' && (
                         <div>
                             <label htmlFor="openai-model" className="block text-xs font-medium text-muted-foreground ml-1 mb-1.5">Modell</label>
-                            <Input 
+                            <Input
                                 id="openai-model"
-                                placeholder={DEFAULT_OPENAI_COMPATIBLE_MODEL} 
-                                value={settings.openaiModel || ''} 
+                                placeholder={DEFAULT_OPENAI_COMPATIBLE_MODEL}
+                                value={settings.openaiModel || ''}
                                 onChange={e => onSave({ openaiModel: e.target.value })}
                                 className="rounded-xl border-2 focus:border-primary/50 transition-all"
                             />
                         </div>
+                        )}
 
                         {/*
                           * KEIN Denkschritt-Schalter hier (05.09.2026). Er stand schon im

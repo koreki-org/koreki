@@ -10,7 +10,7 @@ import { Abschnitt, AbschnittsKopf } from './Bausteine';
 const FRAGEN = [
     {
         frage: 'Braucht Koreki eine Internetverbindung?',
-        antwort: 'Nicht, wenn du ein lokales Modell über Ollama nutzt – dann läuft die Korrektur vollständig auf deinem Rechner oder dem Schulserver. Mit Mittwald oder Mistral gehen die Arbeiten verschlüsselt an den Anbieter, die Dateinamen durch Pseudonyme ersetzt.',
+        antwort: 'Nicht, wenn du ein lokales Modell über Ollama nutzt – dann läuft die Korrektur vollständig auf deinem Rechner oder dem Schulserver. Mit DeutschlandGPT, Mittwald oder Mistral gehen die Arbeiten verschlüsselt an den Anbieter, die Dateinamen durch Pseudonyme ersetzt.',
     },
     {
         frage: 'Was passiert mit den Schülerdaten?',
@@ -18,7 +18,7 @@ const FRAGEN = [
     },
     {
         frage: 'Was kostet Koreki?',
-        antwort: 'Desktop-Version und Community Edition sind für den nicht-kommerziellen Einsatz kostenlos (Lizenz: PolyForm Noncommercial). Nutzt du Mittwald oder Mistral, rechnet der Anbieter über deinen eigenen Schlüssel ab.',
+        antwort: 'Desktop-Version und Community Edition sind für den nicht-kommerziellen Einsatz kostenlos (Lizenz: PolyForm Noncommercial). Nutzt du DeutschlandGPT, Mittwald oder Mistral, rechnet der Anbieter über deinen eigenen Schlüssel ab.',
     },
     {
         frage: 'Vergibt Koreki die Noten?',

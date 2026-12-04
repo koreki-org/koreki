@@ -18,6 +18,26 @@ describe('datenzielBestaetigung', () => {
         expect(text).toMatch(/Mittwald CM Service GmbH & Co\. KG/);
     });
 
+    it('nennt DeutschlandGPT mit Sitz und Rechenzentrum', () => {
+        const text = datenzielBestaetigung({ provider: 'openai-compatible', openaiUrl: 'https://api.deutschlandgpt.de/v2', openaiModel: 'qwen3.8-27b' });
+        expect(text).toMatch(/DeutschlandGPT GmbH \(Germering, Deutschland\)/);
+        expect(text).toMatch(/Open Telekom Cloud der T-Systems in Deutschland/);
+    });
+
+    it('nennt bei GPT-6.2 Sol über DeutschlandGPT OpenAI und die Muttergesellschaft in den USA', () => {
+        const text = datenzielBestaetigung({ provider: 'openai-compatible', openaiUrl: 'https://api.deutschlandgpt.de/v2', openaiModel: 'gpt-6.2-sol' });
+        expect(text).toMatch(/DeutschlandGPT GmbH/);
+        expect(text).toMatch(/OpenAI Ireland Ltd\./);
+        expect(text).toMatch(/USA/);
+        expect(text).not.toMatch(/Open Telekom Cloud/);
+    });
+
+    it('nennt bei einem unbekannten Modell über DeutschlandGPT kein Rechenzentrum', () => {
+        const text = datenzielBestaetigung({ provider: 'openai-compatible', openaiUrl: 'https://api.deutschlandgpt.de/v2', openaiModel: 'anderes-modell' });
+        expect(text).toMatch(/DeutschlandGPT GmbH/);
+        expect(text).not.toMatch(/Open Telekom Cloud|OpenAI Ireland/);
+    });
+
     it('nennt Mittwald bei leerer Adresse, weil der Server dann Mittwald nimmt', () => {
         expect(datenzielBestaetigung({ provider: 'openai-compatible', openaiUrl: '' })).toMatch(/Mittwald/);
         expect(datenzielBestaetigung({ provider: 'openai-compatible' })).toMatch(/Mittwald/);

@@ -32,7 +32,7 @@ Das Modell ist mehrere Gigabyte groß; der Download dauert eine Weile.
 
 ### „Der KI-Anbieter hat den Zugang abgelehnt“
 
-Bei Mittwald oder Mistral: Der Schlüssel ist ungültig, abgelaufen oder das Guthaben beim Anbieter ist aufgebraucht. Erstelle beim Anbieter einen neuen Schlüssel und trage ihn in den Einstellungen ein.
+Bei DeutschlandGPT, Mittwald oder Mistral: Der Schlüssel ist ungültig, abgelaufen oder das Guthaben beim Anbieter ist aufgebraucht. Erstelle beim Anbieter einen neuen Schlüssel und trage ihn in den Einstellungen ein.
 
 ### „Der KI-Server … ist nicht erreichbar“
 
@@ -90,7 +90,7 @@ Hilft nichts davon, melde das Problem: in Koreki über das **?** unten in der Se
 Hilfreich sind:
 
 - die **Version** — sie steht im selben Menü ganz unten,
-- welche KI du nutzt (Ollama mit welchem Modell, Mittwald oder Mistral),
+- welche KI du nutzt (Ollama mit welchem Modell, DeutschlandGPT, Mittwald oder Mistral),
 - was du getan hast und welche Meldung erschien, gern mit Bildschirmfoto.
 
 ::: danger Keine Schülerarbeiten anhängen

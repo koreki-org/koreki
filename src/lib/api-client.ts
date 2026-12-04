@@ -2,6 +2,7 @@ import { isLocalInstance, isKeycloakAuth } from './env-context';
 import { getOidcUser } from './auth-keycloak';
 import { logger } from './logger';
 import { toErrorMessage } from './error-message';
+import { VOREINSTELLUNG_HOSTS } from './ai/anbieter-voreinstellungen';
 
 /**
  * Industrial Network Guard (Layer 1)
@@ -12,8 +13,17 @@ import { toErrorMessage } from './error-message';
 
 const ALLOWED_EXTERNAL_DOMAINS = [
     'api.mistral.ai', // Mistral AI (EU GDPR Compliant)
-    'llm.aihosting.mittwald.de' // Mittwald Inferenz (Germany GDPR Compliant)
 ];
+
+/**
+ * Dazu die fertigen OpenAI-kompatiblen Anbieter (Mittwald, DeutschlandGPT) aus
+ * `anbieter-voreinstellungen.ts` — eine Liste, damit ein neuer Anbieter nicht an
+ * zweiter Stelle vergessen wird. Gelesen erst beim Prüfen, nicht beim Laden: Die
+ * Liste hängt über `constants.ts` wieder an diesem Modul.
+ */
+function istFreigegeben(hostname: string): boolean {
+    return ALLOWED_EXTERNAL_DOMAINS.includes(hostname) || VOREINSTELLUNG_HOSTS.includes(hostname);
+}
 
 const PRIVATE_NETWORK_REGEX = /^(10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.|localhost|127\.0\.0\.1|tauri\.localhost)/;
 
@@ -32,7 +42,7 @@ export function validateNetworkTarget(url: string) {
         const hostname = parsed.hostname;
 
         // 1. Whitelisted External Domains
-        if (ALLOWED_EXTERNAL_DOMAINS.includes(hostname)) return;
+        if (istFreigegeben(hostname)) return;
 
         // 2. Private Networks & Localhost
         if (PRIVATE_NETWORK_REGEX.test(hostname)) return;

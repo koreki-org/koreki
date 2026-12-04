@@ -25,20 +25,9 @@ import { AIConfigError } from './provider-error';
  * entfernt, sodass die Kette dort zwangslaeufig auf die Env faellt.
  */
 
-/**
- * Modell, wenn weder Einstellungen noch Env eines vorgeben.
- *
- * EINE Quelle (07.09.2026). Derselbe Wert stand zusaetzlich an vier Stellen als
- * Literal: im Platzhalter des Eingabefelds, in der SaaS-Auswahlkachel, im
- * OCR-Verteiler und im Anbieter selbst. Wer die Vorbelegung wechselt, muesste sonst
- * an fuenf Stellen daran denken — und die Oberflaeche zeigte ein anderes Modell an,
- * als der Anbieter tatsaechlich anspricht.
- *
- * Der Wert ist nicht beliebig: Die Kennzeichnung geprueft/experimentell haengt an
- * Anbieter UND Modell (`gepruefte-konfiguration.ts`). Eine Vorbelegung, die nicht
- * gemessen ist, darf nicht als geprueft erscheinen.
- */
-export const DEFAULT_OPENAI_COMPATIBLE_MODEL = 'Qwen3.6-35B-A3B-FP8';
+/** Modell, wenn weder Einstellungen noch Env eines vorgeben — Quelle und Begründung in `openai-vorgaben.ts`. */
+import { DEFAULT_OPENAI_COMPATIBLE_MODEL } from './openai-vorgaben';
+export { DEFAULT_OPENAI_COMPATIBLE_MODEL };
 
 /**
  * KEINE Denktiefe als Vorgabe — das Modell entscheidet, wie bisher.

@@ -8,6 +8,7 @@ import { useCorrectionStatistics } from '../../hooks/useCorrectionStatistics';
 import { exportAnalyticsPDF } from '../../lib/pdf';
 import { exportPerformanceExcel } from '../../lib/excel';
 import { getKorekiMode, isLocalInstance } from '../../lib/env-context';
+import { DEFAULT_OPENAI_COMPATIBLE_MODEL } from '../../lib/ai/openai-vorgaben';
 import { useBatchStore } from '../../hooks/store/useBatchStore';
 
 interface AnalyticsModalProps {
@@ -60,7 +61,7 @@ export const AnalyticsModal: React.FC<AnalyticsModalProps> = ({
         const model = effectiveProvider === 'ollama' ? 
             (settings?.customOllamaModel || settings?.ollamaModel || 'Local Model') : 
             (effectiveProvider === 'openai-compatible' ? 
-                (settings?.openaiModel || 'Qwen 3.6 (Pro)') : 
+                (settings?.openaiModel || DEFAULT_OPENAI_COMPATIBLE_MODEL) : 
                 ((settings?.enableThinking && effectiveProvider === 'mistral') ? 'Mistral Medium 3.5 (Reasoning)' : (settings?.model || 'Mistral Standard')));
 
         await exportPerformanceExcel(batchFiles, {

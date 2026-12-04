@@ -1,4 +1,5 @@
 import { DEFAULT_OPENAI_COMPATIBLE_BASE_URL } from './ai/constants';
+import { rechenzentrumFuer, voreinstellungZurAdresse } from './ai/anbieter-voreinstellungen';
 import type { AppSettings } from '../types';
 
 /**
@@ -14,29 +15,33 @@ import type { AppSettings } from '../types';
  * `OPENAI_API_BASE` könnte das ändern; die kennt der Client nicht. Deshalb
  * fällt eine fremde Adresse auf den allgemeinen Satz zurück, statt einen
  * Empfänger zu nennen, der nicht stimmt.
+ *
+ * Seit dem 23.11.2026 kommen die Empfänger aus `anbieter-voreinstellungen.ts`
+ * (Mittwald, DeutschlandGPT) — dieselbe Liste, aus der die Auswahl in den
+ * Einstellungen und die Netzwerksperre gespeist werden. Seit dem 25.11.2026 hängt
+ * der Satz zum Rechenzentrum am Modell: Bei DeutschlandGPT läuft Qwen 3.8 bei
+ * T-Systems, GPT-6.2 Sol bei OpenAI.
  */
 
 const VORSPANN = 'Ich bestätige, dass ich die oben hochgeladenen Dokumente anonymisiert habe.';
 
-function istMittwald(openaiUrl: string | undefined): boolean {
-    const adresse = openaiUrl?.trim() || DEFAULT_OPENAI_COMPATIBLE_BASE_URL;
-    try {
-        const host = new URL(adresse).hostname;
-        return host === 'mittwald.de' || host.endsWith('.mittwald.de');
-    } catch {
-        return false;
-    }
+/** Wohin eine Adresse zeigt; eine leere Adresse ist der Server-Vorgabewert Mittwald. */
+function empfaengerSatz(openaiUrl: string | undefined, openaiModel: string | undefined): string | undefined {
+    const anbieter = voreinstellungZurAdresse(openaiUrl?.trim() || DEFAULT_OPENAI_COMPATIBLE_BASE_URL);
+    if (!anbieter) return undefined;
+    const satz = `Mir ist bekannt, dass die Daten zur Verarbeitung an die KI-Schnittstelle übertragen werden, die ${anbieter.empfaenger} betreibt.`;
+    const rechenzentrum = rechenzentrumFuer(anbieter, openaiModel);
+    return rechenzentrum ? `${satz} ${rechenzentrum}` : satz;
 }
 
-export function datenzielBestaetigung(settings?: Pick<AppSettings, 'provider' | 'openaiUrl'>): string {
+export function datenzielBestaetigung(settings?: Pick<AppSettings, 'provider' | 'openaiUrl' | 'openaiModel'>): string {
     if (settings?.provider === 'ollama') {
         return `${VORSPANN} Da Sie eine lokale KI-Instanz (Ollama) nutzen, verbleiben Ihre Daten vollständig innerhalb Ihrer Infrastruktur.`;
     }
     if (settings?.provider === 'mistral') {
         return `${VORSPANN} Mir ist bekannt, dass die Daten zur Verarbeitung an die europäische KI-Schnittstelle von Mistral AI (Paris, Frankreich) übertragen werden.`;
     }
-    if (settings?.provider === 'openai-compatible' && istMittwald(settings.openaiUrl)) {
-        return `${VORSPANN} Mir ist bekannt, dass die Daten zur Verarbeitung an die KI-Schnittstelle der Mittwald CM Service GmbH & Co. KG (Espelkamp, Deutschland) übertragen werden.`;
-    }
+    const empfaenger = settings?.provider === 'openai-compatible' ? empfaengerSatz(settings.openaiUrl, settings.openaiModel) : undefined;
+    if (empfaenger) return `${VORSPANN} ${empfaenger}`;
     return `${VORSPANN} Mir ist bekannt, dass die Daten an eine KI-Schnittstelle innerhalb der Europäischen Union übertragen werden.`;
 }

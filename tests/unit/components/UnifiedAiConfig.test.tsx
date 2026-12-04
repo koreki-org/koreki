@@ -1,8 +1,9 @@
 import React from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within, fireEvent } from '@testing-library/react';
 import { UnifiedAiConfig } from '../../../src/components/settings/UnifiedAiConfig';
 import { AppSettings } from '../../../src/types';
 import { getKorekiMode, isSingleUserInstance } from '@/lib/env-context';
+import { DEFAULT_OPENAI_COMPATIBLE_MODEL } from '@/lib/ai/openai-vorgaben';
 
 // Mock dependencies
 jest.mock('@/lib/env-context', () => ({
@@ -73,7 +74,7 @@ describe('Community: Einzelbenutzer- gegen Mehrbenutzerbetrieb', () => {
 
     const faelle = [
         { anbieter: 'mistral' as const, kasten: 'System-Standard aktiv', feld: /Mistral API Key/i },
-        { anbieter: 'openai-compatible' as const, kasten: 'Mittwald AI API aktiv', feld: /^Modell$/i }
+        { anbieter: 'openai-compatible' as const, kasten: 'Mittwald AI API aktiv', feld: /^API Key$/i }
     ];
 
     describe.each(faelle)('$anbieter', ({ anbieter, kasten, feld }) => {
@@ -131,13 +132,77 @@ describe('Deep Reasoning', () => {
         render(<UnifiedAiConfig settings={basis} onSave={mockOnSave} mode="USER_SETUP" />);
 
         expect(screen.queryByText('Deep Reasoning')).toBeNull();
-    });
         expect(screen.queryByText('Gründlich nachdenken')).toBeNull();
+    });
 
     /** Die eigentliche Konfiguration muss dabei stehen bleiben. */
     it('laesst Adresse, Schlüssel und Modell unberührt', () => {
         render(<UnifiedAiConfig settings={basis} onSave={mockOnSave} mode="USER_SETUP" />);
 
+        // Die Mittwald-Adresse wird als fertiger Eintrag erkannt; das Modell steht dabei.
+        expect(screen.getByRole('radio', { name: 'Mittwald' }).getAttribute('aria-checked')).toBe('true');
+        expect(screen.getByText('Qwen3.6-35B-A3B-FP8')).toBeDefined();
+        expect(screen.getByLabelText(/^API Key$/i)).toBeDefined();
+    });
+});
+
+/**
+ * Die Auswahl im OpenAI-kompatiblen Panel (23.11.2026): DeutschlandGPT, Mittwald
+ * oder eine eigene Adresse. Eine neue Einrichtung beginnt bei Mittwald (seit 04.12.2026, vorher DeutschlandGPT); eine
+ * bestehende wird nicht still umgestellt.
+ */
+describe('Anbieter-Auswahl im OpenAI-kompatiblen Panel', () => {
+    const mockOnSave = jest.fn();
+
+    beforeEach(() => {
+        mockOnSave.mockClear();
+        alsCommunity();
+        alsEinzelbenutzer(true);
+    });
+
+    const zeige = (settings: Partial<AppSettings>) =>
+        render(<UnifiedAiConfig settings={{ provider: 'openai-compatible', ...settings }} onSave={mockOnSave} mode="USER_SETUP" />);
+    const gewaehlt = (name: string) => screen.getByRole('radio', { name }).getAttribute('aria-checked') === 'true';
+
+    it('wählt bei einer neuen Einrichtung Mittwald vor, nicht DeutschlandGPT, ohne etwas zu speichern', () => {
+        zeige({});
+        expect(gewaehlt('Mittwald')).toBe(true);
+        expect(gewaehlt('DeutschlandGPT')).toBe(false);
+        expect(screen.queryByLabelText(/Base URL/i)).toBeNull();
+        expect(mockOnSave).not.toHaveBeenCalled();
+    });
+
+    it('lässt eine bestehende Mittwald-Einrichtung mit leerer Adresse bei Mittwald', () => {
+        zeige({ openaiKey: 'sk-vorhanden' });
+        expect(gewaehlt('Mittwald')).toBe(true);
+    });
+
+    it('schreibt beim Wechsel Adresse und Modell des Anbieters', () => {
+        zeige({});
+        fireEvent.click(screen.getByRole('radio', { name: 'Mittwald' }));
+        expect(mockOnSave).toHaveBeenCalledWith(expect.objectContaining({
+            openaiUrl: 'https://llm.aihosting.mittwald.de/v1',
+            openaiModel: DEFAULT_OPENAI_COMPATIBLE_MODEL
+        }));
+    });
+
+    it('bietet bei DeutschlandGPT GPT-6.2 Sol zur Wahl und sagt, wo es läuft', () => {
+        zeige({ openaiUrl: 'https://api.deutschlandgpt.de/v2', openaiModel: 'qwen3.8-27b', openaiKey: 'x' });
+        const sol = screen.getByRole('radio', { name: /^GPT-6\.2 Sol/ });
+        expect(sol.textContent).toMatch(/OpenAI Ireland/);
+        fireEvent.click(sol);
+        expect(mockOnSave).toHaveBeenCalledWith({ openaiUrl: 'https://api.deutschlandgpt.de/v2', openaiModel: 'gpt-6.2-sol' });
+    });
+
+    it('zeigt ein gespeichertes GPT-6.2 Sol als gewählt', () => {
+        zeige({ openaiUrl: 'https://api.deutschlandgpt.de/v2', openaiModel: 'gpt-6.2-sol', openaiKey: 'x' });
+        expect(screen.getByRole('radio', { name: /^GPT-6\.2 Sol/ }).getAttribute('aria-checked')).toBe('true');
+        expect(screen.getByRole('radio', { name: /^Qwen 3\.8/ }).getAttribute('aria-checked')).toBe('false');
+    });
+
+    it('zeigt Adresse und Modell nur bei „Eigene Adresse“', () => {
+        zeige({ openaiUrl: 'http://192.168.1.20:8000/v1', openaiModel: 'mein-modell', openaiKey: 'x' });
+        expect(gewaehlt('Eigene Adresse')).toBe(true);
         expect(screen.getByLabelText(/Base URL/i)).toBeDefined();
         expect(screen.getByLabelText(/^Modell$/i)).toBeDefined();
     });

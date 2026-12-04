@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx';
 import { BatchFile } from '../../types';
 import { downloadWorkbook } from './utils';
+import { DEFAULT_OPENAI_COMPATIBLE_MODEL } from '../ai/openai-vorgaben';
 
 export interface PerformanceMetadata {
     mode: string;
@@ -43,7 +44,7 @@ export const exportPerformanceExcel = async (
         (metadata.isPure ? `API (Eigener Key - ${metadata.provider === 'openai-compatible' ? 'Qwen/Custom' : 'Mistral'})` : 
         (metadata.provider === 'openai-compatible' ? 'SaaS API (Qwen/Pro)' : 'SaaS API (Mistral)'))
     ) : 'Unbekannt';
-    const modelLabel = metadata ? (metadata.model || (metadata.provider === 'openai-compatible' ? 'Qwen 3.6 (Pro)' : 'Mistral Standard')) : 'Unbekannt';
+    const modelLabel = metadata ? (metadata.model || (metadata.provider === 'openai-compatible' ? DEFAULT_OPENAI_COMPATIBLE_MODEL : 'Mistral Standard')) : 'Unbekannt';
 
     const rows: any[][] = [
         ['KI-PERFORMANCE ANALYSE - KONFIGURATION'],

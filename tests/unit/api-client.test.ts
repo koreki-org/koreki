@@ -42,6 +42,13 @@ describe('ApiClient Network Isolation Guard', () => {
             expect(() => validateNetworkTarget('https://api.mistral.ai/v1/chat/completions')).not.toThrow();
         });
 
+        it('gibt die fertigen OpenAI-kompatiblen Anbieter frei (Mittwald, DeutschlandGPT)', () => {
+            expect(() => validateNetworkTarget('https://llm.aihosting.mittwald.de/v1/chat/completions')).not.toThrow();
+            expect(() => validateNetworkTarget('https://api.deutschlandgpt.de/v2/chat/completions')).not.toThrow();
+            // Nur der Host aus der Liste, keine Nachahmung im Namen.
+            expect(() => validateNetworkTarget('https://api.deutschlandgpt.de.example.org/v2')).toThrow(/Koreki Security/);
+        });
+
         it('should block calls to SaaS infrastructure (*.koreki.org)', () => {
             expect(() => validateNetworkTarget('https://koreki.org/api/billing')).toThrow(/Koreki Security/);
             expect(() => validateNetworkTarget('https://auth.koreki.org/oidc')).toThrow(/Koreki Security/);

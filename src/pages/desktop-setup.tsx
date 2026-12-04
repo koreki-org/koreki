@@ -11,6 +11,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import Logo from '@/components/Logo';
 import { ImageLightbox } from '@/components/marketing/ImageLightbox';
 import { SchulDatenschutzLink } from '@/components/marketing/site/DatenschutzFuerSchulen';
+import { ANBIETER_VOREINSTELLUNGEN } from '@/lib/ai/anbieter-voreinstellungen';
+
+/** Die Anmeldeseite aus der Anbieter-Liste, nicht ein zweites Mal von Hand. */
+const DEUTSCHLANDGPT_ZUGANG = ANBIETER_VOREINSTELLUNGEN.find(a => a.id === 'deutschlandgpt')!.zugang;
 
 export default function DesktopSetup() {
     const router = useRouter();
@@ -41,12 +45,12 @@ export default function DesktopSetup() {
     const mistralPhases = [
         {
             title: "1. API-Key beim Anbieter erstellen",
-            desc: "Mittwald: im mStudio unter „AI Hosting“. Mistral: im Mistral Studio unter „API Keys“.",
+            desc: "DeutschlandGPT: auf der Plattform unter „API-Schlüssel“. Mittwald: im mStudio unter „AI Hosting“. Mistral: im Mistral Studio unter „API Keys“.",
             img: "/help/mistral-guide-1.png"
         },
         {
             title: "2. Anbieter wählen, Key eintragen",
-            desc: "Mittwald: „OpenAI Kompatibel“, Adresse und Modell leer lassen. Mistral: „Mistral API“. Der Key wird nur lokal gespeichert.",
+            desc: "DeutschlandGPT oder Mittwald: „OpenAI Kompatibel“, dann den Anbieter wählen. Mistral: „Mistral API“. Der Key wird nur lokal gespeichert.",
             img: "/help/mistral-guide-2.png"
         },
         {
@@ -60,7 +64,7 @@ export default function DesktopSetup() {
         <MarketingLayout hideHeader={isLocalInstance()} hideFooter={isLocalInstance()}>
             <Head>
                 <title>Setup Guide | Koreki Desktop</title>
-                <meta name="description" content="Anleitung zur Einrichtung von Koreki Desktop – lokales Modell über Ollama oder KI in der EU über Mittwald bzw. Mistral." />
+                <meta name="description" content="Anleitung zur Einrichtung von Koreki Desktop – lokales Modell über Ollama oder KI in der EU über DeutschlandGPT, Mittwald bzw. Mistral." />
             </Head>
 
             {/* Lightbox Zoom Overlay */}
@@ -91,7 +95,7 @@ export default function DesktopSetup() {
                         Wähle deine <span className="text-gradient">KI-Strategie.</span>
                     </h1>
                     <p className="text-sm text-muted-foreground max-w-2xl mx-auto font-medium leading-relaxed">
-                        Entscheide dich für einen Cloud-Anbieter in der EU (etwa Mittwald oder Mistral) oder ein lokales Modell auf deinem Rechner (Ollama).
+                        Entscheide dich für einen Cloud-Anbieter in der EU (etwa DeutschlandGPT, Mittwald oder Mistral) oder ein lokales Modell auf deinem Rechner (Ollama).
                     </p>
                 </div>
 
@@ -134,7 +138,7 @@ export default function DesktopSetup() {
                                 <Cloud size={24} />
                             </div>
                             <CardTitle className="text-2xl font-bold tracking-tight text-foreground">KI-Anbieter in der EU</CardTitle>
-                            <p className="text-xs text-primary font-bold mt-1">Mittwald (Deutschland) · Mistral (Frankreich)</p>
+                            <p className="text-xs text-primary font-bold mt-1">DeutschlandGPT · Mittwald (Deutschland) · Mistral (Frankreich)</p>
                         </CardHeader>
                         <CardContent className="p-6 pt-0 space-y-4">
                             <ul className="space-y-3">
@@ -157,7 +161,15 @@ export default function DesktopSetup() {
                                 >
                                     Mittwald AI Hosting <ExternalLink size={12} />
                                 </button>
-                                <button 
+                                <Button
+                                    variant="link"
+                                    size="sm"
+                                    onClick={() => openExternal(DEUTSCHLANDGPT_ZUGANG)}
+                                    className="h-auto p-0 gap-1.5 font-bold text-xs"
+                                >
+                                    DeutschlandGPT <ExternalLink size={12} />
+                                </Button>
+                                <button
                                     onClick={() => openExternal('https://console.mistral.ai')}
                                     className="inline-flex items-center gap-1.5 text-primary font-bold text-xs hover:underline"
                                 >

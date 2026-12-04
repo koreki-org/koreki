@@ -73,7 +73,7 @@ export const LandingDatenschutz: React.FC = () => (
                 <Verbindung text="Dateiname ersetzt: Lena_M.pdf → Schüler #14" />
                 <Knoten icon={<Cpu size={19} />} titel="Lokales Modell" text="Ollama, auf demselben Gerät" marke="offline möglich" markeTon="ok" />
                 <Verbindung text="oder" leise />
-                <Knoten icon={<Cloud size={19} />} titel="Mittwald oder Mistral" text="KI in der EU, mit deinem Schlüssel" marke="optional" markeTon="neutral" gestrichelt />
+                <Knoten icon={<Cloud size={19} />} titel="DeutschlandGPT, Mittwald oder Mistral" text="KI in der EU, mit deinem Schlüssel" marke="optional" markeTon="neutral" gestrichelt />
             </div>
         </div>
     </Abschnitt>

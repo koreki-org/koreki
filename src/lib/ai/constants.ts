@@ -32,7 +32,8 @@ export const MISTRAL_UTILS_MODEL = 'mistral-small-2603';
 export const MISTRAL_CHATS_MODEL = 'mistral-large-2512'; // Hardened: Using flagship instead of pixtral for better instruction following
 export const MISTRAL_MEDIUM_MODEL = 'mistral-medium-2604'; // math-optimiertes Modell, traegt die Korrektur
 
-export const DEFAULT_OPENAI_COMPATIBLE_BASE_URL = 'https://llm.aihosting.mittwald.de/v1';
+// Steht seit 23.11.2026 in `openai-vorgaben.ts` (ohne Abhängigkeiten, s. dort).
+export { DEFAULT_OPENAI_COMPATIBLE_BASE_URL } from './openai-vorgaben';
 
 export const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 

@@ -10,7 +10,7 @@ import { Abschnitt, Kachel, Produktbild, Symbol } from '@/components/marketing/s
 import { SchulDatenschutzLink } from '@/components/marketing/site/DatenschutzFuerSchulen';
 
 const MERKMALE = [
-    { icon: Cpu, titel: 'Lokal oder in der EU', text: 'Ein lokales Modell über Ollama oder eine KI in der EU, etwa Mittwald oder Mistral, mit deinem Schlüssel oder dem deiner Schule.' },
+    { icon: Cpu, titel: 'Lokal oder in der EU', text: 'Ein lokales Modell über Ollama oder eine KI in der EU, etwa DeutschlandGPT, Mittwald oder Mistral, mit deinem Schlüssel oder dem deiner Schule.' },
     { icon: Laptop, titel: 'Windows und Ubuntu', text: 'Für Windows 10/11 und Ubuntu Desktop. Eine Version für macOS ist in Planung.' },
     { icon: KeyRound, titel: 'Schlüssel bleiben bei dir', text: 'API-Schlüssel werden nur auf deinem Gerät gespeichert, nie auf Servern von Koreki.' },
 ];
@@ -79,7 +79,7 @@ export default function DesktopOnboarding() {
                             <Symbol className="w-9 h-9"><BookOpen size={17} /></Symbol>
                             <div className="flex-1">
                                 <p className="text-sm font-medium text-foreground">Einrichtungsanleitung</p>
-                                <p className="text-xs text-muted-foreground">Ollama, Mittwald oder Mistral in wenigen Schritten verbinden</p>
+                                <p className="text-xs text-muted-foreground">Ollama, DeutschlandGPT, Mittwald oder Mistral in wenigen Schritten verbinden</p>
                             </div>
                             <ArrowRight size={16} className="text-muted-foreground" />
                         </Link>

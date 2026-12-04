@@ -3,7 +3,7 @@ import { isLocalInstance } from '../../../src/lib/env-context';
 import type { Task, AppSettings } from '../../../src/types';
 
 jest.mock('../../../src/lib/env-context', () => ({ isLocalInstance: jest.fn(() => false) }));
-jest.mock('@/lib/ai/vault-service', () => ({ vaultService: { get: jest.fn(), set: jest.fn() } }));
+jest.mock('@/lib/ai/vault-service', () => ({ vaultService: { get: jest.fn(), set: jest.fn(), getSecret: jest.fn(async () => '') } }));
 
 /**
  * Der Zustandsspeicher des Dashboards (Layer 1)
@@ -181,5 +181,33 @@ describe('KI-Einstellungen ablegen', () => {
 
         expect(localStorage.getItem('koreki_ollama_num_ctx')).toBe('0');
         expect(localStorage.getItem('koreki_openai_temperature')).toBe('0');
+    });
+});
+
+/**
+ * Vorauswahl einer NEUEN lokalen Einrichtung (04.12.2026): das lokale Ollama mit
+ * Qwen 3.8, nicht mehr Mistral — und nie DeutschlandGPT. Wer schon etwas gewählt
+ * hat, behält es.
+ */
+describe('KI-Einstellungen laden (lokal)', () => {
+    it('beginnt ohne gespeicherte Wahl bei Ollama mit Qwen 3.8', async () => {
+        (isLocalInstance as jest.Mock).mockReturnValue(true);
+
+        await useDashboardStore.getState().hydrateAiSettings(null);
+
+        const s = useDashboardStore.getState().aiSettings;
+        expect(s.provider).toBe('ollama');
+        expect(s.ollamaModel).toBe('qwen3.8:27b-mtp-q4_K_M');
+    });
+
+    it('laesst eine gespeicherte Wahl unangetastet', async () => {
+        (isLocalInstance as jest.Mock).mockReturnValue(true);
+        localStorage.setItem('koreki_desktop_provider', 'mistral');
+
+        await useDashboardStore.getState().hydrateAiSettings(null);
+
+        const s = useDashboardStore.getState().aiSettings;
+        expect(s.provider).toBe('mistral');
+        expect(s.ollamaModel).toBeUndefined();
     });
 });

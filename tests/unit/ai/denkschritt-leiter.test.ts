@@ -125,6 +125,41 @@ describe('Das Feld steht verschachtelt', () => {
     });
 
     /**
+     * Abschalten auch ueber `reasoning_effort` (23.11.2026): DeutschlandGPT entfernt
+     * `chat_template_kwargs` und versteht nur `none`. Beim Einschalten darf `none`
+     * nie mitgehen — Mittwald lehnt das bei Qwen 3.8 mit Fehler 400 ab.
+     */
+    it('schaltet beim Abschalten zusaetzlich reasoning_effort auf none', async () => {
+        mockFetch.mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({ choices: [{ message: { content: 'Text' } }] })
+        });
+
+        await executeOpenAIRequest('vision', { buffer: 'x' }, 'https://llm.example/v1', 'schluessel', {
+            model: 'qwen3.8-27b', reasoningEffort: 'low'
+        });
+
+        const body = JSON.parse(mockFetch.mock.calls[0][1].body);
+        expect(body.chat_template_kwargs).toEqual({ enable_thinking: false });
+        expect(body.reasoning_effort).toBe('none');
+    });
+
+    it('schickt beim Einschalten kein reasoning_effort, solange das Profil keine Denktiefe setzt', async () => {
+        mockFetch.mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({ choices: [{ message: { content: 'Text' } }] })
+        });
+
+        await executeOpenAIRequest('second-opinion', { studentText: '' }, 'https://llm.example/v1', 'schluessel', {
+            model: 'qwen3.8-27b'
+        });
+
+        const body = JSON.parse(mockFetch.mock.calls[0][1].body);
+        expect(body.chat_template_kwargs.enable_thinking).toBe(true);
+        expect(body.reasoning_effort).toBeUndefined();
+    });
+
+    /**
      * `reasoning_effort` ist KEIN Ersatz: Bei Qwen 3.6 — dem Modell hinter "Hohe
      * Genauigkeit" im SaaS — aendern die Denktiefen-Stufen nachweislich nichts.
      * Es bleibt als Feld erhalten, darf den An/Aus-Schalter aber nicht verdraengen.

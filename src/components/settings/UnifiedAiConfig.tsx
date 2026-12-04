@@ -100,7 +100,7 @@ export const UnifiedAiConfig: React.FC<UnifiedAiConfigProps> = ({ settings, onSa
                     {[
                         { id: 'mistral', label: 'Mistral API', icon: Globe },
                         { id: 'ollama', label: 'Ollama Lokal', icon: Cpu },
-                        { id: 'openai-compatible', label: 'OpenAI Kompatibel', hinweis: 'z. B. Mittwald', icon: Server }
+                        { id: 'openai-compatible', label: 'OpenAI Kompatibel', hinweis: 'DeutschlandGPT, Mittwald', icon: Server }
                     ].map(p => (
                         <Button
                             key={p.id}

@@ -18,13 +18,24 @@ Die Arbeiten werden verschlüsselt an einen Anbieter mit Servern in der EU gesch
 
 | Anbieter | Schlüssel erstellen | In Koreki wählen |
 | :--- | :--- | :--- |
-| **Mittwald** (Deutschland) | im [mStudio](https://www.mittwald.de/mstudio/ai-hosting) unter **AI Hosting** | **OpenAI Kompatibel**, Adresse und Modell leer lassen |
+| **DeutschlandGPT** (Deutschland) | auf der [DeutschlandGPT-Plattform](https://www.deutschlandgpt.de/plattform/api) | **OpenAI Kompatibel**, dann **DeutschlandGPT** |
+| **Mittwald** (Deutschland) | im [mStudio](https://www.mittwald.de/mstudio/ai-hosting) unter **AI Hosting** | **OpenAI Kompatibel**, dann **Mittwald** |
 | **Mistral** (Frankreich) | im [Mistral Studio](https://console.mistral.ai) unter **API Keys** | **Mistral API** |
 
 So geht's:
 
 1. Beim Anbieter ein Konto anlegen und einen Zugangsschlüssel erstellen.
 2. In Koreki im KI-Setup den Anbieter wählen und den Schlüssel eintragen.
+
+### DeutschlandGPT oder Mittwald einrichten {#deutschlandgpt}
+
+1. Öffne in Koreki die Einstellungen und wähle unter **KI-Anbieter** den Eintrag **OpenAI Kompatibel**.
+2. Wähle unter **Anbieter** **DeutschlandGPT** oder **Mittwald**. Die Adresse trägt Koreki selbst ein. Bei DeutschlandGPT wählst du zusätzlich das Modell: **Qwen 3.8** läuft in Deutschland, **GPT-6.2 Sol** bei OpenAI in der EU.
+3. Klicke auf **Zugang bei DeutschlandGPT anlegen** (bzw. bei Mittwald). Die Seite des Anbieters öffnet sich im Browser.
+4. Bei DeutschlandGPT: Konto anlegen, unter **Platform API** Guthaben kaufen und unter **API-Schlüssel** einen Schlüssel hinzufügen. Setze dort ein **Ausgabenlimit** für den Schlüssel, dann kann er nie mehr kosten als geplant. Guthaben kaufst du per Kredit- oder Debitkarte.
+5. Trage den Schlüssel in Koreki unter **API Key** ein und speichere ihn.
+
+Für einen anderen Dienst, etwa einen Server deiner Schule, wählst du **Eigene Adresse** und trägst Adresse und Modell selbst ein.
 
 ::: tip Wo der Schlüssel liegt
 Unter Windows speichert Koreki Desktop den Schlüssel verschlüsselt im Windows-Tresor, nicht als lesbare Datei.

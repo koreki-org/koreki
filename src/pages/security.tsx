@@ -32,7 +32,7 @@ const MASSNAHMEN = [
     {
         icon: KeyRound,
         titel: 'Schlüssel bleiben bei dir',
-        text: 'In Desktop-Version und Community Edition liegen API-Schlüssel, etwa für Mittwald oder Mistral, nur auf deinem Gerät oder dem Server deiner Schule – nie auf Servern von Koreki.',
+        text: 'In Desktop-Version und Community Edition liegen API-Schlüssel, etwa für DeutschlandGPT, Mittwald oder Mistral, nur auf deinem Gerät oder dem Server deiner Schule – nie auf Servern von Koreki.',
     },
     {
         icon: UserCheck,

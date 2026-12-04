@@ -45,10 +45,12 @@ describe('AiConfigurationContent (Layer 2: Integration Verification)', () => {
         fireEvent.click(screen.getByText(/Mistral API/i));
         expect(screen.getByLabelText(/Mistral API Key/i)).toBeInTheDocument();
 
-        // Switch to Custom OpenAI
+        // Switch to OpenAI-kompatibel: erst die Anbieter-Auswahl, Adresse nur bei „Eigene Adresse“
         fireEvent.click(screen.getByText(/OpenAI Kompatibel/i));
-        expect(screen.getByLabelText(/Base URL/i)).toBeInTheDocument();
+        expect(screen.getByRole('radiogroup', { name: 'Anbieter' })).toBeInTheDocument();
         expect(screen.getByLabelText(/API Key/i)).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('radio', { name: 'Eigene Adresse' }));
+        expect(screen.getByLabelText(/Base URL/i)).toBeInTheDocument();
     });
 
     it('should trigger save when applying Ollama config', async () => {

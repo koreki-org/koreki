@@ -24,6 +24,7 @@ Für Lehrkräfte, Schulleitung und Datenschutzbeauftragte. Gilt für **Koreki De
 | KI | Wo sie läuft | Vertrag zur Auftragsverarbeitung |
 |---|---|---|
 | **Lokales Modell über Ollama** | auf dem Rechner der Lehrkraft bzw. im Schulnetz | nicht nötig, die Arbeiten verlassen das Gerät bzw. das Netz nicht |
+| **DeutschlandGPT** (DeutschlandGPT GmbH, Germering) | je nach Modell: Qwen 3.8 in der Open Telekom Cloud der T-Systems in Deutschland; GPT-6.2 Sol bei der OpenAI Ireland Ltd. in der EU, deren Muttergesellschaft in den USA sitzt | mit DeutschlandGPT |
 | **Mittwald** (Mittwald CM Service GmbH & Co. KG, Espelkamp) | bei Mittwald in Deutschland | mit Mittwald |
 | **Mistral** (Mistral AI, Paris) | bei Mistral in der EU | mit Mistral |
 
@@ -45,7 +46,7 @@ Was ein Anbieter speichert und protokolliert, steht in seinen eigenen Angaben zu
 
 ## In fünf Schritten startklar
 
-1. **KI wählen:** lokal über Ollama oder ein Zugang bei Mittwald oder Mistral.
+1. **KI wählen:** lokal über Ollama oder ein Zugang bei DeutschlandGPT, Mittwald oder Mistral.
 2. **Bei einem Anbieter:** Vertrag zur Auftragsverarbeitung abschließen.
 3. **Verarbeitungsverzeichnis ergänzen** (Vorlage unten).
 4. **Datenschutzbeauftragte einbeziehen** (Bausteine für die Folgenabschätzung unten).
@@ -93,6 +94,7 @@ Die ausführliche Beschreibung von Zweck, Grenzen und Genauigkeit steht in der *
 * Schlüssel: Desktop [`src/lib/ai/vault-service.ts`](../../src/lib/ai/vault-service.ts); Community [`src/lib/ai/provider-connection.ts`](../../src/lib/ai/provider-connection.ts) (`MITTWALD_API_KEY`) und [`src/lib/ai/client-settings-gate.ts`](../../src/lib/ai/client-settings-gate.ts)
 * Speicherorte Community: [Community Edition Persistence](../technical/community-edition-persistence.md)
 * Mittwald: [Data protection (AI Hosting)](https://developer.mittwald.de/docs/v2/platform/aihosting/access-and-usage/data-protection/), [Dienstleisterliste](https://www.mittwald.de/unsere-dienstleister)
+* DeutschlandGPT: [Platform API](https://www.deutschlandgpt.de/plattform/api), [Auftragsverarbeitung](https://www.deutschlandgpt.de/auftragsverarbeitung), [Trust Center](https://www.deutschlandgpt.de/trust) (Unterauftragsverarbeiter); Betrieb je Modell laut Auskunft vom 23. und 25.11.2026
 * Mistral: [Rechtliches und Datenschutz](https://legal.mistral.ai/)
-* Anbieter in Koreki: Desktop-Netzwerksperre [`src/lib/api-client.ts`](../../src/lib/api-client.ts), Empfänger-Satz [`src/lib/datenziel-hinweis.ts`](../../src/lib/datenziel-hinweis.ts), Stand 23.11.2026
+* Anbieter in Koreki: Desktop-Netzwerksperre [`src/lib/api-client.ts`](../../src/lib/api-client.ts), Empfänger-Satz [`src/lib/datenziel-hinweis.ts`](../../src/lib/datenziel-hinweis.ts), Modelle je Anbieter [`src/lib/ai/anbieter-voreinstellungen.ts`](../../src/lib/ai/anbieter-voreinstellungen.ts), Stand 25.11.2026
 * **Word-Fassung** (`public/downloads/koreki-datenschutz-schulen.docx`, Download-Knopf auf /security): wird aus dieser Datei erzeugt, nie von Hand bearbeitet. Nach jeder Änderung `npm run docs:datenschutz-word` und beide Dateien committen; `tests/unit/datenschutz-word-aktuell.test.ts` hält sie gleich. Dieser Abschnitt „Quellen“ kommt nicht in die Word-Datei.

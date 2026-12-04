@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { Task, AppSettings } from '../../types';
 import { isLocalInstance } from '../../lib/env-context';
 import { vaultService } from '@/lib/ai/vault-service';
+import { EMPFOHLENES_OLLAMA_MODELL } from '@/components/settings/ollama-vorschlaege';
 
 type Setter<T> = (val: T | ((prev: T) => T)) => void;
 
@@ -121,7 +122,12 @@ export const useDashboardStore = create<DashboardStateStore>((set, get) => ({
         
         const isDesktop = isLocalInstance();
         if (isDesktop) {
-            const savedProvider = (globalSettings?.provider || localStorage.getItem('koreki_desktop_provider') || 'mistral') as AppSettings['provider'];
+            // Eine NEUE Einrichtung (nichts gespeichert) beginnt beim lokalen Ollama mit
+            // Qwen 3.8 — dem geprüften Weg, ohne Schlüssel und ohne Daten außer Haus
+            // (Andreas, 04.12.2026; vorher Mistral). Wer schon etwas gewählt hat, hat es
+            // gespeichert und behält es.
+            const gespeicherterAnbieter = globalSettings?.provider || localStorage.getItem('koreki_desktop_provider');
+            const savedProvider = (gespeicherterAnbieter || 'ollama') as AppSettings['provider'];
             
             // SECURITY: Load sensitive keys from Vault, not localStorage
             const mistralKey = await vaultService.getSecret('koreki-mistral-key');
@@ -136,7 +142,7 @@ export const useDashboardStore = create<DashboardStateStore>((set, get) => ({
                 document.cookie = `koreki_ollama_url=${encodeURIComponent(url)}; path=/; max-age=31536000; SameSite=Lax`;
             }
 
-            let model = globalSettings?.ollamaModel !== undefined ? globalSettings.ollamaModel : (localStorage.getItem('koreki_ollama_model') || undefined);
+            let model = globalSettings?.ollamaModel !== undefined ? globalSettings.ollamaModel : (localStorage.getItem('koreki_ollama_model') || (gespeicherterAnbieter ? undefined : EMPFOHLENES_OLLAMA_MODELL));
             let customModel = globalSettings?.customOllamaModel !== undefined ? globalSettings.customOllamaModel : (localStorage.getItem('koreki_ollama_custom_model') || undefined);
             const ollamaNumCtx = globalSettings?.ollamaNumCtx !== undefined ? globalSettings.ollamaNumCtx : (localStorage.getItem('koreki_ollama_num_ctx') ? Number(localStorage.getItem('koreki_ollama_num_ctx')) : undefined);
             

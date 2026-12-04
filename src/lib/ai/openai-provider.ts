@@ -254,6 +254,19 @@ export async function executeOpenAIRequest(
      */
     body.chat_template_kwargs = { enable_thinking: isThinking };
 
+    /**
+     * Abschalten in BEIDEN Formen (23.11.2026). DeutschlandGPT entfernt
+     * `chat_template_kwargs`, bevor die Anfrage den Modellbetreiber erreicht, und
+     * schaltet das Denken nur mit `reasoning_effort: "none"` ab (Auskunft des
+     * Supports). Mittwald nimmt beides zusammen an, gemessen bei Qwen 3.8 und 3.6;
+     * Melious und AKI.IO verstehen `none` ebenfalls.
+     *
+     * Beim EINSCHALTEN geht `none` nie mit: Mittwald lehnt es bei Qwen 3.8 mit
+     * Fehler 400 ab, sobald zugleich gedacht werden soll. Eine im Profil gesetzte
+     * Denktiefe bleibt dann, wie sie ist.
+     */
+    if (!isThinking) body.reasoning_effort = 'none';
+
     
     const isGraphAction = action === 'generate-graph' || action === 'refine-graph';
     if (isGraphAction) {
