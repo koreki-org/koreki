@@ -6,6 +6,7 @@ import {
     EXPERIMENTELL_BEGRUENDUNG,
     aktivesModell
 } from './gepruefte-konfiguration';
+import { voreinstellungDerVerbindung } from './anbieter-voreinstellungen';
 
 /**
  * Die Vorlage „Standard" — je Modell, aus EINER Tabelle.
@@ -65,7 +66,7 @@ export const JE_MODELL: Readonly<Record<GeprueftesModell, { name: string; abweic
 export const STANDARD_VORLAGE_ID = 'system-standard';
 export const STANDARD_VORLAGE_NAME = 'Standard';
 
-type Verbindung = Pick<AppSettings, 'provider' | 'ollamaModel' | 'openaiModel' | 'model'>;
+type Verbindung = Pick<AppSettings, 'provider' | 'ollamaModel' | 'openaiModel' | 'model' | 'openaiUrl'>;
 
 /** Das gemessene Modell dieser Verbindung — `null` bei jeder anderen. Dieselbe Regel wie `istGepruefteKonfiguration`. */
 export function geprueftesModell(verbindung: Verbindung): GeprueftesModell | null {
@@ -74,10 +75,38 @@ export function geprueftesModell(verbindung: Verbindung): GeprueftesModell | nul
     return GEPRUEFTE_MODELLE.find(gemessen => m.includes(gemessen)) ?? null;
 }
 
-/** Wie das verbundene Modell in der Oberflaeche heisst. */
+/**
+ * Wie das verbundene Modell in der Oberflaeche heisst: gemessene Modelle und die
+ * Modelle der Anbieter-Liste (z. B. „GPT-6.2 Sol“) mit Namen, sonst die Kennung.
+ */
 export function modellAnzeige(verbindung: Verbindung): string {
     const gemessen = geprueftesModell(verbindung);
-    return gemessen ? JE_MODELL[gemessen].name : (aktivesModell(verbindung) || 'kein Modell');
+    if (gemessen) return JE_MODELL[gemessen].name;
+    const kennung = aktivesModell(verbindung);
+    const ausListe = verbindung.provider === 'openai-compatible'
+        ? voreinstellungDerVerbindung(verbindung.openaiUrl)?.modelle?.find(m => m.kennung === kennung.trim())?.name
+        : undefined;
+    return ausListe ?? (kennung || 'kein Modell');
+}
+
+/**
+ * Ueber wen das Modell laeuft, als Anschluss an den Modellnamen (04.12.2026) —
+ * z. B. „ueber DeutschlandGPT“. `undefined`, wenn die Einstellung es nicht sicher
+ * weiss (eigene Adresse, kein Anbieter): lieber kein Name als einer, der nicht stimmt.
+ * Der Anbieter folgt derselben Regel wie die Bestaetigung vor dem Senden.
+ */
+export function anbieterAnzeige(verbindung: Pick<AppSettings, 'provider' | 'openaiUrl'>): string | undefined {
+    if (verbindung.provider === 'ollama') return 'lokal über Ollama';
+    if (verbindung.provider === 'mistral') return 'über Mistral AI';
+    if (verbindung.provider !== 'openai-compatible') return undefined;
+    const eintrag = voreinstellungDerVerbindung(verbindung.openaiUrl);
+    return eintrag ? `über ${eintrag.name}` : undefined;
+}
+
+/** Modell und Anbieter, wie das Fenster „Intelligenz“ sie nennt, z. B. „Qwen 3.8 über DeutschlandGPT“. */
+export function verbindungAnzeige(verbindung: Verbindung): string {
+    const anbieter = anbieterAnzeige(verbindung);
+    return anbieter ? `${modellAnzeige(verbindung)} ${anbieter}` : modellAnzeige(verbindung);
 }
 
 /** Die Standard-Werte fuer das verbundene Modell. */

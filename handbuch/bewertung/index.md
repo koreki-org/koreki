@@ -79,7 +79,7 @@ Jedes Beispiel bleibt einsehbar und änderbar. Und du wählst je Klassenarbeit, 
 
 ## Intelligenz {#intelligenz}
 
-Unter **Intelligenz** stellst du das Modell fein ein, das korrigiert. Welches Modell das ist, bestimmst du in den Einstellungen — siehe [KI verbinden](/erste-schritte/ki-verbinden). In einer Schulinstallation mit mehreren Lehrkräften legt das die Administration fest; dann steht dort „von der Schule festgelegt“.
+Unter **Intelligenz** stellst du das Modell fein ein, das korrigiert. Welches Modell das ist, bestimmst du in den Einstellungen — siehe [KI verbinden](/erste-schritte/ki-verbinden). Oben im Fenster steht, welches Modell über welchen Anbieter korrigiert, zum Beispiel „Qwen 3.8 lokal über Ollama“ oder „GPT-6.2 Sol über DeutschlandGPT“. Bei einer eigenen Adresse steht dort nur das Modell. In einer Schulinstallation mit mehreren Lehrkräften legt das die Administration fest; dann steht dort „von der Schule festgelegt“.
 
 Für die allermeisten reicht die Vorlage **Standard**. Sie passt sich dem verbundenen Modell an, und neben ihr steht, ob Koreki mit genau dieser Einstellung gemessen ist:
 

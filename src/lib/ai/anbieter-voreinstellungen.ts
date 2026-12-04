@@ -139,6 +139,18 @@ export function voreinstellungZurAdresse(adresse: string | undefined): AnbieterV
 }
 
 /**
+ * Über welchen Eintrag eine OpenAI-kompatible Verbindung läuft (04.12.2026).
+ *
+ * Eine leere Adresse heißt: der Server nimmt seinen Vorgabewert, und der ist Mittwald
+ * (`resolveOpenAiConnection`). Die Bestätigung vor dem Senden und das Fenster
+ * „Intelligenz“ nennen den Anbieter beide über diese Funktion — sonst könnte das eine
+ * Mittwald sagen und das andere nichts.
+ */
+export function voreinstellungDerVerbindung(openaiUrl: string | undefined): AnbieterVoreinstellung | undefined {
+    return voreinstellungZurAdresse(openaiUrl?.trim() || DEFAULT_OPENAI_COMPATIBLE_BASE_URL);
+}
+
+/**
  * Welcher Eintrag in der Auswahl gilt.
  *
  * Eine leere Adresse MIT Schlüssel ist eine bestehende Einrichtung: Der Server nimmt

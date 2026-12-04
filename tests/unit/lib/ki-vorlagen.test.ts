@@ -4,6 +4,8 @@ import {
     JE_MODELL,
     geprueftesModell,
     modellAnzeige,
+    anbieterAnzeige,
+    verbindungAnzeige,
     standardWerte,
     standardVorlage,
     kiStatus,
@@ -102,5 +104,28 @@ describe('nachModellwechsel', () => {
 
     it('zaehlt auch den Wechsel des Anbieters als Modellwechsel', () => {
         expect(nachModellwechsel(qwen38, { ...qwen38, provider: 'openai-compatible' } as AppSettings)).not.toBeNull();
+    });
+});
+
+describe('verbindungAnzeige', () => {
+    it('nennt neben dem Modell den Anbieter, ueber den korrigiert wird', () => {
+        expect(verbindungAnzeige(qwen38)).toBe('Qwen 3.8 lokal über Ollama');
+        expect(verbindungAnzeige({ provider: 'openai-compatible', openaiUrl: 'https://api.deutschlandgpt.de/v2', openaiModel: 'gpt-6.2-sol' } as AppSettings))
+            .toBe('GPT-6.2 Sol über DeutschlandGPT');
+        expect(verbindungAnzeige({ provider: 'openai-compatible', openaiUrl: 'https://llm.aihosting.mittwald.de/v1/', openaiModel: 'Qwen3.8-27B-NVFP4' } as AppSettings))
+            .toBe('Qwen3.8-27B-NVFP4 über Mittwald');
+        expect(verbindungAnzeige(mistral)).toBe('mistral-medium-latest über Mistral AI');
+    });
+
+    it('nimmt bei leerer Adresse die Server-Vorgabe Mittwald — wie die Bestaetigung vor dem Senden', () => {
+        expect(anbieterAnzeige({ provider: 'openai-compatible', openaiUrl: '' })).toBe('über Mittwald');
+        expect(anbieterAnzeige({ provider: 'openai-compatible' })).toBe('über Mittwald');
+    });
+
+    it('erfindet keinen Namen fuer eine eigene Adresse oder eine Einstellung ohne Anbieter', () => {
+        const eigene = { provider: 'openai-compatible', openaiUrl: 'https://ki.meine-schule.example/v1', openaiModel: 'qwen3.8' } as AppSettings;
+        expect(anbieterAnzeige(eigene)).toBeUndefined();
+        expect(verbindungAnzeige(eigene)).toBe('qwen3.8');
+        expect(anbieterAnzeige({})).toBeUndefined();
     });
 });

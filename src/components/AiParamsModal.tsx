@@ -9,7 +9,7 @@ import { AiProfileSidebar } from './settings/AiProfileSidebar';
 import { AiProfileEditor } from './settings/AiProfileModules';
 import { visionTemperaturUntergrenze } from '@/lib/ai/temperature-guidance';
 import { aktivesModell } from '@/lib/ai/gepruefte-konfiguration';
-import { modellAnzeige, kiStatus, geprueftesModell, KI_STATUS_TEXT } from '@/lib/ai/ki-vorlagen';
+import { modellAnzeige, verbindungAnzeige, kiStatus, geprueftesModell, KI_STATUS_TEXT } from '@/lib/ai/ki-vorlagen';
 
 // Hooks
 import { useAiProfiles } from '../hooks/useAiProfiles';
@@ -132,7 +132,7 @@ export const AiParamsModal: React.FC<AiParamsModalProps> = ({
                         </div>
                         <div className="min-w-0">
                             <h2 className="text-lg sm:text-2xl font-bold text-foreground tracking-tight truncate">Intelligenz</h2>
-                            <p className="text-xxs sm:text-sm text-muted-foreground font-medium italic truncate">Feineinstellung für {aktivesModell(settings) ? modellAnzeige(settings) : 'dein Modell'}{modellVonSchule && ' · von der Schule festgelegt'}</p>
+                            <p className="text-xxs sm:text-sm text-muted-foreground font-medium italic truncate">Feineinstellung für {aktivesModell(settings) ? verbindungAnzeige(settings) : 'dein Modell'}{modellVonSchule && ' · von der Schule festgelegt'}</p>
                         </div>
                     </div>
                     <Button variant="ghost" size="icon" className="rounded-full hover:bg-foreground/5 shrink-0" onClick={onClose}>

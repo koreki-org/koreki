@@ -1,5 +1,4 @@
-import { DEFAULT_OPENAI_COMPATIBLE_BASE_URL } from './ai/constants';
-import { rechenzentrumFuer, voreinstellungZurAdresse } from './ai/anbieter-voreinstellungen';
+import { rechenzentrumFuer, voreinstellungDerVerbindung } from './ai/anbieter-voreinstellungen';
 import type { AppSettings } from '../types';
 
 /**
@@ -27,7 +26,7 @@ const VORSPANN = 'Ich bestätige, dass ich die oben hochgeladenen Dokumente anon
 
 /** Wohin eine Adresse zeigt; eine leere Adresse ist der Server-Vorgabewert Mittwald. */
 function empfaengerSatz(openaiUrl: string | undefined, openaiModel: string | undefined): string | undefined {
-    const anbieter = voreinstellungZurAdresse(openaiUrl?.trim() || DEFAULT_OPENAI_COMPATIBLE_BASE_URL);
+    const anbieter = voreinstellungDerVerbindung(openaiUrl);
     if (!anbieter) return undefined;
     const satz = `Mir ist bekannt, dass die Daten zur Verarbeitung an die KI-Schnittstelle übertragen werden, die ${anbieter.empfaenger} betreibt.`;
     const rechenzentrum = rechenzentrumFuer(anbieter, openaiModel);
