@@ -346,4 +346,49 @@ describe('Leere Antwort', () => {
 
         expect(JSON.parse(mockFetchWithRetry.mock.calls[0][1].body).reasoning_effort).toBeUndefined();
     });
+    /**
+     * GPT-6.2 Sol ueber DeutschlandGPT wurde mit „medium“ gemessen; ohne Angabe liefe es
+     * nach einem Anbieter-Update auf „low“ (Auskunft 04.12.2026). Die Stufe haengt am
+     * Modell in der Anbieter-Liste — Qwen 3.8 beim selben Anbieter bleibt ohne Feld.
+     */
+    describe('festgehaltene Denktiefe aus der Anbieter-Liste', () => {
+        const DGPT = 'https://api.deutschlandgpt.de/v2';
+        const gesendet = () => JSON.parse(mockFetchWithRetry.mock.calls[0][1].body).reasoning_effort;
+        beforeEach(() => {
+            mockFetchWithRetry.mockResolvedValue({
+                ok: true,
+                json: async () => ({ choices: [{ message: { content: '{"ok":1}' }, finish_reason: 'stop' }] })
+            });
+        });
+
+        it('sendet bei GPT-6.2 Sol mit Denken „medium“', async () => {
+            await executeOpenAIRequest('correction', { modelSolution: '', studentText: '' }, DGPT, API_KEY,
+                { model: 'gpt-6.2-sol', enableThinking: true });
+            expect(gesendet()).toBe('medium');
+        });
+
+        it('laesst eine im Profil gesetzte Denktiefe gelten', async () => {
+            await executeOpenAIRequest('correction', { modelSolution: '', studentText: '' }, DGPT, API_KEY,
+                { model: 'gpt-6.2-sol', enableThinking: true, reasoningEffort: 'high' });
+            expect(gesendet()).toBe('high');
+        });
+
+        it('sendet bei abgeschaltetem Denken weiter „none“', async () => {
+            await executeOpenAIRequest('correction', { modelSolution: '', studentText: '' }, DGPT, API_KEY,
+                { model: 'gpt-6.2-sol', enableThinking: false });
+            expect(gesendet()).toBe('none');
+        });
+
+        it('sendet bei Qwen 3.8 ueber DeutschlandGPT kein Feld', async () => {
+            await executeOpenAIRequest('correction', { modelSolution: '', studentText: '' }, DGPT, API_KEY,
+                { model: 'qwen3.8-27b', enableThinking: true });
+            expect(gesendet()).toBeUndefined();
+        });
+
+        it('sendet bei einer eigenen Adresse mit gleichem Modellnamen kein Feld', async () => {
+            await executeOpenAIRequest('correction', { modelSolution: '', studentText: '' }, 'https://ki.example/v1', API_KEY,
+                { model: 'gpt-6.2-sol', enableThinking: true });
+            expect(gesendet()).toBeUndefined();
+        });
+    });
 });

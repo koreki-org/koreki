@@ -42,6 +42,7 @@ import type { PromptLibraryEntry } from './prompt-library';
 
 import type { AIAction } from './prompt-dispatch';
 import { DEFAULT_OPENAI_COMPATIBLE_MODEL } from './provider-connection';
+import { denktiefeFuer } from './anbieter-voreinstellungen';
 export type { AIAction };
 
 export interface OpenAIRequestOptions {
@@ -171,9 +172,11 @@ export async function executeOpenAIRequest(
      * Schuelerin beurteilt wird. Ungleiche Bewertung ist teurer als ein sichtbarer
      * Fehlschlag.
      *
-     * Ohne Angabe entscheidet das Modell selbst — der bisherige Zustand.
+     * Ohne Angabe entscheidet das Modell selbst — der bisherige Zustand. Ausnahme:
+     * Modelle der Anbieter-Liste mit festgehaltener Stufe (`denktiefeFuer`), damit eine
+     * geaenderte Anbieter-Vorgabe nicht still veraendert, was gemessen wurde.
      */
-    const denktiefe = options.reasoningEffort;
+    const denktiefe = options.reasoningEffort ?? (isThinking ? denktiefeFuer(baseUrl, targetModel) : undefined);
 
     // 3. API Execution
     const url = `${baseUrl.replace(/\/$/, '')}/chat/completions`;

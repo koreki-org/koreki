@@ -29,6 +29,13 @@ export interface VoreinstellungModell {
     name: string;
     /** Wo das Modell läuft. Ein Satz, für die Auswahl und die Bestätigung vor dem Senden. */
     rechenzentrum: string;
+    /**
+     * Denktiefe, die Koreki bei eingeschaltetem Denken mitsendet, wenn das Profil keine
+     * setzt. Fehlt sie, bleibt das Feld weg und das Modell entscheidet — der Normalfall.
+     * Nur für Modelle, deren Vorgabe der Anbieter ändern kann und deren gemessene Stufe
+     * wir deshalb festhalten müssen.
+     */
+    denktiefe?: 'low' | 'medium' | 'high';
 }
 
 export interface AnbieterVoreinstellung {
@@ -71,6 +78,12 @@ export const ANBIETER_VOREINSTELLUNGEN: readonly AnbieterVoreinstellung[] = [
                 kennung: 'gpt-6.2-sol',
                 name: 'GPT-6.2 Sol',
                 rechenzentrum: 'Das Modell betreibt die OpenAI Ireland Ltd. in der EU; ihre Muttergesellschaft sitzt in den USA.',
+                // Alle Messungen (Genauigkeit, Bilderkennung, Modellwechsel-Gate) liefen mit
+                // „medium“: DeutschlandGPT liess unser `none` weg, und ohne Angabe denkt das
+                // Modell auf „medium“. Laut Auskunft vom 04.12.2026 laufen Anfragen OHNE Angabe
+                // nach einem kommenden Update mit „low“ — die gemessene Einstellung hätte sich
+                // still geändert. Deshalb steht sie hier fest (Andreas, 04.12.2026).
+                denktiefe: 'medium',
             },
         ],
         zugang: 'https://www.deutschlandgpt.de/plattform/api',
@@ -108,6 +121,14 @@ export function modellFuer(v: AnbieterVoreinstellung, gespeichert: string | unde
 export function rechenzentrumFuer(v: AnbieterVoreinstellung, modell: string | undefined): string | undefined {
     if (!v.modelle) return v.rechenzentrum;
     return v.modelle.find(m => m.kennung === modell?.trim())?.rechenzentrum;
+}
+
+/**
+ * Die festgehaltene Denktiefe eines Modells der Liste — sonst `undefined`. Gefunden über
+ * Adresse und Modell, wie sie wirklich gesendet werden; eine eigene Adresse bekommt nie eine.
+ */
+export function denktiefeFuer(adresse: string, modell: string): VoreinstellungModell['denktiefe'] {
+    return voreinstellungZurAdresse(adresse)?.modelle?.find(m => m.kennung === modell.trim())?.denktiefe;
 }
 
 /**
