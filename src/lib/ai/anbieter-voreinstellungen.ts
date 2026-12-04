@@ -114,11 +114,11 @@ export function rechenzentrumFuer(v: AnbieterVoreinstellung, modell: string | un
  * Welcher Eintrag vorausgewählt ist, wenn jemand „OpenAI Kompatibel“ zum ersten Mal öffnet.
  * Bestehende Einstellungen bleiben, wie sie sind.
  *
- * Mittwald, wie vor der Anbieter-Auswahl. DeutschlandGPT ist bewusst NICHT vorausgewählt
- * (Andreas, 04.12.2026): Die Vorauswahl einer neuen Einrichtung ist das lokale Ollama mit
+ * DeutschlandGPT vor Mittwald (Andreas, 04.12.2026). Das gilt nur INNERHALB dieses Wegs:
+ * Die Vorauswahl einer neuen Desktop-Einrichtung insgesamt ist das lokale Ollama mit
  * Qwen 3.8 — der geprüfte Weg (`hooks/store/useDashboardStore.ts`).
  */
-export const STANDARD_VOREINSTELLUNG: VoreinstellungId = 'mittwald';
+export const STANDARD_VOREINSTELLUNG: VoreinstellungId = 'deutschlandgpt';
 
 /** Die Hosts, die die Netzwerksperre im lokalen Betrieb freigibt. */
 export const VOREINSTELLUNG_HOSTS: readonly string[] = ANBIETER_VOREINSTELLUNGEN.map(a => new URL(a.adresse).hostname);

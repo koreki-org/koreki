@@ -34,10 +34,10 @@ describe('Anbieter-Voreinstellungen', () => {
         }
     });
 
-    it('DeutschlandGPT ist NICHT vorausgewählt — ohne Adresse und Schlüssel gilt Mittwald (04.12.2026)', () => {
-        expect(STANDARD_VOREINSTELLUNG).toBe('mittwald');
-        expect(gewaehlteVoreinstellung(undefined, undefined)).toBe('mittwald');
-        expect(gewaehlteVoreinstellung('', '')).toBe('mittwald');
+    it('im OpenAI-kompatiblen Weg ist DeutschlandGPT vor Mittwald vorausgewählt (04.12.2026)', () => {
+        expect(STANDARD_VOREINSTELLUNG).toBe('deutschlandgpt');
+        expect(gewaehlteVoreinstellung(undefined, undefined)).toBe('deutschlandgpt');
+        expect(gewaehlteVoreinstellung('', '')).toBe('deutschlandgpt');
     });
 
     it('eine bestehende Einrichtung mit leerer Adresse bleibt Mittwald', () => {

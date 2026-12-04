@@ -148,7 +148,7 @@ describe('Deep Reasoning', () => {
 
 /**
  * Die Auswahl im OpenAI-kompatiblen Panel (23.11.2026): DeutschlandGPT, Mittwald
- * oder eine eigene Adresse. Eine neue Einrichtung beginnt bei Mittwald (seit 04.12.2026, vorher DeutschlandGPT); eine
+ * oder eine eigene Adresse. Eine neue Einrichtung beginnt bei DeutschlandGPT; eine
  * bestehende wird nicht still umgestellt.
  */
 describe('Anbieter-Auswahl im OpenAI-kompatiblen Panel', () => {
@@ -164,10 +164,11 @@ describe('Anbieter-Auswahl im OpenAI-kompatiblen Panel', () => {
         render(<UnifiedAiConfig settings={{ provider: 'openai-compatible', ...settings }} onSave={mockOnSave} mode="USER_SETUP" />);
     const gewaehlt = (name: string) => screen.getByRole('radio', { name }).getAttribute('aria-checked') === 'true';
 
-    it('wählt bei einer neuen Einrichtung Mittwald vor, nicht DeutschlandGPT, ohne etwas zu speichern', () => {
+    it('wählt bei einer neuen Einrichtung DeutschlandGPT vor Mittwald vor, ohne etwas zu speichern', () => {
         zeige({});
-        expect(gewaehlt('Mittwald')).toBe(true);
-        expect(gewaehlt('DeutschlandGPT')).toBe(false);
+        expect(gewaehlt('DeutschlandGPT')).toBe(true);
+        expect(gewaehlt('Mittwald')).toBe(false);
+        expect(screen.getByRole('radio', { name: /^Qwen 3\.8/ }).getAttribute('aria-checked')).toBe('true');
         expect(screen.queryByLabelText(/Base URL/i)).toBeNull();
         expect(mockOnSave).not.toHaveBeenCalled();
     });
