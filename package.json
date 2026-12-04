@@ -1,6 +1,6 @@
 {
   "name": "koreki",
-  "version": "0.18.1",
+  "version": "0.18.2",
   "private": true,
   "bin": {
     "koreki-cli": "./scripts/cli/index.mjs"
