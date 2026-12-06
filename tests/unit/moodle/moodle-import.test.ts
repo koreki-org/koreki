@@ -1,0 +1,93 @@
+/**
+ * Aus einem Moodle-Test werden Arbeiten und Musterlösung (Layer 1). Alle Werte erfunden.
+ */
+import { arbeitenAusMoodle, letzteVersuche, musterloesungAusMoodle, ohneSchonGeladene, vorschauAus } from '@/lib/moodle/moodle-import';
+import type { MoodleFrageImVersuch, MoodleVersuch, MoodleVersuche } from '@/lib/moodle/moodle-schemas';
+import { abschnittDerAufgabe } from '@/lib/schuelertext';
+
+const frage = (slot: number, teil: Partial<MoodleFrageImVersuch> = {}): MoodleFrageImVersuch => ({
+    slot, questionid: 100 + slot, qtype: 'essay', autograded: false, name: `Frage ${slot}`,
+    questiontext: `Erkläre Begriff ${slot}.`, graderinfo: `Erwartet: Merkmal ${slot}`, maxmark: 2,
+    mark: null, state: 'needsgrading', response: `Antwort ${slot}`, attachments: 0, images: 0, ...teil,
+});
+
+const versuch = (attemptid: number, userid: number, attempt: number, slots: MoodleFrageImVersuch[]): MoodleVersuch => ({
+    attemptid, attempt, userid, fullname: `Person ${userid}`, timefinish: 1_700_000_000, sumgrades: null, slots,
+});
+
+const TEST: MoodleVersuche = {
+    quizname: 'Probetest Messtechnik',
+    attempts: [
+        versuch(11, 1, 1, [frage(1), frage(2, { qtype: 'multichoice', autograded: true, response: 'B' }), frage(3, { graderinfo: '', images: 1 })]),
+        versuch(12, 2, 1, [frage(1, { response: '' }), frage(2, { qtype: 'multichoice', autograded: true }), frage(3)]),
+        versuch(13, 1, 2, [frage(1, { response: 'Zweiter Versuch' }), frage(2, { qtype: 'multichoice', autograded: true }), frage(3)]),
+    ],
+};
+
+describe('letzteVersuche', () => {
+    it('nimmt je Person nur den letzten Versuch', () => {
+        expect(letzteVersuche(TEST.attempts).map(v => v.attemptid)).toEqual([12, 13]);
+    });
+});
+
+describe('vorschauAus', () => {
+    it('zählt Freitextfragen und nennt fehlende Erwartungshorizonte und Bilder', () => {
+        const v = vorschauAus(TEST);
+        expect(v).toMatchObject({ arbeiten: 2, fragen: 3 });
+        expect(v.freitext.map(f => f.slot)).toEqual([1, 3]);
+        expect(v.ohneErwartung.map(f => f.slot)).toEqual([]);
+        expect(v.mitBild.map(f => f.slot)).toEqual([]);
+    });
+
+    it('sieht Lücken im ersten gezählten Versuch', () => {
+        const v = vorschauAus({ ...TEST, attempts: [TEST.attempts[0]] });
+        expect(v.ohneErwartung.map(f => f.slot)).toEqual([3]);
+        expect(v.mitBild.map(f => f.slot)).toEqual([3]);
+    });
+});
+
+describe('musterloesungAusMoodle', () => {
+    it('macht je Freitextfrage eine Aufgabe mit Punkten und Erwartungshorizont', () => {
+        const text = musterloesungAusMoodle('Probetest', vorschauAus({ ...TEST, attempts: [TEST.attempts[0]] }).freitext);
+        expect(text).toContain('# Probetest');
+        expect(text).toContain('## Aufgabe 1 (2 P)\n\nErkläre Begriff 1.');
+        expect(text).toContain('**Erwartungshorizont:**\n\nErwartet: Merkmal 1');
+        expect(text).toContain('## Aufgabe 2 (2 P)');
+        expect(text).toContain('(in Moodle nicht hinterlegt)');
+        expect(text).not.toContain('Frage 2');
+    });
+});
+
+describe('arbeitenAusMoodle', () => {
+    const aufgaben = [{ name: 'Aufgabe 1', maxPoints: 2 }, { name: 'Aufgabe 2', maxPoints: 2 }];
+
+    it('passt die Aufgabenstruktur, bekommt jede Arbeit ihre Antworten direkt', () => {
+        const [a, b] = arbeitenAusMoodle(7, TEST, aufgaben);
+        expect(a).toMatchObject({ originalName: 'Person 2', status: 'pending', ocrDone: true, moodle: { cmid: 7, attemptid: 12 } });
+        expect(a.tasks).toEqual([{ name: 'Aufgabe 1', content: '[unbeantwortet]' }, { name: 'Aufgabe 2', content: 'Antwort 3' }]);
+        expect(a.moodle?.slots).toEqual([{ slot: 1, aufgabe: 'Aufgabe 1' }, { slot: 3, aufgabe: 'Aufgabe 2' }]);
+        expect(abschnittDerAufgabe(a.fileText ?? '', 'Aufgabe 2')?.trim()).toBe('Antwort 3');
+        expect(b.tasks?.[0].content).toBe('Zweiter Versuch');
+    });
+
+    it('passt sie nicht, geht der Text mit Fragenköpfen in die Zuordnung', () => {
+        const [a] = arbeitenAusMoodle(7, TEST, [{ name: 'Nur eine' }]);
+        expect(a.tasks).toBeUndefined();
+        expect(a.ocrDone).toBe(false);
+        expect(a.fileText).toBe('=== MOODLE: Frage 1: Frage 1 ===\n[unbeantwortet]\n\n=== MOODLE: Frage 2: Frage 3 ===\nAntwort 3');
+        expect(a.moodle?.slots).toEqual([{ slot: 1 }, { slot: 3 }]);
+    });
+
+    it('ohne Musterlösung aus Moodle ebenso', () => {
+        expect(arbeitenAusMoodle(7, TEST, null)[0].tasks).toBeUndefined();
+    });
+});
+
+describe('ohneSchonGeladene', () => {
+    it('erkennt geladene Versuche an der Moodle-Kennung, nicht am Namen', () => {
+        const neue = arbeitenAusMoodle(7, TEST, null);
+        const { neu, doppelt } = ohneSchonGeladene(neue, [{ ...neue[0], originalName: 'umbenannt' }]);
+        expect(neu.map(a => a.moodle?.attemptid)).toEqual([13]);
+        expect(doppelt).toBe(1);
+    });
+});

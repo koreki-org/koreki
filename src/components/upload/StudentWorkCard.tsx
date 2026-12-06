@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { KorekiTooltip } from '@/components/ui/KorekiTooltip';
 import { UploadAblage } from './UploadAblage';
+import { MoodleHolen } from './MoodleHolen';
+import type { MoodleMotor } from '@/hooks/useMoodleImport';
 import { zeigtCredits } from '@/lib/env-context';
 
 /**
@@ -34,6 +36,8 @@ interface StudentWorkCardProps {
     isLocked?: boolean;
     collapsed?: boolean;
     onToggleCollapse?: () => void;
+    /** Für „Aus Moodle holen“; ohne erscheint der Knopf nicht. */
+    moodleMotor?: MoodleMotor;
 }
 
 export const StudentWorkCard: React.FC<StudentWorkCardProps> = ({
@@ -44,7 +48,8 @@ export const StudentWorkCard: React.FC<StudentWorkCardProps> = ({
     onReExtractLayout,
     isLocked = false,
     collapsed = false,
-    onToggleCollapse
+    onToggleCollapse,
+    moodleMotor
 }) => {
     const hasStudents = batchFilesCount > 0;
 
@@ -59,7 +64,7 @@ export const StudentWorkCard: React.FC<StudentWorkCardProps> = ({
                     <KorekiTooltip
                         title="Organisation"
                         handbuch="schuelerarbeiten"
-                        content="Lade Dateien einzeln oder als Stapel hoch — auch nachträglich, es kommt immer etwas dazu. Moodle-Exporte (XLSX/CSV) werden automatisch erkannt."
+                        content="Lade Dateien einzeln oder als Stapel hoch — auch nachträglich, es kommt immer etwas dazu. Moodle-Exporte (XLSX/CSV) werden automatisch erkannt; ist Moodle verbunden, holt „Aus Moodle holen“ die Abgaben direkt."
                         position="bottom"
                         align="left"
                         className="inline-flex shrink-0"
@@ -78,15 +83,18 @@ export const StudentWorkCard: React.FC<StudentWorkCardProps> = ({
 
             <CollapsibleCardContent collapsed={collapsed} className="flex-grow pt-4">
                 {!hasStudents ? (
-                    <UploadAblage
-                        gross
-                        testId="upload-schuelerarbeit"
-                        accept={SCHUELERARBEIT_ENDUNGEN}
-                        multiple
-                        onFiles={onStudentUpload}
-                        icon={<Users size={36} className="text-primary" />}
-                        titel={`Arbeiten auswählen (Excel/Moodle, Text (${TEXT_ENDUNGEN_ANZEIGE}), PDF, Bilder, ZIP)`}
-                    />
+                    <>
+                        <UploadAblage
+                            gross
+                            testId="upload-schuelerarbeit"
+                            accept={SCHUELERARBEIT_ENDUNGEN}
+                            multiple
+                            onFiles={onStudentUpload}
+                            icon={<Users size={36} className="text-primary" />}
+                            titel={`Arbeiten auswählen (Excel/Moodle, Text (${TEXT_ENDUNGEN_ANZEIGE}), PDF, Bilder, ZIP)`}
+                        />
+                        <MoodleHolen motor={moodleMotor} />
+                    </>
                 ) : (
                     <div className="flex-1 flex flex-col">
                         <div className="bg-muted rounded-xl p-6 flex flex-col items-center justify-center text-center">
@@ -104,6 +112,7 @@ export const StudentWorkCard: React.FC<StudentWorkCardProps> = ({
                             onFiles={onStudentUpload}
                             titel="Weitere Arbeiten hinzufügen"
                         />
+                        <MoodleHolen motor={moodleMotor} />
 
                         {tasksLayout.length > 0 && (
                             <div className="mt-6">

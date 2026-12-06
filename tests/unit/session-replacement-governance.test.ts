@@ -131,7 +131,9 @@ const WEGE: Record<string, Weg> = {
             'wurde zu dem Zeitpunkt noch nichts. Die vierte, `handleModelUpload`, ersetzt ' +
             'die Struktur — ihr Tor steht aber im Aufrufer `useMusterloesungAnnahme` ' +
             '(Sperre UND Rueckfrage). Das ist Absicht: Dieser Hook ist der Motor, nicht die ' +
-            'Tuer. Ein zweiter Aufrufer muesste durch dieselbe Tuer.'
+            'Tuer. Der zweite Aufrufer, `useMoodleImport` (06.12.2026), fuehrt dieselbe Sperre ' +
+            '(`musterGesperrt`, gleiche Bedingung wie `korrekturLaeuft`); die Rueckfrage ersetzt dort ' +
+            'das Fenster selbst, das das Ersetzen am Haekchen ansagt (keine Dialog-Ketten).'
     },
     'components/dashboard/DashboardModals.tsx': {
         stellen: 1,

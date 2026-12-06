@@ -193,6 +193,16 @@ export interface AppSettings {
     customSkills?: Record<string, CustomSkillDefinition>;
 }
 
+/**
+ * Woher eine Arbeit in Moodle stammt. `slots` nennt die korrigierten Freitextfragen in Testreihenfolge;
+ * `aufgabe` steht, wenn die Musterlösung aus Moodle kam und Frage und Aufgabe eins zu eins zusammengehören.
+ */
+export interface MoodleKennung {
+    cmid: number;
+    attemptid: number;
+    slots: { slot: number; aufgabe?: string }[];
+}
+
 export interface BatchFile {
     file?: File;
     files?: File[];
@@ -222,6 +232,8 @@ export interface BatchFile {
     redactionRects?: Record<number, { x: number, y: number, w: number, h: number }[]>;
     hasLowConfidenceOcr?: boolean;
     tasks?: Task[];
+    /** Herkunft aus Moodle (06.12.2026) — damit Phase 2 die Punkte zurückschreiben kann. */
+    moodle?: MoodleKennung;
     previewDataUrls?: string[]; // Multiple preview images for PDFs or original images
     /**
      * Erkannter Text je Scan-Seite (01.12.2026). Daraus findet die Pruefansicht,

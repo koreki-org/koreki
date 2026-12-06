@@ -311,7 +311,7 @@ export default function Home() {
                     )}
 
                     <UploadGrid
-                        settings={aiSettings}
+                        settings={aiSettings} moodleMotor={fileProcessor}
                         onGenerateGraph={handleGenerateGraphForTask}
                         onGenerateCalcTrace={handleGenerateCalcTraceForTask}
                         onModelUpload={musterloesungAnnehmen}

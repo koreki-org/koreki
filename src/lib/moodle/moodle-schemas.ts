@@ -56,6 +56,8 @@ const frageImVersuchSchema = z.object({
     state: z.string(),
     response: z.string(),
     attachments: z.number().int(),
+    /** Bilder in Fragetext und Bewerter-Info (Plugin ab 0.3; ältere liefern es nicht). */
+    images: z.number().int().default(0),
 });
 export type MoodleFrageImVersuch = z.infer<typeof frageImVersuchSchema>;
 

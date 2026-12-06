@@ -4,6 +4,7 @@ import { Task, AppSettings, TasksLayoutSetter } from '../types';
 // Sub-Components
 import { ModelSolutionCard } from './upload/ModelSolutionCard';
 import { StudentWorkCard } from './upload/StudentWorkCard';
+import type { MoodleMotor } from '../hooks/useMoodleImport';
 import { useAnsicht } from '../hooks/useFokusArbeit';
 import { EinrichtungKopf } from './upload/EinrichtungKopf';
 import { KlassenarbeitCheckHinweis } from './upload/KlassenarbeitCheckHinweis';
@@ -29,6 +30,8 @@ interface UploadGridProps {
     onGenerateCalcTrace?: (taskIndex: number, taskText: string, userNotes?: string) => Promise<any>;
     collapsed?: boolean;
     onToggleCollapse?: () => void;
+    /** Reicht `useFileProcessor` an „Aus Moodle holen“ weiter. */
+    moodleMotor?: MoodleMotor;
 }
 
 const UploadGrid: React.FC<UploadGridProps> = ({
@@ -48,7 +51,8 @@ const UploadGrid: React.FC<UploadGridProps> = ({
     settings,
     appMode,
     onGenerateGraph,
-    onGenerateCalcTrace
+    onGenerateCalcTrace,
+    moodleMotor
 }) => {
     // Die Karten stehen nur in der Ansicht "Einrichtung" (s. `useAnsicht`) — sonst
     // versteckt, nicht abgebaut: Sie behalten ihren Zustand. Seit die Einrichtung
@@ -90,6 +94,7 @@ const UploadGrid: React.FC<UploadGridProps> = ({
                 isLocked={isLocked}
                 collapsed={collapsed}
                 onToggleCollapse={onToggleCollapse}
+                moodleMotor={moodleMotor}
             />
         </div>
     );

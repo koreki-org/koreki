@@ -115,10 +115,10 @@ export const useProcessingPipeline = (
                 if (auchFertige ? !nurVorschauFehlt : items[i].status !== 'pending') continue;
                 setCurrentProcessingIndex(i);
                 
-                // Moodle/Digital Path: If no physical file but text is present, go straight to mapping
+                // Nur Text (Moodle): zuordnen, sofern die Aufgaben nicht schon feststehen (aus Moodle geholt, oder schon zugeordnet).
                 const current = items[i];
-                if ((!current.files || current.files.length === 0) && current.fileText) {
-                    await internalProcessMapping(i, current.fileText, 1, 1, {}, signal);
+                if (!current.files?.length && current.fileText) {
+                    if (!current.tasks?.length) await internalProcessMapping(i, current.fileText, 1, 1, {}, signal);
                     continue;
                 }
 

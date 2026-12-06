@@ -43,6 +43,10 @@ async function serverAntwort<T>(antwort: Response, schema: z.ZodType<T>): Promis
     return geprueft.data;
 }
 
+/** Ereignis am Fenster nach Verbinden oder Trennen — der Knopf „Aus Moodle holen“ zeigt sich dann ohne Neuladen. */
+export const MOODLE_STAND_GEAENDERT = 'koreki:moodle-stand';
+const meldeStand = () => { if (typeof window !== 'undefined') window.dispatchEvent(new Event(MOODLE_STAND_GEAENDERT)); };
+
 export async function ladeMoodleStand(): Promise<MoodleStand> {
     if (hasTauriRuntime()) {
         return {
@@ -61,10 +65,12 @@ export async function ladeMoodleStand(): Promise<MoodleStand> {
  */
 export async function verbindeMoodle(adresse: string, schluessel: string): Promise<{ adresse: string; test: MoodleVerbindungsTest }> {
     if (!hasTauriRuntime()) {
-        return serverAntwort(await apiClient.post('/api/moodle/verbindung', {
+        const ergebnis = await serverAntwort(await apiClient.post('/api/moodle/verbindung', {
             ...(adresse.trim() ? { adresse } : {}),
             ...(schluessel.trim() ? { schluessel } : {}),
         }), verbundenSchema);
+        meldeStand();
+        return ergebnis;
     }
     const geprueft = pruefeMoodleAdresse(adresse);
     if (!geprueft.ok) throw new MoodleFehler(geprueft.grund, 'adresse');
@@ -73,14 +79,16 @@ export async function verbindeMoodle(adresse: string, schluessel: string): Promi
     const zugang = { adresse: geprueft.basis, schluessel: zuPruefen };
     const test = await testeDesktopZugang(zugang);
     await speichereDesktopZugang(zugang);
+    meldeStand();
     return { adresse: geprueft.basis, test };
 }
 
 export async function trenneMoodle(): Promise<void> {
     if (hasTauriRuntime()) {
         await loescheDesktopZugang();
-        return;
+    } else {
+        const antwort = await apiClient.fetch('/api/moodle/verbindung', { method: 'DELETE' });
+        if (!antwort.ok) throw fehlerVomServer(await antwort.json().catch(() => null), antwort.status);
     }
-    const antwort = await apiClient.fetch('/api/moodle/verbindung', { method: 'DELETE' });
-    if (!antwort.ok) throw fehlerVomServer(await antwort.json().catch(() => null), antwort.status);
+    meldeStand();
 }

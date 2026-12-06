@@ -86,6 +86,7 @@ const SCHWEBENDE: Record<string, string> = {
     'components/PDFSplitModal.tsx': 'Modal',
     'components/PDFTypeModal.tsx': 'Modal',
     'components/upload/ZipPruefDialog.tsx': 'Modal (Abgaben aus einem ZIP pruefen)',
+    'components/upload/MoodleHolenDialog.tsx': 'Modal (Test und Abgaben aus Moodle holen)',
     'components/PromptSettingsModal.tsx': 'Modal',
     'components/PureKeyModal.tsx': 'Modal',
     'components/QuickStartModal.tsx': 'Modal',
