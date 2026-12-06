@@ -75,3 +75,10 @@ export const versucheSchema = z.object({
 });
 export type MoodleVersuche = z.infer<typeof versucheSchema>;
 export type MoodleVersuch = MoodleVersuche['attempts'][number];
+
+/** Antwort von `local_koreki_grade`: was Moodle gespeichert hat. Das Plugin meldet einen Fehler, wenn der Wert nicht ankam. */
+export const eintragAntwortSchema = z.object({
+    mark: z.number(),
+    state: z.string(),
+    sumgrades: z.number().nullable(),
+});

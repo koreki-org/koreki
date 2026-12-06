@@ -107,7 +107,7 @@ export function arbeitenAusMoodle(cmid: number, daten: MoodleVersuche, aufgaben:
         const kennung: MoodleKennung = {
             cmid,
             attemptid: versuch.attemptid,
-            slots: fragen.map((f, i) => (direkt ? { slot: f.slot, aufgabe: aufgaben[i].name } : { slot: f.slot })),
+            slots: fragen.map((f, i) => (direkt ? { slot: f.slot, aufgabe: aufgaben[i].name, punkte: f.punkte } : { slot: f.slot, punkte: f.punkte })),
         };
         const grundlage: BatchFile = {
             name: `Schüler #${idx + 1}`,

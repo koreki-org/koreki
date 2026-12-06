@@ -65,7 +65,7 @@ describe('arbeitenAusMoodle', () => {
         const [a, b] = arbeitenAusMoodle(7, TEST, aufgaben);
         expect(a).toMatchObject({ originalName: 'Person 2', status: 'pending', ocrDone: true, moodle: { cmid: 7, attemptid: 12 } });
         expect(a.tasks).toEqual([{ name: 'Aufgabe 1', content: '[unbeantwortet]' }, { name: 'Aufgabe 2', content: 'Antwort 3' }]);
-        expect(a.moodle?.slots).toEqual([{ slot: 1, aufgabe: 'Aufgabe 1' }, { slot: 3, aufgabe: 'Aufgabe 2' }]);
+        expect(a.moodle?.slots).toEqual([{ slot: 1, aufgabe: 'Aufgabe 1', punkte: 2 }, { slot: 3, aufgabe: 'Aufgabe 2', punkte: 2 }]);
         expect(abschnittDerAufgabe(a.fileText ?? '', 'Aufgabe 2')?.trim()).toBe('Antwort 3');
         expect(b.tasks?.[0].content).toBe('Zweiter Versuch');
     });
@@ -75,7 +75,7 @@ describe('arbeitenAusMoodle', () => {
         expect(a.tasks).toBeUndefined();
         expect(a.ocrDone).toBe(false);
         expect(a.fileText).toBe('=== MOODLE: Frage 1: Frage 1 ===\n[unbeantwortet]\n\n=== MOODLE: Frage 2: Frage 3 ===\nAntwort 3');
-        expect(a.moodle?.slots).toEqual([{ slot: 1 }, { slot: 3 }]);
+        expect(a.moodle?.slots).toEqual([{ slot: 1, punkte: 2 }, { slot: 3, punkte: 2 }]);
     });
 
     it('ohne Musterlösung aus Moodle ebenso', () => {

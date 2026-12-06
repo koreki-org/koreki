@@ -27,7 +27,7 @@ import { kulanzPunkte } from './kulanz';
  *    Nummer der Arbeit, nie der Name.
  */
 
-export type ProtokollEreignis = 'bewertung' | 'korrektur' | 'fehler' | 'bestaetigt' | 'geprueft' | 'ungeprueft';
+export type ProtokollEreignis = 'bewertung' | 'korrektur' | 'fehler' | 'bestaetigt' | 'geprueft' | 'ungeprueft' | 'moodle';
 
 export interface ProtokollEintrag {
     zeit: string;
@@ -226,6 +226,19 @@ export function erzeugeGeprueftEintrag(
     };
 }
 
+/**
+ * Die Lehrkraft hat die Punkte einer Aufgabe nach Moodle eingetragen (06.12.2026) — ab da gelten sie
+ * dort als Bewertung. Wie `geprueft` eine Entscheidung der Lehrkraft, kein Lauf der KI.
+ */
+export function erzeugeMoodleEintrag(schuelerNr: number, aufgabe: string, punkte: number, maxPunkte: number | null): ProtokollEintrag {
+    return {
+        ...grundgeruest(schuelerNr, ermittleHerkunft({}), 'moodle'),
+        aufgabe: `${aufgabe}: nach Moodle eingetragen`,
+        maxPunkte,
+        punkte
+    };
+}
+
 function alsZeile(e: ProtokollEintrag): string {
     const punkte = e.punkte === null ? '—' : `${e.punkte}${e.maxPunkte === null ? '' : `/${e.maxPunkte}`}`;
     const teile = [
@@ -238,7 +251,7 @@ function alsZeile(e: ProtokollEintrag): string {
     if (e.ereignis === 'korrektur') teile.push(`(KI-Vorschlag: ${e.punkteVorher ?? '—'})`);
     if (e.kulanz) teile.push(`(davon Kulanz: +${e.kulanz})`);
     // Entscheidungen der Lehrkraft tragen keinen Anbieter — die KI war nicht beteiligt.
-    if (!['bestaetigt', 'geprueft', 'ungeprueft'].includes(e.ereignis)) teile.push(`${e.anbieter}/${e.modell}`);
+    if (!['bestaetigt', 'geprueft', 'ungeprueft', 'moodle'].includes(e.ereignis)) teile.push(`${e.anbieter}/${e.modell}`);
     teile.push(`v${e.appVersion}`);
     if (typeof e.dauerMs === 'number') teile.push(`${e.dauerMs}ms`);
     if (e.fehler) teile.push(`Fehler: ${e.fehler}`);

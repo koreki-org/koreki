@@ -9,6 +9,7 @@ import { BatchHelpContent } from './BatchHelpContent';
 import { RechengraphHaken } from './parts/RechengraphHaken';
 import { PruefZaehler } from './parts/PruefZaehler';
 import { SpeichernMenue } from './parts/SpeichernMenue';
+import { MoodleEintragen } from './parts/MoodleEintragen';
 import { AppSettings } from '../../types';
 import { useBatchStore } from '@/hooks/store/useBatchStore';
 import type { ScanArt } from '@/lib/sitzung-scans';
@@ -191,6 +192,7 @@ export const BatchHeader: React.FC<BatchHeaderProps> = ({
                           */}
                         {/* Erst wenn korrigiert werden kann — vorher wartet die Bilderkennung, und der Haken wirkt nur auf die Korrektur. */}
                         {ocrCreditsRequired === 0 && <RechengraphHaken disabled={loading} />}
+                        <MoodleEintragen disabled={loading} />
                         {(onExportKoreki || onExportSL) && (
                             <SpeichernMenue disabled={loading} onSpeichern={(scans) => (hasFinishedFiles ? onExportKoreki : onExportSL)?.(scans)} />
                         )}

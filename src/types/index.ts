@@ -200,7 +200,10 @@ export interface AppSettings {
 export interface MoodleKennung {
     cmid: number;
     attemptid: number;
-    slots: { slot: number; aufgabe?: string }[];
+    /** `punkte`: Höchstpunkte der Frage in Moodle (fehlt bei Arbeiten, die vor dem Rückweg geholt wurden). */
+    slots: { slot: number; aufgabe?: string; punkte?: number }[];
+    /** Zuletzt nach Moodle eingetragen — `abdruck` sagt, mit welchen Punkten und Kommentaren (`moodle-eintrag.ts`). */
+    eingetragen?: { am: string; abdruck: string };
 }
 
 export interface BatchFile {

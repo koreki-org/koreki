@@ -5,7 +5,7 @@ import { isAbortError, toErrorMessage } from '@/lib/error-message';
 import { pruefeMoodleAdresse } from './moodle-adresse';
 import { KEIN_MOODLE, MoodleFehler, verbindungsTestAus, werteMoodleAntwortAus, type MoodleVerbindungsTest } from './moodle-antwort';
 import { leseDesktopZugang, type MoodleZugang } from './moodle-desktop-ablage';
-import { siteInfoSchema, testListeSchema, versucheSchema, type MoodleFunktion, type MoodleTest, type MoodleVersuche } from './moodle-schemas';
+import { eintragAntwortSchema, siteInfoSchema, testListeSchema, versucheSchema, type MoodleFunktion, type MoodleTest, type MoodleVersuche } from './moodle-schemas';
 
 /**
  * Der einzige Weg von Koreki zu Moodle.
@@ -90,4 +90,9 @@ export async function holeMoodleTests(signal?: AbortSignal): Promise<MoodleTest[
 
 export async function holeMoodleVersuche(cmid: number, signal?: AbortSignal): Promise<MoodleVersuche> {
     return rufeMoodle('local_koreki_get_attempts', versucheSchema, { cmid }, signal);
+}
+
+/** Punkte und Kommentar einer Frage eintragen. Ein leerer Kommentar lässt den vorhandenen in Moodle stehen. */
+export async function trageInMoodleEin(attemptid: number, slot: number, punkte: number, kommentar: string): Promise<void> {
+    await rufeMoodle('local_koreki_grade', eintragAntwortSchema, { attemptid, slot, mark: punkte, comment: kommentar });
 }

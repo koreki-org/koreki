@@ -16,6 +16,7 @@ import { BatchItemRunActions } from './parts/BatchItemRunActions';
 import { MobileViewSelector } from './parts/MobileViewSelector';
 import { FokusNavigation } from './parts/FokusNavigation';
 import { GeprueftKnopf } from './parts/GeprueftKnopf';
+import { MoodleStandMarke } from './parts/MoodleEintragen';
 import { useOllamaToken } from '@/hooks/useOllamaToken';
 import { LAUF_SPERRE_HINWEIS } from '@/hooks/file-processor/lauf-sperre';
 
@@ -167,6 +168,7 @@ export const BatchFileListItem: React.FC<BatchFileListItemProps> = (props) => {
                             <Check size={14} /> Geprüft
                         </span>
                     )}
+                    {isDone && !fokusModus && <MoodleStandMarke arbeit={item} />}
                     {isDone && (
                         <div className="flex items-center gap-2">
                             {/* Nur in der Liste, nicht in der Kopfzeile der offenen Arbeit: Dort

@@ -1,0 +1,86 @@
+/**
+ * Was von einer Arbeit nach Moodle geht (Layer 1). Alle Werte erfunden.
+ *
+ * Zusicherungen: nur geprüfte Arbeiten; nur mit bekannter Zuordnung Frage → Aufgabe; keine Umrechnung
+ * bei abweichenden Höchstpunkten; eine nach dem Eintragen geänderte Arbeit fällt auf.
+ */
+import type { BatchFile } from '@/types';
+import { alsMoodleKommentar, ausgelassenText, eintragPlanFuer, eintragStand } from '@/lib/moodle/moodle-eintrag';
+
+const arbeit = (teil: Partial<BatchFile> = {}): BatchFile => ({
+    name: 'Schüler #1', status: 'done', error: null, geprueft: true,
+    result: {
+        tasks: [
+            { name: 'Aufgabe 1', pointsObtained: 1.5, maxPoints: 2, feedback: 'Formel stimmt.\nEinheit fehlt.' },
+            { name: 'Aufgabe 2', pointsObtained: '2', maxPoints: '2', feedback: '' },
+        ],
+    } as unknown as BatchFile['result'],
+    moodle: { cmid: 7, attemptid: 12, slots: [{ slot: 1, aufgabe: 'Aufgabe 1', punkte: 2 }, { slot: 3, aufgabe: 'Aufgabe 2', punkte: 2 }] },
+    ...teil,
+});
+
+describe('eintragPlanFuer', () => {
+    it('macht aus einer geprüften Arbeit je Frage Punkte und Kommentar', () => {
+        const plan = eintragPlanFuer(arbeit());
+        expect(plan).toMatchObject({ art: 'bereit' });
+        if (plan?.art !== 'bereit') return;
+        expect(plan.bewertungen).toEqual([
+            { slot: 1, aufgabe: 'Aufgabe 1', punkte: 1.5, max: 2, kommentar: 'Formel stimmt.<br>Einheit fehlt.' },
+            { slot: 3, aufgabe: 'Aufgabe 2', punkte: 2, max: 2, kommentar: '' },
+        ]);
+    });
+
+    it('lässt ungeprüfte, unkorrigierte und fremde Arbeiten aus', () => {
+        expect(eintragPlanFuer(arbeit({ geprueft: false }))).toEqual({ art: 'ungeprueft' });
+        expect(eintragPlanFuer(arbeit({ status: 'pending', result: null }))).toEqual({ art: 'nicht-korrigiert' });
+        expect(eintragPlanFuer(arbeit({ moodle: undefined }))).toBeNull();
+    });
+
+    it('rät nicht, wenn die Zuordnung Frage → Aufgabe fehlt', () => {
+        expect(eintragPlanFuer(arbeit({ moodle: { cmid: 7, attemptid: 12, slots: [{ slot: 1 }, { slot: 3 }] } }))).toEqual({ art: 'ohne-zuordnung' });
+    });
+
+    it('rechnet abweichende Höchstpunkte nicht um', () => {
+        const plan = eintragPlanFuer(arbeit({ moodle: { cmid: 7, attemptid: 12, slots: [{ slot: 1, aufgabe: 'Aufgabe 1', punkte: 4 }] } }));
+        expect(plan).toEqual({ art: 'abweichung', grund: '„Aufgabe 1“ hat in Koreki 2 P, in Moodle 4 P.' });
+    });
+
+    it('meldet eine Aufgabe, die im Ergebnis fehlt', () => {
+        const plan = eintragPlanFuer(arbeit({ moodle: { cmid: 7, attemptid: 12, slots: [{ slot: 1, aufgabe: 'Aufgabe 9', punkte: 2 }] } }));
+        expect(plan).toMatchObject({ art: 'abweichung' });
+    });
+});
+
+describe('eintragStand', () => {
+    it('erkennt, ob Moodle noch zeigt, was Koreki zeigt', () => {
+        const plan = eintragPlanFuer(arbeit());
+        const abdruck = plan?.art === 'bereit' ? plan.abdruck : '';
+        const eingetragen = arbeit({ moodle: { ...arbeit().moodle!, eingetragen: { am: '2026-12-06T10:00:00Z', abdruck } } });
+        expect(eintragStand(arbeit())).toBeNull();
+        expect(eintragStand(eingetragen)).toBe('eingetragen');
+
+        const geaendert = { ...eingetragen, result: { tasks: [{ ...eingetragen.result!.tasks![0], pointsObtained: 2 }, eingetragen.result!.tasks![1]] } } as BatchFile;
+        expect(eintragStand(geaendert)).toBe('geaendert');
+        expect(eintragStand({ ...eingetragen, geprueft: false })).toBe('geaendert');
+    });
+});
+
+describe('alsMoodleKommentar', () => {
+    it('entschärft HTML und erhält Zeilenumbrüche', () => {
+        expect(alsMoodleKommentar({ name: 'A', feedback: 'a < b & "c"\nweiter' })).toBe('a &lt; b &amp; &quot;c&quot;<br>weiter');
+        expect(alsMoodleKommentar({ name: 'A' })).toBe('');
+    });
+
+    it('geht den Weg aller Schüler-Ausgaben: ohne Rechenketten-Block, mit Kulanz-Zeile', () => {
+        const feedback = '[📐 CalcTrace Engine - Mathematischer Abgleich]\n\n| Schritt | Wert |\n|:--|:--|\n| 1 | 9 |\n\n---\n\n[r] Ansatz stimmt.';
+        const kommentar = alsMoodleKommentar({ name: 'A', feedback, pointsObtained: 2, kiPunkte: 1.5, kulanz: true, maxPoints: 2 });
+        expect(kommentar).toBe('[r] Ansatz stimmt.<br><br>+0,5 P aus Kulanz');
+    });
+});
+
+describe('ausgelassenText', () => {
+    it('fasst die Gründe zusammen', () => {
+        expect(ausgelassenText([{ art: 'ungeprueft' }, { art: 'ungeprueft' }, { art: 'ohne-zuordnung' }]))
+            .toBe('2 Arbeiten: noch nicht als geprüft markiert\n1 Arbeit: mit eigener Musterlösung geholt (Zuordnung zu den Moodle-Fragen fehlt noch)');
+    });
+});
