@@ -17,10 +17,17 @@ services:
       
       # Optional: Mistral API Key (if not using local Ollama)
       MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
+      # Moodle-Anbindung (siehe .env.example)
+      MOODLE_URL: ${MOODLE_URL:-}
+      KOREKI_MOODLE_SECRET: ${KOREKI_MOODLE_SECRET:-}
       
       # Disable SaaS features
       NEXT_PUBLIC_ENABLE_PAID_MODES: "false"
     ports:
       - "3000:3000"
+    volumes:
+      # Profile und verschluesselter Moodle-Zugang; keine Korrektursitzungen
+      - koreki_data:/app/data
 
-# Note: No volumes needed since we are stateless!
+volumes:
+  koreki_data:

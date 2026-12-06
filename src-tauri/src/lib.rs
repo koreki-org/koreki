@@ -3,6 +3,8 @@ use futures_util::StreamExt;
 use tauri::Emitter;
 use keyring::Entry;
 
+mod moodle;
+
 #[derive(Serialize, Deserialize, Clone)]
 struct OllamaOptions {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -442,6 +444,7 @@ pub fn run() {
         get_ollama_models_command,
         execute_ollama_command,
         execute_ai_proxy_command,
+        moodle::moodle_request,
         save_file_native,
         open_file_native,
         save_secret,

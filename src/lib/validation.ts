@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { KOREKI_FUNKTIONEN } from './moodle/moodle-schemas';
 
 /**
  * Kontaktformular
@@ -173,4 +174,17 @@ export const AIAnalysisResultSchema = z.object({
     antwortAbgeschnitten: z.preprocess((val) => val === true ? true : undefined, z.boolean().optional()),
 }).passthrough();
 
+/**
+ * Moodle-Anbindung in Community (`/api/moodle/*`). Der Schlüssel kommt nur beim Verbinden mit;
+ * danach liest ihn der Server aus seiner Ablage. Grenzen: Moodle-Schlüssel sind 32 Zeichen,
+ * Parameter sind kurze Kennungen und Zahlen.
+ */
+export const moodleVerbindungRequestSchema = z.object({
+    adresse: z.string().trim().max(500).optional(),
+    schluessel: z.string().trim().max(200).optional(),
+}).strict();
 
+export const moodleAufrufRequestSchema = z.object({
+    funktion: z.enum([...KOREKI_FUNKTIONEN, 'core_webservice_get_site_info']),
+    parameter: z.record(z.string().max(100), z.union([z.string().max(10000), z.number()])).default({}),
+}).strict();

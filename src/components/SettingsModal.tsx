@@ -9,6 +9,7 @@ import packageJson from '../../package.json';
 // Sub-Components
 import { PrivacySection, AIProviderSection, AccountSection, DangerZoneSection } from './settings/SettingsSections';
 import { NeueVersionSection } from './settings/NeueVersionSection';
+import { MoodleSection } from './settings/MoodleSection';
 
 // Hooks
 import { useSystemSettings } from '../hooks/useSystemSettings';
@@ -121,6 +122,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                         isAdmin={isUserAdmin}
                     />
                 )}
+
+                {/* Jede Lehrkraft verbindet ihr eigenes Moodle-Konto — deshalb auch fuer
+                    Nicht-Admins. Nur lokale Instanzen: im SaaS bleibt die CSP fest. */}
+                {!isAdminView && isDesktop && <MoodleSection />}
 
                 {!isAdminView && !isDesktop && (
                     <>

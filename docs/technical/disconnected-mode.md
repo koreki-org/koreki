@@ -45,7 +45,7 @@ Die Erkennung der Betriebsart ist gegen Fehlkonfiguration abgesichert: Läuft di
 
 ### Persistenz ohne Datenbank
 
-Die Community-Ausgabe speichert bewusst ohne Datenbank. `docker-compose.community.yml` führt weder einen Datenbankdienst noch ein Volume.
+Die Community-Ausgabe speichert bewusst ohne Datenbank. `docker-compose.community.yml` führt keinen Datenbankdienst, seit dem 06.12.2026 aber wie die Mehrbenutzer-Installation ein Volume für `/app/data` (Profile, verschlüsselter Moodle-Zugang). Korrektursitzungen liegen dort nicht.
 
 An die Stelle der Datenbank tritt ein **JSON-Tresor** auf der Platte (`src/lib/services/json-vault.ts`, benutzt von `local-vault.ts`, `local-profile-service.ts`, `global-settings-service.ts`). Er bildet die Haltbarkeitsgarantien nach, die sonst die Datenbank mitbrächte — unter anderem wird eine beschädigte Datei in Quarantäne verschoben statt beim nächsten Schreiben überschrieben, damit ein sichtbarer Fehler entsteht und kein stiller Datenverlust.
 

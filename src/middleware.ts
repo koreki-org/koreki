@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isLocalInstance } from './lib/env-context';
 
+/**
+ * Cookies mit Adressen, die die Lehrkraft selbst eingestellt hat. Moodle steht bewusst nicht
+ * dabei: Community spricht Moodle ueber den eigenen Server an (`/api/moodle/*`), der Browser nie.
+ */
+const USER_ENDPOINT_COOKIES = ['koreki_ollama_url', 'koreki_openai_url'] as const;
+
 export function middleware(request: NextRequest) {
     const response = NextResponse.next();
     
@@ -13,31 +19,19 @@ export function middleware(request: NextRequest) {
         }
     } catch (e) {}
     
-    // Nutzerkonfigurierte Ollama-/OpenAI-Adressen erweitern die connect-src.
+    // Nutzerkonfigurierte Adressen (Ollama, OpenAI-kompatibel) erweitern die connect-src.
     //
     // Das ist ausschliesslich ein Feature lokaler Instanzen: dort gehoert der
     // Endpunkt dem Nutzer selbst. Im SaaS wuerde dieselbe Mechanik bedeuten,
     // dass ein gesetztes Cookie die Exfiltrations-Schranke der CSP aufhebt —
     // die Allowlist bleibt dort deshalb fest.
     const allowsUserEndpoints = isLocalInstance();
-    const ollamaUrlRaw = allowsUserEndpoints ? request.cookies.get('koreki_ollama_url')?.value : undefined;
-    const openaiUrlRaw = allowsUserEndpoints ? request.cookies.get('koreki_openai_url')?.value : undefined;
-
     const extraConnects: string[] = [];
-    if (ollamaUrlRaw) {
+    for (const cookieName of USER_ENDPOINT_COOKIES) {
+        const raw = allowsUserEndpoints ? request.cookies.get(cookieName)?.value : undefined;
+        if (!raw) continue;
         try {
-            const decoded = decodeURIComponent(ollamaUrlRaw).trim();
-            if (decoded) {
-                const url = new URL(decoded);
-                if (url.origin && url.origin !== 'null') {
-                    extraConnects.push(url.origin);
-                }
-            }
-        } catch (e) {}
-    }
-    if (openaiUrlRaw) {
-        try {
-            const decoded = decodeURIComponent(openaiUrlRaw).trim();
+            const decoded = decodeURIComponent(raw).trim();
             if (decoded) {
                 const url = new URL(decoded);
                 if (url.origin && url.origin !== 'null') {
