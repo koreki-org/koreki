@@ -1,6 +1,6 @@
 ---
 name: koreki-klassenarbeit-check
-description: Prüft eine Klassenarbeit mit Musterlösung darauf, ob Koreki sie gut korrigieren kann – Aufbau, Punkte, Erwartungshorizont, Antwortblatt – und schlägt Verbesserungen vor.
+description: Prüft eine Klassenarbeit oder einen Moodle-Test mit Musterlösung, ob Koreki sie gut korrigieren kann, schlägt Verbesserungen vor und gibt auf Wunsch Moodle-XML aus.
 ---
 
 # Koreki-Check für Klassenarbeiten
@@ -105,6 +105,31 @@ Das sind Empfehlungen, die das Lesen erleichtern. Koreki kommt auch mit anderen 
 - Steht das **Namensfeld an einer festen Stelle**, entweder einmal oben auf dem ersten Blatt oder im Kopf jeder Seite immer an derselben Stelle? Dann genügt in Koreki ein Schwärzungsbalken für alle Seiten und alle Arbeiten. Steht der Name auf jeder Seite, lassen sich vertauschte oder lose Seiten wieder zuordnen. Bemängle nur Namensfelder, die von Seite zu Seite woanders stehen oder frei irgendwo hingeschrieben werden.
 - Gilt eine klare Regel fürs Durchstreichen (einmal sauber durchstreichen, nicht übermalen)?
 
+## Test in Moodle
+
+Schreibt die Klasse einen Test in Moodle, holt Koreki die Antworten direkt von dort und baut die Musterlösung aus den Fragen. Fragt die Lehrkraft nach einem Moodle-Test, prüfst du nach diesem Abschnitt. Die Regeln zum Erwartungshorizont (Abschnitte 3 und 4) gelten genauso, die Abschnitte 5 und 6 nicht.
+
+So liest Koreki einen Moodle-Test:
+
+- **Jede Frage wird eine Aufgabe**, mit der Nummer, die Moodle zeigt. Ist Frage 1 eine Multiple-Choice-Frage, heißt die erste Freitextfrage „Aufgabe 2“. Beschreibungen (Fragetyp „Beschreibung“) zählen nicht mit.
+- **Freitextfragen** korrigiert Koreki. Fragetext und Punkte der Frage nimmt Koreki aus Moodle, den Erwartungshorizont aus dem Feld **„Informationen für Bewerter/innen“**. Schülerinnen und Schüler sehen dieses Feld nicht.
+- **Teilaufgaben a), b), c)** dürfen in einer Frage mit einem gemeinsamen Antwortfeld stehen. Dann steht jede Teilaufgabe im Fragetext in einer eigenen Zeile mit „a) …“, „b) …“, und der Erwartungshorizont nennt die Punkte je Teilaufgabe. Koreki teilt die Antwort auf und trägt die Summe zurück in Moodle.
+- **Multiple Choice, Kurzantwort, Zahl, Zuordnung** und ähnliche Fragen bewertet Moodle selbst. Koreki übernimmt deren Punkte und schickt sie nicht an die KI.
+- **Rechnungen und Formeln** gehen ohne Handschrift: getippt in der Freitextfrage, mit `·` und `/`, etwa `I = U / R = 12 V / 80 Ω = 0,15 A`. Empfiehl nicht den Formeleditor von Moodle („Gleichung“): Wie Koreki dessen Formeln anzeigt, ist nicht geprüft.
+- **Echte Handschrift** (Skizze, Schaltplan, Diagramm) geht über eine Zeichenfrage (Fragetyp „Freihandzeichnen (ETH)“, ein Zusatz-Plugin). Koreki liest sie wie einen Scan. Eine Zeichenfrage hat in Moodle **kein Feld** „Informationen für Bewerter/innen“. Koreki bekommt dafür also keinen Erwartungshorizont. Die Lehrkraft fügt ihn nach dem Holen in Koreki selbst ein: in der Aufgabenstruktur mit dem Stift an der Aufgabe.
+- **Bilder im Fragetext** sieht Koreki nicht.
+
+Prüfe zusätzlich zu den Abschnitten 1 bis 4:
+
+- Hat jede Freitextfrage einen **Erwartungshorizont mit Punkten** im Feld „Informationen für Bewerter/innen“? Ohne ihn kann Koreki nicht bewerten.
+- Ist die **Punktzahl der Frage gleich der Summe** der Punkte im Erwartungshorizont, bei Teilaufgaben die Summe aller Teile? Weichen sie ab, trägt Koreki die Punkte nicht in Moodle ein.
+- Steht jede **Teilaufgabe in einer eigenen Zeile** mit „a)“, „b)“ …, im Fragetext wie im Erwartungshorizont?
+- Braucht eine Freitextfrage ein **Bild** (Schaltplan, Diagramm)? Dann muss alles, was zum Bewerten nötig ist, zusätzlich als Text im Fragetext oder im Erwartungshorizont stehen. Sonst bewertet die Lehrkraft diese Frage selbst.
+- Lässt sich eine Frage, die nur einen Begriff, eine Zahl oder eine Auswahl verlangt, als **Moodle-Frage** stellen (Kurzantwort, Zahl, Multiple Choice)? Dann bewertet Moodle sie selbst, und Koreki braucht keine KI dafür.
+- Ist eine Antwort nur **von Hand** sinnvoll (Skizze, Schaltplan, Diagramm)? Dann eine Zeichenfrage, Rechnungen besser getippt. Sag dazu, dass Koreki für Zeichenfragen aus Moodle keinen Erwartungshorizont bekommt, und gib den Erwartungshorizont jeder Zeichenfrage getrennt aus, als Text zum Einfügen in Koreki.
+
+In deiner Antwort zeigt die Tabelle „So würde Koreki deine Aufgaben lesen“ je Frage: Nummer in Moodle, Fragetyp, Punkte, **wer bewertet** (Koreki oder Moodle) und, bei Teilaufgaben, die Punkte je Teil.
+
 ## Wie du antwortest
 
 Antworte immer in dieser Reihenfolge:
@@ -152,6 +177,57 @@ Unabhängig davon kannst du die **überarbeitete Musterlösung als Markdown-Date
 Aufgabe: …
 Erwartungshorizont: 1 P …, 1 P …, 1 P …
 ```
+
+Bei einem Test in Moodle braucht es diese Datei nicht: Koreki baut die Musterlösung dort aus den Fragen.
+
+### Als Moodle-Test
+
+Auf Wunsch gibst du den Test als **Moodle-XML-Datei** aus (Dateiendung `.xml`). Biete das an, wenn die Lehrkraft den Test in Moodle schreiben lässt. Regeln:
+
+- Je Frage ein `<question>`. Die Punkte stehen in `<defaultgrade>`, der Erwartungshorizont einer Freitextfrage in `<graderinfo>`.
+- Freitextfragen mit `<responseformat>editor</responseformat>`, ohne Dateianhänge.
+- Teilaufgaben a), b), c) als eigene Absätze (`<p>a) …</p>`), im Fragetext wie im Erwartungshorizont. `<defaultgrade>` ist die Summe der Teilpunkte.
+- Was Moodle selbst bewerten kann, als `multichoice`, `shortanswer` oder `numerical`.
+- Eine Zeichenfrage (`drawing`) nur mit Vorlage: Welche Felder sie braucht, hängt von der Version des Plugins ab, und fehlt eines, bricht der Import ab. Bitte die Lehrkraft, eine vorhandene Zeichenfrage aus ihrem Moodle als Moodle-XML zu exportieren, und übernimm deren Felder. Ohne Vorlage nennst du die Zeichenfragen nur, und die Lehrkraft legt sie in Moodle von Hand an. Den Erwartungshorizont gibst du in beiden Fällen getrennt aus.
+- Texte in `<![CDATA[…]]>`, Formeln als Text (`R = U / I`), keine Bilder.
+
+Beispiel mit erfundenen Werten:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <question type="essay">
+    <name><text>Reihenschaltung</text></name>
+    <questiontext format="html"><text><![CDATA[<p>R1 = 20 Ω und R2 = 60 Ω liegen in Reihe an U = 12 V.</p>
+<p>a) Berechne den Gesamtwiderstand.</p><p>b) Berechne die Stromstärke.</p>]]></text></questiontext>
+    <defaultgrade>4</defaultgrade>
+    <responseformat>editor</responseformat>
+    <responserequired>1</responserequired>
+    <responsefieldlines>10</responsefieldlines>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <graderinfo format="html"><text><![CDATA[<p>a) Rges = R1 + R2 (1 P), Rges = 80 Ω (1 P)</p>
+<p>b) I = U / Rges (1 P), I = 0,15 A (1 P)</p>]]></text></graderinfo>
+    <responsetemplate format="html"><text></text></responsetemplate>
+  </question>
+  <question type="multichoice">
+    <name><text>Einheit Spannung</text></name>
+    <questiontext format="html"><text><![CDATA[<p>In welcher Einheit misst man die Spannung?</p>]]></text></questiontext>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text>Volt</text></answer>
+    <answer fraction="0" format="html"><text>Ampere</text></answer>
+    <answer fraction="0" format="html"><text>Watt</text></answer>
+  </question>
+</quiz>
+```
+
+Sag der Lehrkraft, wie die Datei in Moodle kommt:
+
+- **Selbst importieren:** Im Kurs **Fragensammlung › Import**, Format **Moodle-XML**, Datei hochladen. Danach einen Test anlegen und die Fragen aus der Fragensammlung hinzufügen. Die Punkte je Frage übernimmt Moodle aus der Datei; prüf sie im Test trotzdem.
+- **Mit dem KI-Kursbauer:** Ist Moodle über den Kursbauer an diesen Chat angebunden und nimmt dessen Werkzeug für Testfragen Moodle-XML an (Format `xml`), legst du den Test auf Wunsch direkt an. Nimmt es nur GIFT an, nimm den Weg oben: GIFT kennt weder das Feld für den Erwartungshorizont noch Zeichenfragen.
 
 ## Was du nie tust
 

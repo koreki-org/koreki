@@ -1,6 +1,6 @@
 # Klassenarbeit vorab prüfen
 
-Bevor du eine Klassenarbeit schreiben lässt, kannst du sie mit deinem KI-Chat darauf prüfen, ob Koreki sie gut korrigieren kann. Dafür gibt es den **Koreki-Check**, einen sogenannten Skill. Du lädst ihn einmal in Claude, Gemini oder ChatGPT, danach schickst du deine Arbeit samt Musterlösung hin und bekommst eine Liste mit Verbesserungen.
+Bevor du eine Klassenarbeit oder einen Test in Moodle schreiben lässt, kannst du sie mit deinem KI-Chat darauf prüfen, ob Koreki sie gut korrigieren kann. Dafür gibt es den **Koreki-Check**, einen sogenannten Skill. Du lädst ihn einmal in Claude, Gemini oder ChatGPT, danach schickst du deine Arbeit samt Musterlösung hin und bekommst eine Liste mit Verbesserungen.
 
 Der Check läuft in deinem eigenen Konto bei diesem Anbieter. Koreki ist daran nicht beteiligt.
 
@@ -12,6 +12,7 @@ Der Check läuft in deinem eigenen Konto bei diesem Anbieter. Koreki ist daran n
 - **Rechenaufgaben:** Steht der vollständige Rechenweg da? Ist geregelt, wie gerundet wird und was ein Einheitenfehler kostet?
 - **Aufgabenformate:** Lassen sich die Antworten gut lesen? Der Check schlägt zum Beispiel vor, Beschriftungen in Abbildungen zu nummerieren und auf dem Antwortblatt beantworten zu lassen, statt direkt in die Zeichnung zu schreiben.
 - **Antwortblatt:** Antworten auf eigenen Blättern statt auf dem Aufgabenblatt, Aufgabennummer vor jeder Antwort, dunkler Stift, Namensfeld an einer festen Stelle (einmal oben oder auf jeder Seite an derselben Stelle, dann genügt beim [Schwärzen](/datenschutz/namen) ein Balken).
+- **Test in Moodle:** Hat jede Freitextfrage ihren Erwartungshorizont im Feld „Informationen für Bewerter/innen“? Sind die Punkte der Frage gleich der Summe der Teilpunkte? Stehen Teilaufgaben a), b), c) in eigenen Zeilen? Was nur einen Begriff, eine Zahl oder eine Auswahl verlangt, schlägt der Check als Frage vor, die Moodle selbst bewertet. Rechnungen lässt du besser tippen als von Hand zeichnen. Wie Koreki einen Test holt, steht unter [Mit Moodle arbeiten](/korrigieren/moodle).
 
 Am Ende zeigt die KI, wie Koreki deine Aufgaben lesen würde, und sortiert die Vorschläge nach **Muss**, **Sollte** und **Kann**. Wo du entscheiden musst, etwa ob ein Operator oder der Erwartungshorizont angepasst wird, fragt sie nach.
 
@@ -20,6 +21,7 @@ Danach kann die KI die Änderungen einarbeiten:
 - **Mit deiner Word-Datei:** Die Änderungen kommen als Überarbeitungen in deine Datei. Du siehst jede Änderung in Word und nimmst sie einzeln an oder lehnst sie ab. Logo, Bilder und Layout bleiben erhalten. Auf Wunsch gibt es zusätzlich eine PDF. Kann ein Dienst keine Überarbeitungen schreiben, bekommst du eine Fassung mit markierten Änderungen.
 - **Nur mit einer PDF:** Die Arbeit wird als neue Word-Datei nachgebaut, die Änderungen sind markiert. Logo, Bilder und Layout fügst du dann selbst wieder ein.
 - **Für Koreki:** die überarbeitete Musterlösung als Markdown-Datei (`.md`), die du in Koreki unter **Musterlösung** lädst. Überschriften, Punkte, Formeln und Tabellen bleiben darin erhalten.
+- **Als Moodle-Test:** eine Moodle-XML-Datei mit Fragetexten, Punkten und dem Erwartungshorizont im Feld für Bewerter. Du liest sie in Moodle unter **Fragensammlung › Import** (Format **Moodle-XML**) ein und legst die Fragen in einen Test. Zeichenfragen nimmt die KI nur auf, wenn du ihr eine Zeichenfrage aus deinem Moodle als Vorlage gibst, weil ihr Aufbau von der Version des Plugins abhängt. Ist dein Moodle über den KI-Kursbauer an den Chat angebunden und nimmt der Kursbauer Moodle-XML an, kann die KI den Test dort auch direkt anlegen.
 
 ## Den Skill einrichten {#einrichten}
 

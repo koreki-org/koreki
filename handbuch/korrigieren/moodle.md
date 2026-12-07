@@ -51,6 +51,8 @@ Auf Slips, im Einzel-Feedback und in der Einschätzungsliste stehen diese Fragen
 
 Mit einer Zeichenfrage schreiben oder zeichnen Schülerinnen und Schüler ihre Antwort in Moodle von Hand, etwa mit dem Stift auf dem Tablet. Dafür braucht Moodle ein weiteres Plugin, das die Schul-IT einrichtet.
 
+Eine Zeichenfrage hat in Moodle kein Feld „Informationen für Bewerter/innen“. Koreki bekommt dafür also keinen Erwartungshorizont, und das Fenster zeigt sie unter „Ohne Erwartungshorizont“. Trag ihn nach dem Holen selbst ein: unter **Einrichtung** in der Aufgabenstruktur, mit dem Stift (**Inhalt bearbeiten**) an der Aufgabe. Rechnungen brauchen keine Zeichenfrage: Getippt in einer Freitextfrage, etwa `I = U / R = 12 V / 80 Ω = 0,15 A`, bekommt Koreki den Erwartungshorizont aus Moodle.
+
 Koreki liest solche Antworten direkt nach dem Holen mit der **Bilderkennung**, wie einen Scan. In der Prüfansicht steht die Zeichnung neben dem gelesenen Text. **Lies den Text gegen**, bevor du korrigieren lässt, und verbessere falsch gelesene Stellen direkt im Text.
 
 Wie gut Koreki Handschrift liest, die mit dem Stift auf einem Bildschirm geschrieben wurde, ist noch nicht gemessen.
