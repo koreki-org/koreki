@@ -32,7 +32,7 @@ Unter **Schülerarbeiten** erscheint nach dem Verbinden der Knopf **Aus Moodle h
 
 Hast du lieber deine eigene Musterlösung, lädst du sie zuerst und holst danach die Arbeiten ohne Haken. Koreki ordnet die Antworten dann ihren Aufgaben zu. Schreib in deine Musterlösung nur die Freitext- und Zeichenfragen: Die Punkte der übrigen übernimmt Koreki aus Moodle, sonst zählen sie doppelt. Eintragen in Moodle geht in diesem Fall noch nicht, siehe unten.
 
-**Formeln in Antworten.** Schreiben Schülerinnen und Schüler Formeln mit dem Formeleditor von Moodle („Gleichung“) oder stellen sie Zeichen hoch und tief, zeigt Koreki das als Formel an, etwa 10² oder R₁. Für Hoch- und Tiefstellung braucht das Moodle-Plugin „Koreki“ mindestens Version 0.5, sonst kommt 10² als „102“ an.
+**Formeln in Antworten.** Schreiben Schülerinnen und Schüler Formeln mit dem Gleichungseditor von Moodle oder stellen sie Zeichen hoch und tief, zeigt Koreki das als Formel an, etwa 10² oder R₁. Für Hoch- und Tiefstellung braucht das Moodle-Plugin „Koreki“ mindestens Version 0.5, sonst kommt 10² als „102“ an.
 
 Holst du einen Test ein zweites Mal, kommen nur neue Abgaben dazu. Was schon geladen ist, erkennt Koreki.
 
@@ -51,9 +51,9 @@ Auf Slips, im Einzel-Feedback und in der Einschätzungsliste stehen diese Fragen
 
 ## Formeln {#formeln}
 
-Formeln schreibst du in Moodle am besten mit dem Formeleditor (Knopf **Gleichung** im Texteditor), wenn deine Moodle-Verwaltung ihn freigeschaltet hat. Das gilt für Fragetext und Erwartungshorizont ebenso wie für die Antworten. Koreki übernimmt solche Formeln beim Holen und zeigt sie als Formel. Einfache Rechnungen dürfen auch getippt werden, etwa `I = U / R = 12 V / 80 Ω = 0,15 A`.
+Formeln schreibst du in Moodle am besten mit dem **Gleichungseditor** (im Texteditor unter **Einfügen**). In einem Moodle mit Standardeinstellungen haben ihn auch Schülerinnen und Schüler im Test, ebenso **Format › Hochgestellt** und **Tiefgestellt**. Deine Moodle-Verwaltung kann beides abschalten. Das gilt für Fragetext und Erwartungshorizont ebenso wie für die Antworten. Koreki übernimmt solche Formeln beim Holen und zeigt sie als Formel. Einfache Rechnungen dürfen auch getippt werden, etwa `I = U / R = 12 V / 80 Ω = 0,15 A`.
 
-Hoch- und Tiefstellen über das Menü **Format** (10², R₁) kommt erst ab Version 0.5 des Koreki-Plugins richtig an. Mit älteren Versionen wird aus 10² „102“. Welche Version euer Moodle hat, weiß die Schul-IT. Bis dahin Hochzahlen und Indizes mit dem Formeleditor schreiben.
+Hoch- und Tiefstellen über das Menü **Format** (10², R₁) kommt erst ab Version 0.5 des Koreki-Plugins richtig an. Mit älteren Versionen wird aus 10² „102“. Welche Version euer Moodle hat, weiß die Schul-IT. Bis dahin Hochzahlen und Indizes mit dem Gleichungseditor schreiben.
 
 ## Zeichenfragen {#zeichnungen}
 
