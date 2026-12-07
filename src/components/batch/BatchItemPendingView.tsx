@@ -15,6 +15,7 @@ import { hasOcrWarnings } from '../../lib/task-utils';
 import { seiteFuerReiter } from '../../lib/seite-fuer-aufgabe';
 import { hinweisUnvollstaendig } from '../../lib/ocr-schleife';
 import { cn } from '@/lib/utils';
+import { MoodleFesteAufgabe } from './parts/MoodleFesteAufgabe';
 
 interface BatchItemPendingViewProps {
     item: BatchFile;
@@ -103,6 +104,7 @@ export const BatchItemPendingView: React.FC<BatchItemPendingViewProps> = ({
 
                     <div className="space-y-4 flex-1 overflow-y-auto pr-2 custom-scrollbar">
                         {activeGroupName && groupedTasks[activeGroupName]?.map((task) => {
+                            if (task.vonMoodle) return <MoodleFesteAufgabe key={task.name} item={item} name={task.name} />;
                             const sIdx = tasksLayout.findIndex(t => t.name === task.name);
                             const sectionText = studentSections[sIdx] || '';
                             const sectionHasUncertainty = hasOcrWarnings(sectionText);

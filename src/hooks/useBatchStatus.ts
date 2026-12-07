@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { BatchFile, Task, AppSettings } from '../types';
 import { groupTasksByMain } from '../lib/task-utils';
+import { layoutMitFesten } from '../lib/moodle/moodle-feste-aufgaben';
 import { reiterNachWechsel } from '../lib/aufgaben-reiter';
 import { mitNeuenPunkten } from '../lib/kulanz';
 import { useBatchState } from './file-processor/useBatchState';
@@ -88,7 +89,8 @@ export const useBatchStatus = (
     }, [batchFiles]);
 
     // --- Task Grouping Logic ---
-    const groupedTasks = useMemo(() => groupTasksByMain(tasksLayout), [tasksLayout]);
+    // Mit den festen Aufgaben aus Moodle: Sie bekommen Reiter wie alle anderen (`moodle-feste-aufgaben.ts`).
+    const groupedTasks = useMemo(() => groupTasksByMain(layoutMitFesten(tasksLayout, batchFiles)), [tasksLayout, batchFiles]);
     const groupNames = Object.keys(groupedTasks);
 
     // Neue Arbeit -> erster Reiter, ausser die Stecknadel haelt ihn fest (s. `aufgaben-reiter.ts`).

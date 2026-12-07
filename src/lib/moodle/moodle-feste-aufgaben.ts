@@ -1,4 +1,4 @@
-import type { Analysis } from '@/types';
+import type { Analysis, BatchFile } from '@/types';
 import { calculatePercentageFromTasks, type Task } from '@/lib/logic';
 
 /**
@@ -37,6 +37,21 @@ export function mitFestenAufgaben(tasks: Task[], feste: Task[] | undefined): Tas
         ergebnis.splice(stelle < 0 ? ergebnis.length : stelle, 0, { ...fest, name });
     }
     return ergebnis;
+}
+
+/**
+ * Die Aufgabenstruktur samt festen Aufgaben — für die Reiter der Prüfansicht. Die festen stammen aus der
+ * ersten Arbeit, die welche hat: Namen und Höchstpunkte sind bei allen Versuchen eines Tests gleich, nur die
+ * Punkte nicht; die zeigt jede Arbeit aus ihrer eigenen Kennung.
+ */
+export function layoutMitFesten(tasksLayout: Task[], arbeiten: BatchFile[]): Task[] {
+    return mitFestenAufgaben(tasksLayout, arbeiten.find(a => a.moodle?.feste?.length)?.moodle?.feste);
+}
+
+/** Die feste Aufgabe dieser Arbeit unter dem Namen aus der Aufgabenstruktur — erst aus dem Ergebnis, sonst aus der Kennung. */
+export function festeAufgabeIn(arbeit: BatchFile, name: string | undefined): Task | undefined {
+    const imErgebnis = arbeit.result?.tasks?.find(t => t.vonMoodle && t.name === name);
+    return imErgebnis ?? mitFestenAufgaben(arbeit.tasks ?? [], arbeit.moodle?.feste).find(t => t.vonMoodle && t.name === name);
 }
 
 /**

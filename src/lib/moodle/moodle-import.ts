@@ -109,7 +109,7 @@ export function vorschauAus(daten: MoodleVersuche): MoodleVorschau {
     const vonHand = fragenDes(versuche[0], f => !istFreitext(f) && !f.autograded);
     return {
         arbeiten: versuche.length,
-        fragen: versuche[0]?.slots.length ?? 0,
+        fragen: nummernDes(versuche[0]).size,
         freitext,
         ohneErwartung: freitext.filter(f => !f.erwartung),
         mitBild: freitext.filter(f => f.bilder > 0),
@@ -185,6 +185,13 @@ function zuordnungJeFrage(aufgaben: Task[] | null, nummern: number[]): string[][
 }
 
 /**
+ * Das Feedback der festen Aufgaben. Es steht im Feld, das alle Ausgaben lesen (PDF, Slips, Excel): So sagen
+ * sie ohne eigene Sonderfälle, woher die Punkte kommen — und dass eine offene Frage nicht mitzählt.
+ */
+export const FEEDBACK_BEWERTET = 'Von Moodle bewertet.';
+export const FEEDBACK_OFFEN = 'In Moodle noch nicht bewertet – zählt hier nicht mit.';
+
+/**
  * Die Fragen, die Moodle bewertet hat, als feste Aufgaben dieses Versuchs: Antwort, wie Moodle sie
  * zusammenfasst, und die Punkte daraus.
  *
@@ -200,8 +207,8 @@ function festeAufgaben(versuch: MoodleVersuch, nummern: Map<number, number>): Ta
     return versuch.slots.filter(istVonMoodle).map(f => {
         const grundlage: Task = { name: `Aufgabe ${nummern.get(f.slot) ?? 0}`, content: f.response.trim() || UNBEANTWORTET };
         const frage = f.questiontext.trim();
-        if (f.mark === null) return { ...grundlage, vonMoodle: { frage, max: f.maxmark, offen: true } };
-        return { ...grundlage, pointsObtained: f.mark, maxPoints: f.maxmark, vonMoodle: { frage, max: f.maxmark } };
+        if (f.mark === null) return { ...grundlage, feedback: FEEDBACK_OFFEN, vonMoodle: { frage, max: f.maxmark, offen: true } };
+        return { ...grundlage, pointsObtained: f.mark, maxPoints: f.maxmark, feedback: FEEDBACK_BEWERTET, vonMoodle: { frage, max: f.maxmark } };
     });
 }
 

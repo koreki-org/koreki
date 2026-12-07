@@ -12,6 +12,7 @@ import { hinweisUnvollstaendig } from '@/lib/ocr-schleife';
 import { ZuordnungsHinweis } from './parts/ZuordnungsHinweis';
 import { BatchSolutionTaskCell } from './parts/BatchSolutionTaskCell';
 import { BatchTaskAnalysisCell } from './parts/BatchTaskAnalysisCell';
+import { MoodleFesteAufgabe } from './parts/MoodleFesteAufgabe';
 import { SecondOpinionDrawer } from './parts/SecondOpinionDrawer';
 import { AnonymizeModal } from './parts/AnonymizeModal';
 
@@ -145,13 +146,15 @@ export const BatchItemDoneView: React.FC<BatchItemDoneViewProps> = (props) => {
                     </div>
                     <div className={cn(rechteZelle, "space-y-3")}>
                         {aufgaben.map(task => (
-                            <div key={task.name}>{einschaetzung(task)}</div>
+                            <div key={task.name}>{task.vonMoodle ? <MoodleFesteAufgabe item={item} name={task.name} /> : einschaetzung(task)}</div>
                         ))}
                     </div>
                 </div>
             ) : (
                 <div className="space-y-3">
-                    {aufgaben.map(task => (
+                    {aufgaben.map(task => task.vonMoodle ? (
+                        <MoodleFesteAufgabe key={task.name} item={item} name={task.name} />
+                    ) : (
                         <div key={task.name} className={zeile}>
                             <div className={linkeZelle}>
                                 <BatchSolutionTaskCell

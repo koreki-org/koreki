@@ -157,6 +157,7 @@ describe('gemischter Test: Moodle bewertet, Koreki übernimmt', () => {
     it('nummeriert wie Moodle: Beschreibungen zählen nicht', () => {
         const v = vorschauAus(GEMISCHT);
         expect(v.freitext.map(f => [f.slot, f.nummer])).toEqual([[3, 2]]);
+        expect(v.fragen).toBe(4);
         expect(v.vonMoodle.map(f => [f.slot, f.nummer])).toEqual([[1, 1], [4, 3]]);
         expect(musterloesungAusMoodle('Gemischt', v.freitext)).toContain('## Aufgabe 2 (2 P)');
     });
@@ -167,9 +168,9 @@ describe('gemischter Test: Moodle bewertet, Koreki übernimmt', () => {
         expect(a.fileText).not.toContain('Ohm');
         expect(a.moodle?.slots).toEqual([{ slot: 3, aufgabe: 'Aufgabe 2', punkte: 2 }]);
         expect(a.moodle?.feste).toEqual([
-            { name: 'Aufgabe 1', content: 'Ohm', pointsObtained: 1.5, maxPoints: 2, vonMoodle: { frage: 'Welche Einheit?', max: 2 } },
+            { name: 'Aufgabe 1', content: 'Ohm', pointsObtained: 1.5, maxPoints: 2, feedback: 'Von Moodle bewertet.', vonMoodle: { frage: 'Welche Einheit?', max: 2 } },
             // Nicht bewertet: keine Punkte, kein Maximum — nichts geraten.
-            { name: 'Aufgabe 3', content: '[unbeantwortet]', vonMoodle: { frage: 'Erkläre Begriff 4.', max: 1, offen: true } },
+            { name: 'Aufgabe 3', content: '[unbeantwortet]', feedback: 'In Moodle noch nicht bewertet – zählt hier nicht mit.', vonMoodle: { frage: 'Erkläre Begriff 4.', max: 1, offen: true } },
         ]);
     });
 

@@ -1,7 +1,8 @@
 /**
  * Feste Aufgaben aus Moodle im Korrekturergebnis (Layer 1). Alle Werte erfunden.
  */
-import { mitFestenAufgaben, mitFestenImErgebnis, ohneFeste } from '@/lib/moodle/moodle-feste-aufgaben';
+import { festeAufgabeIn, layoutMitFesten, mitFestenAufgaben, mitFestenImErgebnis, ohneFeste } from '@/lib/moodle/moodle-feste-aufgaben';
+import type { BatchFile } from '@/types';
 import type { Task } from '@/lib/logic';
 
 const fest = (nummer: number, punkte: number | null, max = 2): Task => punkte === null
@@ -51,5 +52,27 @@ describe('mitFestenImErgebnis', () => {
         const analyse = { tasks: [ki('Aufgabe 1', 3, 6)], overallMatchPercentage: 49 };
         expect(mitFestenImErgebnis(analyse, undefined)).toBe(analyse);
         expect(mitFestenImErgebnis(analyse, [])).toBe(analyse);
+    });
+});
+
+describe('Prüfansicht', () => {
+    const arbeit = (feste: Task[], p: Partial<BatchFile> = {}): BatchFile => ({
+        name: 'Schüler #1', status: 'pending', result: null, error: null,
+        moodle: { cmid: 7, attemptid: 1, slots: [{ slot: 2, aufgabe: 'Aufgabe 2' }], feste }, ...p,
+    });
+
+    it('die Reiter bekommen die festen Aufgaben der ersten Arbeit, die welche hat', () => {
+        const layout = [ki('Aufgabe 2', 0, 6)];
+        const arbeiten = [{ ...arbeit([]), moodle: undefined }, arbeit([fest(1, 2)]), arbeit([fest(1, 0)])];
+        expect(layoutMitFesten(layout, arbeiten).map(t => t.name)).toEqual(['Aufgabe 1', 'Aufgabe 2']);
+        expect(layoutMitFesten(layout, [])).toEqual(layout);
+    });
+
+    it('jede Arbeit zeigt ihre eigenen Punkte — vor der Korrektur aus der Kennung, danach aus dem Ergebnis', () => {
+        const vorher = arbeit([fest(1, 0.5)]);
+        expect(festeAufgabeIn(vorher, 'Aufgabe 1')?.pointsObtained).toBe(0.5);
+        const nachher = arbeit([fest(1, 0.5)], { status: 'done', result: { tasks: [{ ...fest(1, 0.5), name: 'Aufgabe 1' }, ki('Aufgabe 2', 1, 6)] } });
+        expect(festeAufgabeIn(nachher, 'Aufgabe 1')?.vonMoodle).toBeDefined();
+        expect(festeAufgabeIn(nachher, 'Aufgabe 2')).toBeUndefined();
     });
 });

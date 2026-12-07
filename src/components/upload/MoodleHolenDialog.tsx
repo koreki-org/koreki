@@ -53,7 +53,8 @@ function Vorschau({ daten, hatMusterloesung, musterGesperrt, onHole, onSchliesse
     const v = vorschauAus(daten);
     // Ohne geladene Musterlösung gibt es nur die aus Moodle; eine geladene bleibt, solange nicht anders gewählt.
     const [mitMuster, setMitMuster] = useState(!hatMusterloesung && !musterGesperrt);
-    const weitere = v.fragen - v.freitext.length - v.vonHand.length;
+    // Was Moodle selbst bewertet, übernimmt Koreki als feste Aufgabe; von Hand zu bewertende Fragen stehen unten eigens.
+    const automatisch = v.vonMoodle.filter(f => !v.vonHand.some(h => h.slot === f.slot)).length;
     const hinweis = musterGesperrt ? 'Gesperrt, weil schon korrigiert wird. Die geladene Musterlösung bleibt.'
         : !hatMusterloesung ? 'Eigene Musterlösung? Lade sie zuerst, dann hole die Arbeiten.'
         : mitMuster ? 'Ersetzt die geladene Musterlösung samt Aufgabenstruktur.'
@@ -69,10 +70,10 @@ function Vorschau({ daten, hatMusterloesung, musterGesperrt, onHole, onSchliesse
             <ul className="mt-4 space-y-1.5 text-sm">
                 {v.freitext.length > 0 && <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-success" />{v.freitext.length} Frage(n) korrigiert Koreki</li>}
                 {v.zeichnungen.length > 0 && <li className="flex gap-2"><PenLine size={16} className="mt-0.5 shrink-0 text-success" />Als Zeichnung abgegeben, Koreki liest die Handschrift: {nenne(v.zeichnungen, v.freitext)}</li>}
-                {weitere > 0 && <li className="flex gap-2 text-muted-foreground"><Minus size={16} className="mt-0.5 shrink-0" />{weitere} weitere Frage(n) bewertet Moodle selbst</li>}
+                {automatisch > 0 && <li className="flex gap-2 text-muted-foreground"><Minus size={16} className="mt-0.5 shrink-0" />{automatisch} Frage(n) bewertet Moodle, Koreki übernimmt die Punkte</li>}
                 {v.ohneErwartung.length > 0 && <li className="flex gap-2 text-warning"><AlertTriangle size={16} className="mt-0.5 shrink-0" />Ohne Erwartungshorizont: {nenne(v.ohneErwartung, v.freitext)}</li>}
                 {v.mitBild.length > 0 && <li className="flex gap-2 text-warning"><ImageOff size={16} className="mt-0.5 shrink-0" />Mit Bild, das Koreki nicht sieht: {nenne(v.mitBild, v.freitext)}</li>}
-                {v.vonHand.length > 0 && <li className="flex gap-2 text-warning"><AlertTriangle size={16} className="mt-0.5 shrink-0" />Kann Koreki nicht lesen, bitte in Moodle bewerten: {v.vonHand.map(f => `„${f.name}“`).join(', ')}</li>}
+                {v.vonHand.length > 0 && <li className="flex gap-2 text-warning"><AlertTriangle size={16} className="mt-0.5 shrink-0" />Kann Koreki nicht lesen, bitte in Moodle bewerten und danach neu holen: {v.vonHand.map(f => `„${f.name}“`).join(', ')}</li>}
             </ul>
             {/* Als <img>: So läuft in der SVG aus Moodle kein Skript, anders als bei eingefügtem HTML. */}
             {/* eslint-disable-next-line @next/next/no-img-element -- Daten-URL aus Moodle, nichts zu optimieren; statischer Export (Desktop) kennt keine Bildoptimierung */}
