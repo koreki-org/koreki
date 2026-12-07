@@ -15,6 +15,7 @@ import { useBatchStore } from '@/hooks/store/useBatchStore';
 import { ensureActiveGradingMemorySynced } from '@/lib/grading-memory-sync';
 import { meldeHinweis } from '@/lib/notify';
 import { erzeugeBewertungsEintraege, erzeugeFehlerEintrag } from '@/lib/ai-protocol';
+import { mitFestenImErgebnis, ohneFeste } from '@/lib/moodle/moodle-feste-aufgaben';
 
 /**
  * Der Korrektur-Lauf.
@@ -69,9 +70,10 @@ export function useCorrectionRun({
         try {
             // --- STAGE 15 INDUSTRIAL RECOVERY: Ensure studentText is never empty ---
             // Bugfix: When re-scanning a 'done' item, the user's edits are stored in result.tasks, not currentFile.tasks.
-            const activeTasks = (currentFile.status === 'done' && currentFile.result?.tasks?.length) 
-                ? currentFile.result.tasks 
-                : currentFile.tasks;
+            // Feste Aufgaben aus Moodle gehen nie an die KI — sie stehen nach einem Lauf mit im Ergebnis.
+            const activeTasks = ohneFeste((currentFile.status === 'done' && currentFile.result?.tasks?.length)
+                ? currentFile.result.tasks
+                : currentFile.tasks ?? []);
 
             const sectionText = activeTasks && activeTasks.length > 0
                 ? baueSchuelertext(activeTasks)
@@ -146,13 +148,16 @@ export function useCorrectionRun({
 
             if (signal?.aborted) return;
 
+            // Was Moodle bewertet hat, kommt erst jetzt dazu; Prozent und Note gelten für den ganzen Test.
+            // Ins Protokoll unten geht nur, was die KI bewertet hat (`data`).
+            const ergebnis = mitFestenImErgebnis(data, currentFile.moodle?.feste);
             setBatchFiles((prev: BatchFile[]) => {
                 const next = [...prev];
                 next[i] = {
                     ...next[i],
                     status: 'done',
-                    result: data,
-                    grade: calculateGrade(data.overallMatchPercentage),
+                    result: ergebnis,
+                    grade: calculateGrade(ergebnis.overallMatchPercentage),
                     inferenceDuration: duration,
                     error: null, // Clear previous errors on success
                     // Neue Vorschlaege: Was die Lehrkraft geprueft hat, ist nicht mehr da.

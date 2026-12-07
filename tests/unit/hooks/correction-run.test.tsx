@@ -353,3 +353,40 @@ describe('Was nach der Bewertung im Stapel steht', () => {
         expect(performAIRequest).toHaveBeenCalledTimes(3);
     });
 });
+
+describe('feste Aufgaben aus Moodle', () => {
+    const fest: Task = { name: 'Aufgabe 1', content: 'Ohm', pointsObtained: 2, maxPoints: 2, vonMoodle: { frage: 'Welche Einheit?', max: 2 } };
+    const moodleArbeit = (p: Partial<BatchFile> = {}) => arbeit({
+        tasks: [{ name: 'Aufgabe 2', content: 'Die Antwort zu Frage 2.' }],
+        moodle: { cmid: 7, attemptid: 11, slots: [{ slot: 2, aufgabe: 'Aufgabe 2', punkte: 10 }], feste: [fest] },
+        ...p,
+    });
+
+    it('gehen nicht an die KI, stehen danach im Ergebnis und zählen in Prozent und Note', async () => {
+        (performAIRequest as jest.Mock).mockResolvedValue(antwort({ tasks: [{ name: 'Aufgabe 2', pointsObtained: 4, maxPoints: 10 }], overallMatchPercentage: 40 }));
+        const dateien = [moodleArbeit()];
+        const { result, setBatchFiles } = baue({ files: dateien, tasksLayout: [aufgabe('Aufgabe 2')] });
+
+        await act(async () => { await result.current.internalCorrectionPipeline(0); });
+
+        const anfrage = (performAIRequest as jest.Mock).mock.calls[0][1];
+        expect(anfrage.studentText).not.toContain('Ohm');
+        const [fertig] = standNach(setBatchFiles, dateien);
+        expect(fertig.result?.tasks?.map(t => t.name)).toEqual(['Aufgabe 1', 'Aufgabe 2']);
+        expect(fertig.result?.overallMatchPercentage).toBeCloseTo(50);
+    });
+
+    it('auch beim erneuten Korrigieren nicht, wenn sie schon im Ergebnis stehen', async () => {
+        const dateien = [moodleArbeit({
+            status: 'done',
+            result: { tasks: [fest, { name: 'Aufgabe 2', content: 'Bearbeitete Antwort.', pointsObtained: 4, maxPoints: 10 }], overallMatchPercentage: 50 },
+        })];
+        const { result } = baue({ files: dateien, tasksLayout: [aufgabe('Aufgabe 2')] });
+
+        await act(async () => { await result.current.internalCorrectionPipeline(0, undefined, true); });
+
+        const anfrage = (performAIRequest as jest.Mock).mock.calls[0][1];
+        expect(anfrage.studentText).toContain('Bearbeitete Antwort.');
+        expect(anfrage.studentText).not.toContain('Ohm');
+    });
+});
