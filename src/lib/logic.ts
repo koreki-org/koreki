@@ -103,6 +103,13 @@ export interface Task {
      * zwischen Überschrift der Hauptaufgabe und erster Teilaufgabe. Siehe `lib/hauptaufgaben.ts`.
      */
     hauptaufgabe?: Hauptaufgabe;
+    /**
+     * Von Moodle bewertet (Multiple Choice, Kurzantwort, Zuordnung …, 07.12.2026): eine feste Aufgabe mit
+     * den Punkten aus Moodle. Sie geht nie an die KI und ist in Koreki nur zu lesen. `offen`: Moodle hat
+     * (noch) keine Punkte — dann fehlen `pointsObtained` und `maxPoints`, und die Frage zählt weder bei den
+     * Punkten noch beim Maximum (`lib/moodle/moodle-feste-aufgaben.ts`).
+     */
+    vonMoodle?: { frage: string; max: number; offen?: boolean };
 }
 
 export interface Hauptaufgabe {

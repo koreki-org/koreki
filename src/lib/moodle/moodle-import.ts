@@ -11,7 +11,14 @@ import type { MoodleFrageImVersuch, MoodleVersuch, MoodleVersuche } from './mood
  *
  * Koreki korrigiert Freitextfragen (`essay`) und Zeichenfragen (`drawing`, Plugin ab 0.4): Genau die kann
  * Moodle nicht selbst bewerten. Eine Zeichnung liest Koreki nach dem Holen mit der Bilderkennung; bis dahin
- * steht ein Platzhalter in der Aufgabe. Alles andere bewertet Moodle, und Koreki lässt es aus.
+ * steht ein Platzhalter in der Aufgabe.
+ *
+ * Alle anderen Fragen bewertet Moodle (Multiple Choice, Kurzantwort, Zuordnung …). Bis zum 07.12.2026 ließ
+ * Koreki sie aus — Note und Prozent galten dann nur für den Freitext-Teil. Seither kommen sie als FESTE
+ * Aufgaben mit (`feste` in der Kennung): mit den Punkten, die Moodle vergeben hat, ohne KI (Andreas).
+ *
+ * Nummeriert wird wie in Moodle: die Position unter allen Fragen, Beschreibungen (`description`) zählen
+ * nicht mit. „Aufgabe 2“ ist also Moodle-Frage 2, auch wenn Frage 1 Multiple Choice ist.
  *
  * Zwei Wege zu den Arbeiten:
  * - Musterlösung aus Moodle und je Freitextfrage genau eine erkannte Aufgabe: Jede Antwort landet
@@ -22,6 +29,8 @@ import type { MoodleFrageImVersuch, MoodleVersuch, MoodleVersuche } from './mood
 
 export interface MoodleFrage {
     slot: number;
+    /** Die Nummer, die Moodle der Frage zeigt. */
+    nummer: number;
     name: string;
     text: string;
     erwartung: string;
@@ -38,6 +47,8 @@ export interface MoodleVorschau {
     ohneErwartung: MoodleFrage[];
     mitBild: MoodleFrage[];
     zeichnungen: MoodleFrage[];
+    /** Fragen, deren Punkte Koreki aus Moodle übernimmt, statt sie zu korrigieren. */
+    vonMoodle: MoodleFrage[];
     /** Weder Freitext noch von Moodle bewertet, etwa Zeichenfragen: Koreki liest sie (noch) nicht. */
     vonHand: MoodleFrage[];
     /** Eine abgegebene Zeichnung als Beispiel, damit die Lehrkraft sieht, worum es geht; sonst leer. */
@@ -60,10 +71,29 @@ export function letzteVersuche(versuche: MoodleVersuch[]): MoodleVersuch[] {
     return versuche.filter(v => letzter.get(v.userid) === v);
 }
 
+/**
+ * Was Moodle selbst bewertet: keine Freitext- oder Zeichenfrage, keine Beschreibung, und es gibt Punkte.
+ * Dazu gehören auch Fragen, die die Lehrkraft in Moodle von Hand bewertet (`vonHand`): Ihre Punkte stehen
+ * dann dort; fehlen sie, zeigt Koreki die Frage als „noch nicht bewertet“.
+ */
+const istVonMoodle = (frage: MoodleFrageImVersuch): boolean =>
+    !istFreitext(frage) && frage.qtype !== 'description' && frage.maxmark > 0;
+
+/** Die Nummer jeder Frage, wie Moodle sie zeigt: Beschreibungen bekommen keine. */
+function nummernDes(versuch: MoodleVersuch | undefined): Map<number, number> {
+    const nummern = new Map<number, number>();
+    for (const frage of versuch?.slots ?? []) {
+        if (frage.qtype !== 'description') nummern.set(frage.slot, nummern.size + 1);
+    }
+    return nummern;
+}
+
 /** Die Fragen des Tests, wie der erste Versuch sie zeigt (der Aufbau ist bei allen Versuchen gleich). */
 function fragenDes(versuch: MoodleVersuch | undefined, welche: (frage: MoodleFrageImVersuch) => boolean = istFreitext): MoodleFrage[] {
+    const nummern = nummernDes(versuch);
     return (versuch?.slots ?? []).filter(welche).map(f => ({
         slot: f.slot,
+        nummer: nummern.get(f.slot) ?? 0,
         name: f.name.trim(),
         text: f.questiontext.trim(),
         erwartung: f.graderinfo.trim(),
@@ -84,6 +114,7 @@ export function vorschauAus(daten: MoodleVersuche): MoodleVorschau {
         ohneErwartung: freitext.filter(f => !f.erwartung),
         mitBild: freitext.filter(f => f.bilder > 0),
         zeichnungen: freitext.filter(f => f.zeichnung),
+        vonMoodle: fragenDes(versuche[0], istVonMoodle),
         vonHand,
         beispielZeichnung: versuche.flatMap(v => v.slots).find(f => f.drawing)?.drawing ?? '',
     };
@@ -93,11 +124,12 @@ const punkteText = (punkte: number) => `${Number(punkte.toFixed(2)).toString().r
 
 /**
  * Die Musterlösung als Markdown: je Freitextfrage eine Aufgabe mit Fragetext, Höchstpunkten und
- * Erwartungshorizont. Sie geht danach durch das gewöhnliche Einlesen der Musterlösung.
+ * Erwartungshorizont, unter der Nummer aus Moodle. Sie geht danach durch das gewöhnliche Einlesen der
+ * Musterlösung. Was Moodle bewertet, steht nicht darin: Es geht nie an die KI.
  */
 export function musterloesungAusMoodle(testname: string, fragen: MoodleFrage[]): string {
-    const teile = fragen.map((f, i) => [
-        `## Aufgabe ${i + 1} (${punkteText(f.punkte)})`,
+    const teile = fragen.map(f => [
+        `## Aufgabe ${f.nummer} (${punkteText(f.punkte)})`,
         f.text,
         f.erwartung ? `**Erwartungshorizont:**\n\n${f.erwartung}` : '**Erwartungshorizont:** (in Moodle nicht hinterlegt)',
     ].join('\n\n'));
@@ -119,19 +151,22 @@ const zeichnungIn = (versuch: MoodleVersuch, slot: number): { zeichnung?: string
 /**
  * Welche Aufgaben aus welcher Frage stammen — nur für eine Musterlösung aus Moodle (07.12.2026).
  *
- * `musterloesungAusMoodle` macht aus Frage k die Überschrift „Aufgabe k“. Steht in der Frage a), b), c),
- * legt das Einlesen daraus Teilaufgaben an („Aufgabe 1a“ …); ihre erste Zahl — im Namen der Hauptaufgabe,
- * sonst im eigenen — ist die Nummer der Frage. Ergibt das kein lückenloses Bild (eine Aufgabe ohne Nummer,
- * eine Nummer ohne Frage, eine Frage ohne Aufgabe), gibt es keine Zuordnung: Dann wird nichts eingetragen,
- * statt zu raten. Ob die Punkte zusammenpassen, prüft das Eintragen (`eintragPlanFuer`).
+ * `musterloesungAusMoodle` macht aus der Frage mit Moodle-Nummer k die Überschrift „Aufgabe k“. Steht in
+ * der Frage a), b), c), legt das Einlesen daraus Teilaufgaben an („Aufgabe 2a“ …); ihre erste Zahl — im
+ * Namen der Hauptaufgabe, sonst im eigenen — ist die Nummer der Frage. `nummern` sind die Moodle-Nummern
+ * der Fragen, die Koreki korrigiert, in Testreihenfolge; das Ergebnis folgt ihr. Ergibt das kein lückenloses
+ * Bild (eine Aufgabe ohne Nummer, eine Nummer ohne Frage, eine Frage ohne Aufgabe), gibt es keine Zuordnung:
+ * Dann wird nichts eingetragen, statt zu raten. Ob die Punkte zusammenpassen, prüft das Eintragen
+ * (`eintragPlanFuer`).
  */
-export function aufgabenJeFrage(aufgaben: Task[], fragen: number): string[][] | null {
-    if (fragen === 0 || aufgaben.length === 0) return null;
-    const gruppen: string[][] = Array.from({ length: fragen }, () => []);
+export function aufgabenJeFrage(aufgaben: Task[], nummern: number[]): string[][] | null {
+    if (nummern.length === 0 || aufgaben.length === 0) return null;
+    const gruppen: string[][] = nummern.map(() => []);
     for (const aufgabe of aufgaben) {
         const nummer = Number((aufgabe.hauptaufgabe?.name ?? aufgabe.name ?? '').match(/\d+/)?.[0]);
-        if (!aufgabe.name || !Number.isInteger(nummer) || nummer < 1 || nummer > fragen) return null;
-        gruppen[nummer - 1].push(aufgabe.name);
+        const index = nummern.indexOf(nummer);
+        if (!aufgabe.name || !Number.isInteger(nummer) || index < 0) return null;
+        gruppen[index].push(aufgabe.name);
     }
     return gruppen.every(g => g.length > 0) ? gruppen : null;
 }
@@ -141,12 +176,33 @@ export function aufgabenJeFrage(aufgaben: Task[], fragen: number): string[][] | 
  * 07.12.2026 die Reihenfolge bei gleicher Anzahl: Bei nummerierten Aufgaben hieße das, „Aufgabe 1b“ in
  * Frage 2 einzutragen, sobald die Anzahl zufällig passt.
  */
-function zuordnungJeFrage(aufgaben: Task[] | null, fragen: number): string[][] | null {
+function zuordnungJeFrage(aufgaben: Task[] | null, nummern: number[]): string[][] | null {
     if (!aufgaben) return null;
-    const gruppen = aufgabenJeFrage(aufgaben, fragen);
+    const gruppen = aufgabenJeFrage(aufgaben, nummern);
     if (gruppen) return gruppen;
     const ohneNummern = aufgaben.every(a => a.name && !/\d/.test(a.name) && !a.hauptaufgabe);
-    return ohneNummern && aufgaben.length === fragen && fragen > 0 ? aufgaben.map(a => [a.name ?? '']) : null;
+    return ohneNummern && aufgaben.length === nummern.length && nummern.length > 0 ? aufgaben.map(a => [a.name ?? '']) : null;
+}
+
+/**
+ * Die Fragen, die Moodle bewertet hat, als feste Aufgaben dieses Versuchs: Antwort, wie Moodle sie
+ * zusammenfasst, und die Punkte daraus.
+ *
+ * Fehlen die Punkte (`mark: null` — in Moodle noch nicht bewertet, etwa nach einer Neubewertung oder bei
+ * einer Frage, die die Lehrkraft dort von Hand bewertet), rät Koreki nicht. Die Aufgabe steht sichtbar als
+ * „noch nicht bewertet“ da und zählt weder bei den Punkten noch beim Maximum mit. Warum nicht als 0 P: Das
+ * wäre eine Bewertung, die niemand vergeben hat, und sie ginge still in die Note ein. Warum nicht die ganze
+ * Arbeit sperren: Der Rest ist korrigierbar, und dieselbe Regel gilt in Koreki schon für jede Aufgabe ohne
+ * deutbares Maximum (`calculatePercentageFromTasks`) — die Note ist dann eine ehrliche Teilaussage, und die
+ * Prüfansicht sagt, welche Frage fehlt. Wer die Frage in Moodle bewertet, holt den Versuch neu.
+ */
+function festeAufgaben(versuch: MoodleVersuch, nummern: Map<number, number>): Task[] {
+    return versuch.slots.filter(istVonMoodle).map(f => {
+        const grundlage: Task = { name: `Aufgabe ${nummern.get(f.slot) ?? 0}`, content: f.response.trim() || UNBEANTWORTET };
+        const frage = f.questiontext.trim();
+        if (f.mark === null) return { ...grundlage, vonMoodle: { frage, max: f.maxmark, offen: true } };
+        return { ...grundlage, pointsObtained: f.mark, maxPoints: f.maxmark, vonMoodle: { frage, max: f.maxmark } };
+    });
 }
 
 /**
@@ -158,7 +214,7 @@ function zuordnungJeFrage(aufgaben: Task[] | null, fragen: number): string[][] |
 export function arbeitenAusMoodle(cmid: number, daten: MoodleVersuche, aufgaben: Task[] | null): BatchFile[] {
     const versuche = letzteVersuche(daten.attempts);
     const fragen = fragenDes(versuche[0]);
-    const zuordnung = zuordnungJeFrage(aufgaben, fragen.length);
+    const zuordnung = zuordnungJeFrage(aufgaben, fragen.map(f => f.nummer));
     const direkt = zuordnung?.every(g => g.length === 1) ? zuordnung : null;
     const ziel = (i: number) => {
         const namen = zuordnung?.[i];
@@ -172,6 +228,8 @@ export function arbeitenAusMoodle(cmid: number, daten: MoodleVersuche, aufgaben:
             attemptid: versuch.attemptid,
             slots: fragen.map((f, i) => ({ slot: f.slot, ...ziel(i), punkte: f.punkte, ...zeichnungIn(versuch, f.slot) })),
         };
+        const feste = festeAufgaben(versuch, nummernDes(versuch));
+        if (feste.length > 0) kennung.feste = feste;
         const mitZeichnung = kennung.slots.some(s => s.zeichnung);
         const grundlage: BatchFile = {
             name: `Schüler #${idx + 1}`,
@@ -189,7 +247,7 @@ export function arbeitenAusMoodle(cmid: number, daten: MoodleVersuche, aufgaben:
             return { ...grundlage, tasks, fileText: baueSchuelertext(tasks), ocrDone: !mitZeichnung };
         }
         const fileText = fragen
-            .map((f, i) => `=== MOODLE: Frage ${i + 1}: ${f.name} ===\n${antwortIn(versuch, f.slot)}`)
+            .map(f => `=== MOODLE: Frage ${f.nummer}: ${f.name} ===\n${antwortIn(versuch, f.slot)}`)
             .join('\n\n');
         return { ...grundlage, fileText, ocrDone: false };
     });

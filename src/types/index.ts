@@ -206,6 +206,12 @@ export interface MoodleKennung {
      * `zeichnung`: SVG einer Zeichenfrage; gelesen wird sie nach dem Holen (`lib/moodle/moodle-zeichnung`).
      */
     slots: { slot: number; aufgabe?: string; teilaufgaben?: string[]; punkte?: number; zeichnung?: string }[];
+    /**
+     * Die Fragen, die Moodle selbst bewertet hat, als feste Aufgaben mit den Punkten DIESES Versuchs
+     * (07.12.2026). Sie gehen nie an die KI; nach der Korrektur stehen sie im Ergebnis (`vonMoodle`).
+     * Eingetragen werden sie nicht — sie gehören Moodle.
+     */
+    feste?: Task[];
     /** Zuletzt nach Moodle eingetragen — `abdruck` sagt, mit welchen Punkten und Kommentaren (`moodle-eintrag.ts`). */
     eingetragen?: { am: string; abdruck: string };
 }
