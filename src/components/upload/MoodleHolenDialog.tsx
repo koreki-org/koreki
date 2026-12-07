@@ -79,7 +79,7 @@ function Vorschau({ daten, hatMusterloesung, musterGesperrt, onHole, onSchliesse
             {/* Als <img>: So läuft in der SVG aus Moodle kein Skript, anders als bei eingefügtem HTML. */}
             {/* eslint-disable-next-line @next/next/no-img-element -- Daten-URL aus Moodle, nichts zu optimieren; statischer Export (Desktop) kennt keine Bildoptimierung */}
             {v.beispielZeichnung && <img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(v.beispielZeichnung)}`} alt="Beispiel einer abgegebenen Zeichnung"
-                className="mt-3 h-32 w-44 object-contain rounded-lg border border-border bg-white" data-testid="moodle-beispielzeichnung" />}
+                className="mt-3 h-32 w-44 object-contain rounded-lg border border-border bg-card" data-testid="moodle-beispielzeichnung" />}
             <label className="mt-4 flex items-start gap-3 border-t border-border pt-4 text-sm">
                 <Checkbox checked={mitMuster} disabled={musterGesperrt || !hatMusterloesung} onChange={e => setMitMuster(e.target.checked)} className="mt-0.5" />
                 <span>
