@@ -1,4 +1,5 @@
 import type { BatchFile } from '@/types';
+import { KI_HINWEIS_KURZ } from '@/lib/ai-disclosure';
 import { mitKulanzZeile } from '@/lib/kulanz';
 import type { Task } from '@/lib/logic';
 import { stripPangBlock } from '@/lib/pdf-utils';
@@ -8,8 +9,9 @@ import { stripPangBlock } from '@/lib/pdf-utils';
  *
  * Reine Umformung; das Eintragen selbst macht `useMoodleEintragen`.
  *
- * Eingetragen wird nur, was die Lehrkraft als geprüft markiert hat (Andreas, 06.12.2026). In Moodle
- * gelten die Punkte danach als Bewertung — dorthin gehört kein ungesehener Vorschlag der KI.
+ * Eingetragen wird jede korrigierte Arbeit. Ist nicht jede als geprüft markiert, fragt `useMoodleEintragen`
+ * wie der Export nach (`pruefBestaetigung`, Andreas 07.12.2026). Bis dahin galt „nur geprüfte“ — strenger als
+ * der Export, ohne dass es einen Grund dafür gab: In Moodle wie auf Papier sind die Punkte danach Bewertung.
  *
  * Je Frage braucht Koreki die Aufgabe, aus der die Punkte kommen. Die steht in der Kennung, wenn die
  * Musterlösung aus Moodle kam (eine Frage = eine Aufgabe). Bei eigener Musterlösung fehlt sie, bis es
@@ -27,7 +29,6 @@ export interface MoodleBewertung {
 export type EintragPlan =
     | { art: 'bereit'; bewertungen: MoodleBewertung[]; abdruck: string }
     | { art: 'nicht-korrigiert' }
-    | { art: 'ungeprueft' }
     | { art: 'ohne-zuordnung' }
     | { art: 'abweichung'; grund: string };
 
@@ -39,18 +40,23 @@ const zahl = (wert: number | string | undefined): number => Number(String(wert ?
  * Der Kommentar ist eine Ausgabe für Schüler wie PDF und Slips — also derselbe Weg: ohne den technischen
  * Block der Rechenkette, mit der Kulanz-Zeile. Im ersten Lauf gegen Moodle stand der Rechenketten-Block
  * samt Tabelle im Kommentar (06.12.2026).
+ *
+ * Und wie jede Ausgabe mit der Kennzeichnung als KI-generiert (Art. 50, `lib/ai-disclosure`): Der Kommentar
+ * erreicht die Schülerin oder den Schüler in Moodle ohne Datei, also ohne Dateieigenschaften — die Zeile darunter
+ * ist dort die einzige Herkunftsangabe (07.12.2026, beim Entwurf der Betriebsanleitung aufgefallen). Ein leerer
+ * Kommentar bleibt leer: Dann lässt Moodle den bisherigen stehen, und von Koreki steht nichts darin.
  */
 export function alsMoodleKommentar(task: Task): string {
-    return mitKulanzZeile(stripPangBlock(task.feedback ?? ''), task).trim()
+    const text = mitKulanzZeile(stripPangBlock(task.feedback ?? ''), task).trim()
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
         .replace(/\r?\n/g, '<br>');
+    return text ? `${text}<br><br><em>${KI_HINWEIS_KURZ}</em>` : '';
 }
 
 export function eintragPlanFuer(arbeit: BatchFile): EintragPlan | null {
     const kennung = arbeit.moodle;
     if (!kennung) return null;
     if (arbeit.status !== 'done' || !arbeit.result) return { art: 'nicht-korrigiert' };
-    if (!arbeit.geprueft) return { art: 'ungeprueft' };
     if (kennung.slots.length === 0 || kennung.slots.some(s => !s.aufgabe)) return { art: 'ohne-zuordnung' };
 
     const bewertungen: MoodleBewertung[] = [];
@@ -79,7 +85,6 @@ export function eintragStand(arbeit: BatchFile): 'eingetragen' | 'geaendert' | n
 
 const GRUND: Record<Exclude<EintragPlan['art'], 'bereit' | 'abweichung'>, string> = {
     'nicht-korrigiert': 'noch nicht korrigiert',
-    ungeprueft: 'noch nicht als geprüft markiert',
     'ohne-zuordnung': 'mit eigener Musterlösung geholt (Zuordnung zu den Moodle-Fragen fehlt noch)',
 };
 

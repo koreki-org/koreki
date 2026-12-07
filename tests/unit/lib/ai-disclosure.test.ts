@@ -77,6 +77,17 @@ describe('Waechter: kein Ausgabeweg ohne Kennzeichnung', () => {
         expect(seite!.inhalt).toMatch(/KI_HINWEIS_KURZ/);
     });
 
+    it('der Kommentar, der nach Moodle geht, traegt die Kennzeichnung', () => {
+        // Zweiter Weg ohne Datei (07.12.2026): Feedback als Moodle-Kommentar. Er war bis zum Entwurf der
+        // Betriebsanleitung ungekennzeichnet — dieser Waechter kannte nur Dateien und view.tsx.
+        // Wer an Moodle eintraegt, muss den Kommentar ueber `alsMoodleKommentar` bauen, und der traegt den Hinweis.
+        const eintragend = DATEIEN.filter((d) => /trageInMoodleEin\(/.test(d.inhalt) && !d.pfad.includes(path.join('lib', 'moodle', 'moodle-client')));
+        expect(eintragend.length).toBeGreaterThan(0);
+        for (const d of eintragend) expect({ datei: relativ(d.pfad), baut: /eintragPlanFuer|alsMoodleKommentar/.test(d.inhalt) }).toEqual({ datei: relativ(d.pfad), baut: true });
+        const bau = DATEIEN.find((d) => d.pfad.endsWith(path.join('lib', 'moodle', 'moodle-eintrag.ts')));
+        expect(bau!.inhalt).toMatch(/KI_HINWEIS_KURZ/);
+    });
+
     it('Excel-Dateien entstehen nur ueber den gemeinsamen Schreibpunkt', () => {
         const ohne = DATEIEN.filter(
             (d) =>

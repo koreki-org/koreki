@@ -3,7 +3,8 @@ import type { BatchFile } from '@/types';
 import { askConfirmation } from '@/lib/confirm-dialog';
 import { meldeErfolg, meldeFehler, meldeHinweis } from '@/lib/notify';
 import { toErrorMessage } from '@/lib/error-message';
-import { erzeugeMoodleEintrag } from '@/lib/ai-protocol';
+import { erzeugeBestaetigungsEintrag, erzeugeMoodleEintrag } from '@/lib/ai-protocol';
+import { pruefBestaetigung } from '@/lib/geprueft';
 import { useBatchStore } from '@/hooks/store/useBatchStore';
 import { trageInMoodleEin } from '@/lib/moodle/moodle-client';
 import { ausgelassenText, eintragPlanFuer, eintragStand, type MoodleBewertung } from '@/lib/moodle/moodle-eintrag';
@@ -16,7 +17,8 @@ const arbeitenText = (n: number) => (n === 1 ? '1 Arbeit' : `${n} Arbeiten`);
  * „In Moodle eintragen“ (06.12.2026): Punkte und Feedback der geprüften Moodle-Arbeiten zurück.
  *
  * Fragt vorher, denn danach gelten die Punkte in Moodle als Bewertung und ersetzen, was dort für diese
- * Fragen stand. Arbeitet Arbeit für Arbeit; schlägt eine fehl, laufen die übrigen weiter, und nur
+ * Fragen stand. Ist nicht jede Arbeit als geprüft markiert, bittet dieselbe Rückfrage um die Bestätigung wie
+ * der Export — wer sie gibt, wird beim Export nicht noch einmal gefragt (und umgekehrt). Arbeitet Arbeit für Arbeit; schlägt eine fehl, laufen die übrigen weiter, und nur
  * vollständig eingetragene Arbeiten gelten als eingetragen. Jede eingetragene Aufgabe kommt ins Protokoll.
  */
 export function useMoodleEintragen() {
@@ -41,11 +43,16 @@ export function useMoodleEintragen() {
             return;
         }
         const fragen = auftraege.reduce((n, a) => n + a.bewertungen.length, 0);
+        const store = useBatchStore.getState();
+        const bitte = store.bewertungenBestaetigt ? null : pruefBestaetigung(auftraege.map(a => bestand[a.idx]));
         if (!(await askConfirmation({
             title: 'In Moodle eintragen',
             message: `Punkte und Feedback von ${arbeitenText(auftraege.length)} (${fragen} Fragen) gehen nach Moodle `
-                + 'und ersetzen dort die Bewertung dieser Fragen.' + (ausgelassen ? `\n\nNicht dabei:\n${ausgelassen}` : ''),
+                + 'und ersetzen dort die Bewertung dieser Fragen.' + (bitte ? `\n\n${bitte}` : '')
+                + (ausgelassen ? `\n\nNicht dabei:\n${ausgelassen}` : ''),
         }))) return;
+        if (bitte) store.protokollAnhaengen([erzeugeBestaetigungsEintrag(auftraege.length)]);
+        store.setBewertungenBestaetigt(true);
 
         setLaeuft(true);
         const fehler: string[] = [];

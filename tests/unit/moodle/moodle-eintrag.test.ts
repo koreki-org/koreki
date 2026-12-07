@@ -6,6 +6,9 @@
  */
 import type { BatchFile } from '@/types';
 import { alsMoodleKommentar, ausgelassenText, eintragPlanFuer, eintragStand } from '@/lib/moodle/moodle-eintrag';
+import { KI_HINWEIS_KURZ } from '@/lib/ai-disclosure';
+
+const KZ = `<br><br><em>${KI_HINWEIS_KURZ}</em>`;
 
 const arbeit = (teil: Partial<BatchFile> = {}): BatchFile => ({
     name: 'Schüler #1', status: 'done', error: null, geprueft: true,
@@ -25,13 +28,13 @@ describe('eintragPlanFuer', () => {
         expect(plan).toMatchObject({ art: 'bereit' });
         if (plan?.art !== 'bereit') return;
         expect(plan.bewertungen).toEqual([
-            { slot: 1, aufgabe: 'Aufgabe 1', punkte: 1.5, max: 2, kommentar: 'Formel stimmt.<br>Einheit fehlt.' },
+            { slot: 1, aufgabe: 'Aufgabe 1', punkte: 1.5, max: 2, kommentar: 'Formel stimmt.<br>Einheit fehlt.' + KZ },
             { slot: 3, aufgabe: 'Aufgabe 2', punkte: 2, max: 2, kommentar: '' },
         ]);
     });
 
-    it('lässt ungeprüfte, unkorrigierte und fremde Arbeiten aus', () => {
-        expect(eintragPlanFuer(arbeit({ geprueft: false }))).toEqual({ art: 'ungeprueft' });
+    it('lässt unkorrigierte und fremde Arbeiten aus — ungeprüfte nicht, nach denen fragt das Eintragen', () => {
+        expect(eintragPlanFuer(arbeit({ geprueft: false }))).toMatchObject({ art: 'bereit' });
         expect(eintragPlanFuer(arbeit({ status: 'pending', result: null }))).toEqual({ art: 'nicht-korrigiert' });
         expect(eintragPlanFuer(arbeit({ moodle: undefined }))).toBeNull();
     });
@@ -61,26 +64,25 @@ describe('eintragStand', () => {
 
         const geaendert = { ...eingetragen, result: { tasks: [{ ...eingetragen.result!.tasks![0], pointsObtained: 2 }, eingetragen.result!.tasks![1]] } } as BatchFile;
         expect(eintragStand(geaendert)).toBe('geaendert');
-        expect(eintragStand({ ...eingetragen, geprueft: false })).toBe('geaendert');
     });
 });
 
 describe('alsMoodleKommentar', () => {
     it('entschärft HTML und erhält Zeilenumbrüche', () => {
-        expect(alsMoodleKommentar({ name: 'A', feedback: 'a < b & "c"\nweiter' })).toBe('a &lt; b &amp; &quot;c&quot;<br>weiter');
+        expect(alsMoodleKommentar({ name: 'A', feedback: 'a < b & "c"\nweiter' })).toBe('a &lt; b &amp; &quot;c&quot;<br>weiter' + KZ);
         expect(alsMoodleKommentar({ name: 'A' })).toBe('');
     });
 
     it('geht den Weg aller Schüler-Ausgaben: ohne Rechenketten-Block, mit Kulanz-Zeile', () => {
         const feedback = '[📐 CalcTrace Engine - Mathematischer Abgleich]\n\n| Schritt | Wert |\n|:--|:--|\n| 1 | 9 |\n\n---\n\n[r] Ansatz stimmt.';
         const kommentar = alsMoodleKommentar({ name: 'A', feedback, pointsObtained: 2, kiPunkte: 1.5, kulanz: true, maxPoints: 2 });
-        expect(kommentar).toBe('[r] Ansatz stimmt.<br><br>+0,5 P aus Kulanz');
+        expect(kommentar).toBe('[r] Ansatz stimmt.<br><br>+0,5 P aus Kulanz' + KZ);
     });
 });
 
 describe('ausgelassenText', () => {
     it('fasst die Gründe zusammen', () => {
-        expect(ausgelassenText([{ art: 'ungeprueft' }, { art: 'ungeprueft' }, { art: 'ohne-zuordnung' }]))
-            .toBe('2 Arbeiten: noch nicht als geprüft markiert\n1 Arbeit: mit eigener Musterlösung geholt (Zuordnung zu den Moodle-Fragen fehlt noch)');
+        expect(ausgelassenText([{ art: 'nicht-korrigiert' }, { art: 'nicht-korrigiert' }, { art: 'ohne-zuordnung' }]))
+            .toBe('2 Arbeiten: noch nicht korrigiert\n1 Arbeit: mit eigener Musterlösung geholt (Zuordnung zu den Moodle-Fragen fehlt noch)');
     });
 });

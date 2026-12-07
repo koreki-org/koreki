@@ -1,5 +1,5 @@
 import type { BatchFile } from '../../src/types';
-import { pruefStand, naechsteUngepruefte, exportRueckfrage } from '../../src/lib/geprueft';
+import { pruefStand, naechsteUngepruefte, exportRueckfrage, pruefBestaetigung } from '../../src/lib/geprueft';
 
 const arbeit = (status: BatchFile['status'], geprueft?: boolean): BatchFile =>
     ({ name: 'x', status, result: status === 'done' ? { tasks: [] } : null, geprueft } as unknown as BatchFile);
@@ -32,5 +32,11 @@ describe('Geprüft je Arbeit', () => {
             .toMatch(/^1 von 2 Arbeiten ist noch nicht/);
         expect(exportRueckfrage([arbeit('done'), arbeit('done')]))
             .toMatch(/^Du exportierst die Bewertungen von 2 Arbeiten/);
+    });
+
+    it('Bestätigung ohne Export-Satz: für „In Moodle eintragen“', () => {
+        expect(pruefBestaetigung([arbeit('done', true)])).toBeNull();
+        expect(pruefBestaetigung([arbeit('done')])).toMatch(/^Bitte bestätige, dass du sie geprüft hast/);
+        expect(pruefBestaetigung([arbeit('done', true), arbeit('done')])).toMatch(/^1 von 2 Arbeiten ist noch nicht/);
     });
 });

@@ -40,19 +40,26 @@ export function naechsteUngepruefte(arbeiten: BatchFile[], ab: number): number |
 }
 
 /**
- * Die Rueckfrage vor dem Export — oder `null`, wenn sie entfaellt.
+ * Die Bitte um Bestaetigung vor jeder Ausgabe der Noten — oder `null`, wenn sie entfaellt.
  *
- * Alle korrigierten Arbeiten einzeln geprueft: keine Frage, das ist schon
+ * Alle korrigierten Arbeiten einzeln geprueft: keine Bitte, das ist schon
  * bestaetigt. Teilweise: konkret, wie viele noch fehlen. Gar keine Haken: die
- * bisherige Sammelfrage.
+ * Sammelbitte. Gilt fuer den Export UND fuer „In Moodle eintragen“ (07.12.2026,
+ * Andreas: „wie bei normalen Korrekturen nach geprueft fragen“).
  */
-export function exportRueckfrage(arbeiten: BatchFile[]): string | null {
+export function pruefBestaetigung(arbeiten: BatchFile[]): string | null {
     const { geprueft, korrigiert: anzahl } = pruefStand(arbeiten);
     if (anzahl > 0 && geprueft === anzahl) return null;
-    const wort = anzahl === 1 ? 'Arbeit' : 'Arbeiten';
-    if (geprueft === 0) {
-        return `Du exportierst die Bewertungen von ${anzahl} ${wort}. Bitte bestätige, dass du sie geprüft hast — die Verantwortung für die Noten liegt bei dir.`;
-    }
+    if (geprueft === 0) return 'Bitte bestätige, dass du sie geprüft hast — die Verantwortung für die Noten liegt bei dir.';
     const offen = anzahl - geprueft;
+    const wort = anzahl === 1 ? 'Arbeit' : 'Arbeiten';
     return `${offen} von ${anzahl} ${wort} ${offen === 1 ? 'ist' : 'sind'} noch nicht als geprüft markiert. Bitte bestätige, dass du alle geprüft hast — die Verantwortung für die Noten liegt bei dir.`;
+}
+
+/** Die Rueckfrage vor dem Export — oder `null`, wenn sie entfaellt (s. `pruefBestaetigung`). */
+export function exportRueckfrage(arbeiten: BatchFile[]): string | null {
+    const bitte = pruefBestaetigung(arbeiten);
+    if (bitte === null || pruefStand(arbeiten).geprueft > 0) return bitte;
+    const anzahl = pruefStand(arbeiten).korrigiert;
+    return `Du exportierst die Bewertungen von ${anzahl} ${anzahl === 1 ? 'Arbeit' : 'Arbeiten'}. ${bitte}`;
 }
