@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertTriangle, ArrowLeft, Check, ImageOff, Minus, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Check, ImageOff, Minus, PenLine, X } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Checkbox } from '../ui/Checkbox';
 import { useDialogA11y, useEscapeKey } from '@/hooks/useDialogA11y';
@@ -53,25 +53,31 @@ function Vorschau({ daten, hatMusterloesung, musterGesperrt, onHole, onSchliesse
     const v = vorschauAus(daten);
     // Ohne geladene Musterlösung gibt es nur die aus Moodle; eine geladene bleibt, solange nicht anders gewählt.
     const [mitMuster, setMitMuster] = useState(!hatMusterloesung && !musterGesperrt);
-    const weitere = v.fragen - v.freitext.length;
+    const weitere = v.fragen - v.freitext.length - v.vonHand.length;
     const hinweis = musterGesperrt ? 'Gesperrt, weil schon korrigiert wird. Die geladene Musterlösung bleibt.'
         : !hatMusterloesung ? 'Eigene Musterlösung? Lade sie zuerst, dann hole die Arbeiten.'
         : mitMuster ? 'Ersetzt die geladene Musterlösung samt Aufgabenstruktur.'
         : 'Die geladene Musterlösung bleibt; Koreki ordnet die Antworten ihren Aufgaben zu.';
-    const sperre = v.arbeiten === 0 ? 'Noch keine abgegebenen Versuche.' : v.freitext.length === 0 ? 'Dieser Test hat keine Freitextfragen.' : null;
+    const sperre = v.arbeiten === 0 ? 'Noch keine abgegebenen Versuche.' : v.freitext.length === 0 ? 'Dieser Test hat keine Freitext- oder Zeichenfragen.' : null;
 
     return (
         <>
             <div className="mt-4 grid grid-cols-2 gap-3">
                 <div className="rounded-lg bg-muted p-3"><div className="text-xs text-muted-foreground">Arbeiten</div><div className="text-xl font-semibold">{v.arbeiten}</div></div>
-                <div className="rounded-lg bg-muted p-3"><div className="text-xs text-muted-foreground">Freitextfragen</div><div className="text-xl font-semibold">{v.freitext.length} von {v.fragen}</div></div>
+                <div className="rounded-lg bg-muted p-3"><div className="text-xs text-muted-foreground">Korrigiert Koreki</div><div className="text-xl font-semibold">{v.freitext.length} von {v.fragen}</div></div>
             </div>
             <ul className="mt-4 space-y-1.5 text-sm">
-                {v.freitext.length > 0 && <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-success" />{v.freitext.length} Freitextfrage(n) korrigiert Koreki</li>}
+                {v.freitext.length > 0 && <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-success" />{v.freitext.length} Frage(n) korrigiert Koreki</li>}
+                {v.zeichnungen.length > 0 && <li className="flex gap-2"><PenLine size={16} className="mt-0.5 shrink-0 text-success" />Als Zeichnung abgegeben, Koreki liest die Handschrift: {nenne(v.zeichnungen, v.freitext)}</li>}
                 {weitere > 0 && <li className="flex gap-2 text-muted-foreground"><Minus size={16} className="mt-0.5 shrink-0" />{weitere} weitere Frage(n) bewertet Moodle selbst</li>}
                 {v.ohneErwartung.length > 0 && <li className="flex gap-2 text-warning"><AlertTriangle size={16} className="mt-0.5 shrink-0" />Ohne Erwartungshorizont: {nenne(v.ohneErwartung, v.freitext)}</li>}
                 {v.mitBild.length > 0 && <li className="flex gap-2 text-warning"><ImageOff size={16} className="mt-0.5 shrink-0" />Mit Bild, das Koreki nicht sieht: {nenne(v.mitBild, v.freitext)}</li>}
+                {v.vonHand.length > 0 && <li className="flex gap-2 text-warning"><AlertTriangle size={16} className="mt-0.5 shrink-0" />Kann Koreki nicht lesen, bitte in Moodle bewerten: {v.vonHand.map(f => `„${f.name}“`).join(', ')}</li>}
             </ul>
+            {/* Als <img>: So läuft in der SVG aus Moodle kein Skript, anders als bei eingefügtem HTML. */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- Daten-URL aus Moodle, nichts zu optimieren; statischer Export (Desktop) kennt keine Bildoptimierung */}
+            {v.beispielZeichnung && <img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(v.beispielZeichnung)}`} alt="Beispiel einer abgegebenen Zeichnung"
+                className="mt-3 h-32 w-44 object-contain rounded-lg border border-border bg-white" data-testid="moodle-beispielzeichnung" />}
             <label className="mt-4 flex items-start gap-3 border-t border-border pt-4 text-sm">
                 <Checkbox checked={mitMuster} disabled={musterGesperrt || !hatMusterloesung} onChange={e => setMitMuster(e.target.checked)} className="mt-0.5" />
                 <span>

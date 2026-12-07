@@ -1,10 +1,7 @@
 import { useCallback } from 'react';
-import { BatchFile, Task, AppSettings, GradingMemoryCase, GradingMemory, User, AITask, AiStatus } from '../../types';
+import { BatchFile, Task, AppSettings, User } from '../../types';
 import { performAIRequest } from '../../lib/ai-logic';
 import { resolveOCRSource, applyRedactionsToPreviews } from '../../lib/privacy-utils';
-import { calculateGrade } from '../../lib/logic';
-import { splitTextByTasks } from '../../lib/task-utils';
-import { promisePool } from '../../lib/ai/promise-pool';
 import { runExtractionStrategy } from '../../lib/ai/extraction-logic';
 import { extractTextFromFile, renderDocumentPages } from '../../lib/file-utils';
 import { logger } from '../../lib/logger';
@@ -12,12 +9,10 @@ import { alsAnfrageModus } from '../../lib/ai/app-mode';
 import { useCorrectionRun } from './useCorrectionRun';
 import { useOcrActions } from './useOcrActions';
 import { useLayoutExtraction } from './useLayoutExtraction';
-import { ensureActiveGradingMemorySynced } from '../../lib/grading-memory-sync';
 import { useBatchStore } from '../store/useBatchStore';
-import { isDesktopTarget } from '../../lib/env-context';
-import { apiClient } from '../../lib/api-client';
-import { toErrorMessage, isAbortError, isRateLimitError } from '../../lib/error-message';
+import { toErrorMessage, isAbortError } from '../../lib/error-message';
 import { mitTextBeilagen } from '../../lib/abgabe-buendeln';
+import { verarbeiteNurText } from './moodle-nur-text';
 
 /**
  * Der Ausschnitt des Batch-Zustands, den die Verarbeitung braucht.
@@ -115,10 +110,10 @@ export const useProcessingPipeline = (
                 if (auchFertige ? !nurVorschauFehlt : items[i].status !== 'pending') continue;
                 setCurrentProcessingIndex(i);
                 
-                // Nur Text (Moodle): zuordnen, sofern die Aufgaben nicht schon feststehen (aus Moodle geholt, oder schon zugeordnet).
+                // Nur Text (Moodle): Zeichnungen lesen, dann zuordnen, sofern die Aufgaben nicht schon feststehen.
                 const current = items[i];
                 if (!current.files?.length && current.fileText) {
-                    if (!current.tasks?.length) await internalProcessMapping(i, current.fileText, 1, 1, {}, signal);
+                    await verarbeiteNurText(i, current, signal, { appMode: alsAnfrageModus(userData?.appMode), settings, isComplex: ocrStrategy === 'handwriting', mapping: internalProcessMapping, setBatchFiles });
                     continue;
                 }
 

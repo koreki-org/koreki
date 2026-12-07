@@ -48,6 +48,35 @@ const fuerZweitenVersuch = <T extends { visionTemperature?: number }>(settings: 
     ({ ...settings, visionTemperature: Math.max(settings?.visionTemperature ?? 0, 0.3) });
 
 /**
+ * Fertige Bilder lesen — ohne Datei: geschwärzte Abzüge und Zeichnungen aus Moodle (`lib/moodle/moodle-zeichnung`).
+ * Ein Bild = eine Seite; festgefahrene Seiten werden einmal neu gelesen.
+ */
+export async function erkenneBilder(
+    bilder: { buffers: string[]; mimeType: string; isScanned: boolean },
+    { appMode, settings, isComplex, signal }: { appMode: Parameters<typeof performOCRSeiten>[3]; settings: Parameters<typeof performOCRSeiten>[4]; isComplex?: boolean; signal?: AbortSignal }
+): Promise<OCRResult> {
+    // Lokales Ollama: Bilder auf Seitengroesse — sonst reicht der Grafikspeicher
+    // des Bild-Encoders nicht (siehe ../bild-verkleinern).
+    const quelle = settings?.provider === 'ollama'
+        ? await Promise.all(bilder.buffers.map(b => verkleinereFuerLokaleBilderkennung({ base64: b, mimeType: bilder.mimeType })))
+        : bilder.buffers.map(b => ({ base64: b, mimeType: bilder.mimeType }));
+    const seitenTexte = await performOCRSeiten(
+        quelle.map(q => q.base64), quelle[0]?.mimeType ?? bilder.mimeType, false, appMode, settings,
+        bilder.isScanned, bilder.buffers.length, isComplex, signal
+    );
+    const geprueft = await mitSchleifenPruefung(seitenTexte, i => performOCRRequest(
+        [quelle[i].base64], quelle[i].mimeType, false, appMode, fuerZweitenVersuch(settings),
+        bilder.isScanned, 1, isComplex, signal
+    ));
+    return {
+        ...geprueft,
+        pageCount: bilder.buffers.length,
+        documentType: bilder.isScanned ? 'scanned' : 'typed',
+        previewDataUrls: bilder.buffers.map(b => `data:${bilder.mimeType};base64,${b}`)
+    };
+}
+
+/**
  * Industrial Document Extraction Strategy (Logic in Lib)
  * Decides between Browser-Native Extraction (Typed) and Parallel Image OCR (Scan).
  */
@@ -74,32 +103,7 @@ export async function runExtractionStrategy(
     const lokal = settings?.provider === 'ollama';
 
     // --- CASE 0: Privacy / Source Override ---
-    if (sourceOverride) {
-        const quelle = lokal
-            ? await Promise.all(sourceOverride.buffers.map(b => verkleinereFuerLokaleBilderkennung({ base64: b, mimeType: sourceOverride.mimeType })))
-            : sourceOverride.buffers.map(b => ({ base64: b, mimeType: sourceOverride.mimeType }));
-        const seitenTexte = await performOCRSeiten(
-            quelle.map(q => q.base64),
-            quelle[0]?.mimeType ?? sourceOverride.mimeType, 
-            false, 
-            appMode, 
-            settings, 
-            sourceOverride.isScanned,
-            sourceOverride.buffers.length,
-            isComplex,
-            signal
-        );
-        const geprueft = await mitSchleifenPruefung(seitenTexte, i => performOCRRequest(
-            [quelle[i].base64], quelle[i].mimeType, false, appMode, fuerZweitenVersuch(settings),
-            sourceOverride.isScanned, 1, isComplex, signal
-        ));
-        return {
-            ...geprueft,
-            pageCount: sourceOverride.buffers.length,
-            documentType: sourceOverride.isScanned ? 'scanned' : 'typed',
-            previewDataUrls: sourceOverride.buffers.map(b => `data:${sourceOverride.mimeType};base64,${b}`)
-        };
-    }
+    if (sourceOverride) return erkenneBilder(sourceOverride, { appMode, settings, isComplex, signal });
 
     // --- CASE A: Digital Documents (Non-Scanned) ---
     // Reiner Text ist nie ein Scan, auch wenn im Dialog „Scan" gewaehlt wurde:

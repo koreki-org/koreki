@@ -1,6 +1,7 @@
 import type { BatchFile, MoodleKennung } from '@/types';
 import type { Task } from '@/lib/logic';
 import { baueSchuelertext } from '@/lib/schuelertext';
+import { UNBEANTWORTET, zeichnungPlatzhalter } from './moodle-zeichnung';
 import type { MoodleFrageImVersuch, MoodleVersuch, MoodleVersuche } from './moodle-schemas';
 
 /**
@@ -8,17 +9,15 @@ import type { MoodleFrageImVersuch, MoodleVersuch, MoodleVersuche } from './mood
  *
  * Nur reine Umformung, kein Netz und kein Zustand; das Fenster „Aus Moodle holen“ ruft das.
  *
- * Koreki korrigiert nur Freitextfragen (`essay`): Genau die kann Moodle nicht selbst bewerten.
- * Alles andere bewertet Moodle, und Koreki lässt es aus.
+ * Koreki korrigiert Freitextfragen (`essay`) und Zeichenfragen (`drawing`, Plugin ab 0.4): Genau die kann
+ * Moodle nicht selbst bewerten. Eine Zeichnung liest Koreki nach dem Holen mit der Bilderkennung; bis dahin
+ * steht ein Platzhalter in der Aufgabe. Alles andere bewertet Moodle, und Koreki lässt es aus.
  *
  * Zwei Wege zu den Arbeiten:
  * - Musterlösung aus Moodle und genauso viele erkannte Aufgaben wie Freitextfragen: Jede
  *   Antwort landet direkt in ihrer Aufgabe, ein Zuordnungsaufruf je Arbeit fällt weg.
  * - Sonst: der ganze Text mit Fragenköpfen, wie beim Excel-Export; die Zuordnung läuft wie dort.
  */
-
-/** Was die Zuordnung in ein leeres Feld schreibt — hier dasselbe, damit die Prüfansicht es gleich behandelt. */
-const UNBEANTWORTET = '[unbeantwortet]';
 
 export interface MoodleFrage {
     slot: number;
@@ -27,6 +26,8 @@ export interface MoodleFrage {
     erwartung: string;
     punkte: number;
     bilder: number;
+    /** Zeichenfrage: Die Antwort ist eine Zeichnung, die Koreki erst lesen muss. */
+    zeichnung: boolean;
 }
 
 export interface MoodleVorschau {
@@ -35,9 +36,15 @@ export interface MoodleVorschau {
     freitext: MoodleFrage[];
     ohneErwartung: MoodleFrage[];
     mitBild: MoodleFrage[];
+    zeichnungen: MoodleFrage[];
+    /** Weder Freitext noch von Moodle bewertet, etwa Zeichenfragen: Koreki liest sie (noch) nicht. */
+    vonHand: MoodleFrage[];
+    /** Eine abgegebene Zeichnung als Beispiel, damit die Lehrkraft sieht, worum es geht; sonst leer. */
+    beispielZeichnung: string;
 }
 
-const istFreitext = (frage: MoodleFrageImVersuch): boolean => frage.qtype === 'essay';
+/** `freitext` heißt im Folgenden: was Koreki korrigiert — Freitext- und Zeichenfragen. */
+const istFreitext = (frage: MoodleFrageImVersuch): boolean => frage.qtype === 'essay' || frage.qtype === 'drawing';
 
 /**
  * Je Person nur der letzte abgegebene Versuch (Andreas, 06.12.2026). In einer Klassenarbeit gibt es
@@ -53,26 +60,31 @@ export function letzteVersuche(versuche: MoodleVersuch[]): MoodleVersuch[] {
 }
 
 /** Die Fragen des Tests, wie der erste Versuch sie zeigt (der Aufbau ist bei allen Versuchen gleich). */
-function fragenDes(versuch: MoodleVersuch | undefined): MoodleFrage[] {
-    return (versuch?.slots ?? []).filter(istFreitext).map(f => ({
+function fragenDes(versuch: MoodleVersuch | undefined, welche: (frage: MoodleFrageImVersuch) => boolean = istFreitext): MoodleFrage[] {
+    return (versuch?.slots ?? []).filter(welche).map(f => ({
         slot: f.slot,
         name: f.name.trim(),
         text: f.questiontext.trim(),
         erwartung: f.graderinfo.trim(),
         punkte: f.maxmark,
         bilder: f.images,
+        zeichnung: f.qtype === 'drawing',
     }));
 }
 
 export function vorschauAus(daten: MoodleVersuche): MoodleVorschau {
     const versuche = letzteVersuche(daten.attempts);
     const freitext = fragenDes(versuche[0]);
+    const vonHand = fragenDes(versuche[0], f => !istFreitext(f) && !f.autograded);
     return {
         arbeiten: versuche.length,
         fragen: versuche[0]?.slots.length ?? 0,
         freitext,
         ohneErwartung: freitext.filter(f => !f.erwartung),
         mitBild: freitext.filter(f => f.bilder > 0),
+        zeichnungen: freitext.filter(f => f.zeichnung),
+        vonHand,
+        beispielZeichnung: versuche.flatMap(v => v.slots).find(f => f.drawing)?.drawing ?? '',
     };
 }
 
@@ -91,8 +103,17 @@ export function musterloesungAusMoodle(testname: string, fragen: MoodleFrage[]):
     return [`# ${testname}`, ...teile].join('\n\n') + '\n';
 }
 
-const antwortIn = (versuch: MoodleVersuch, slot: number): string =>
-    versuch.slots.find(s => s.slot === slot)?.response.trim() ?? '';
+/** Die Antwort als Text; eine Zeichnung steht als Platzhalter, bis sie gelesen ist. */
+const antwortIn = (versuch: MoodleVersuch, slot: number): string => {
+    const frage = versuch.slots.find(s => s.slot === slot);
+    if (frage?.drawing) return zeichnungPlatzhalter(slot);
+    return frage?.response.trim() || UNBEANTWORTET;
+};
+
+const zeichnungIn = (versuch: MoodleVersuch, slot: number): { zeichnung?: string } => {
+    const svg = versuch.slots.find(s => s.slot === slot)?.drawing;
+    return svg ? { zeichnung: svg } : {};
+};
 
 /**
  * Die Arbeiten. `aufgaben` ist die eingelesene Aufgabenstruktur — passt sie eins zu eins auf die
@@ -107,8 +128,9 @@ export function arbeitenAusMoodle(cmid: number, daten: MoodleVersuche, aufgaben:
         const kennung: MoodleKennung = {
             cmid,
             attemptid: versuch.attemptid,
-            slots: fragen.map((f, i) => (direkt ? { slot: f.slot, aufgabe: aufgaben[i].name, punkte: f.punkte } : { slot: f.slot, punkte: f.punkte })),
+            slots: fragen.map((f, i) => ({ slot: f.slot, ...(direkt ? { aufgabe: aufgaben[i].name } : {}), punkte: f.punkte, ...zeichnungIn(versuch, f.slot) })),
         };
+        const mitZeichnung = kennung.slots.some(s => s.zeichnung);
         const grundlage: BatchFile = {
             name: `Schüler #${idx + 1}`,
             originalName: versuch.fullname.trim() || `Moodle-Versuch ${versuch.attemptid}`,
@@ -121,11 +143,11 @@ export function arbeitenAusMoodle(cmid: number, daten: MoodleVersuche, aufgaben:
             moodle: kennung,
         };
         if (direkt) {
-            const tasks: Task[] = fragen.map((f, i) => ({ name: aufgaben[i].name, content: antwortIn(versuch, f.slot) || UNBEANTWORTET }));
-            return { ...grundlage, tasks, fileText: baueSchuelertext(tasks), ocrDone: true };
+            const tasks: Task[] = fragen.map((f, i) => ({ name: aufgaben[i].name, content: antwortIn(versuch, f.slot) }));
+            return { ...grundlage, tasks, fileText: baueSchuelertext(tasks), ocrDone: !mitZeichnung };
         }
         const fileText = fragen
-            .map((f, i) => `=== MOODLE: Frage ${i + 1}: ${f.name} ===\n${antwortIn(versuch, f.slot) || UNBEANTWORTET}`)
+            .map((f, i) => `=== MOODLE: Frage ${i + 1}: ${f.name} ===\n${antwortIn(versuch, f.slot)}`)
             .join('\n\n');
         return { ...grundlage, fileText, ocrDone: false };
     });

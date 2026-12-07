@@ -8,7 +8,7 @@ import { abschnittDerAufgabe } from '@/lib/schuelertext';
 const frage = (slot: number, teil: Partial<MoodleFrageImVersuch> = {}): MoodleFrageImVersuch => ({
     slot, questionid: 100 + slot, qtype: 'essay', autograded: false, name: `Frage ${slot}`,
     questiontext: `Erkläre Begriff ${slot}.`, graderinfo: `Erwartet: Merkmal ${slot}`, maxmark: 2,
-    mark: null, state: 'needsgrading', response: `Antwort ${slot}`, attachments: 0, images: 0, ...teil,
+    mark: null, state: 'needsgrading', response: `Antwort ${slot}`, attachments: 0, images: 0, drawing: '', ...teil,
 });
 
 const versuch = (attemptid: number, userid: number, attempt: number, slots: MoodleFrageImVersuch[]): MoodleVersuch => ({
@@ -37,6 +37,17 @@ describe('vorschauAus', () => {
         expect(v.freitext.map(f => f.slot)).toEqual([1, 3]);
         expect(v.ohneErwartung.map(f => f.slot)).toEqual([]);
         expect(v.mitBild.map(f => f.slot)).toEqual([]);
+    });
+
+    it('zählt Zeichenfragen zu dem, was Koreki korrigiert, und nennt andere von Hand zu bewertende Fragen', () => {
+        const zeichnung = frage(4, { qtype: 'drawing', response: '', drawing: '<svg><path d="M0 0 L9 9"/></svg>' });
+        const fremd = frage(5, { qtype: 'irgendeinplugin', response: '' });
+        const v = vorschauAus({ ...TEST, attempts: [versuch(14, 3, 1, [frage(1), frage(2, { qtype: 'multichoice', autograded: true }), zeichnung, fremd])] });
+        expect(v.freitext.map(f => f.slot)).toEqual([1, 4]);
+        expect(v.zeichnungen.map(f => f.slot)).toEqual([4]);
+        expect(v.vonHand.map(f => f.slot)).toEqual([5]);
+        expect(v.beispielZeichnung).toBe('<svg><path d="M0 0 L9 9"/></svg>');
+        expect(vorschauAus(TEST)).toMatchObject({ zeichnungen: [], vonHand: [], beispielZeichnung: '' });
     });
 
     it('sieht Lücken im ersten gezählten Versuch', () => {
@@ -76,6 +87,21 @@ describe('arbeitenAusMoodle', () => {
         expect(a.ocrDone).toBe(false);
         expect(a.fileText).toBe('=== MOODLE: Frage 1: Frage 1 ===\n[unbeantwortet]\n\n=== MOODLE: Frage 2: Frage 3 ===\nAntwort 3');
         expect(a.moodle?.slots).toEqual([{ slot: 1, punkte: 2 }, { slot: 3, punkte: 2 }]);
+    });
+
+    it('eine Zeichnung steht als Platzhalter in der Aufgabe, bis sie gelesen ist', () => {
+        const svg = '<svg><path d="M0 0 L9 9"/></svg>';
+        const mitZeichnung: MoodleVersuche = { quizname: 'Z', attempts: [versuch(21, 1, 1, [frage(1), frage(2, { qtype: 'drawing', response: '', drawing: svg })])] };
+        const [a] = arbeitenAusMoodle(7, mitZeichnung, aufgaben);
+        expect(a.tasks?.[1].content).toBe('[Zeichnung aus Moodle, Frage 2: wird gelesen]');
+        expect(a.moodle?.slots[1]).toEqual({ slot: 2, aufgabe: 'Aufgabe 2', punkte: 2, zeichnung: svg });
+        expect(a.ocrDone).toBe(false);
+        const [b] = arbeitenAusMoodle(7, mitZeichnung, null);
+        expect(b.fileText).toContain('=== MOODLE: Frage 2: Frage 2 ===\n[Zeichnung aus Moodle, Frage 2: wird gelesen]');
+        // Leer abgegeben: keine Zeichnung, also nichts zu lesen.
+        const [c] = arbeitenAusMoodle(7, { quizname: 'Z', attempts: [versuch(22, 2, 1, [frage(1), frage(2, { qtype: 'drawing', response: '' })])] }, aufgaben);
+        expect(c.tasks?.[1].content).toBe('[unbeantwortet]');
+        expect(c.ocrDone).toBe(true);
     });
 
     it('ohne Musterlösung aus Moodle ebenso', () => {

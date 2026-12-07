@@ -10,6 +10,7 @@ import { holeMoodleTests, holeMoodleVersuche } from '@/lib/moodle/moodle-client'
 import { ladeMoodleStand, MOODLE_STAND_GEAENDERT } from '@/lib/moodle/moodle-verbindung';
 import { arbeitenAusMoodle, musterloesungAusMoodle, ohneSchonGeladene, vorschauAus } from '@/lib/moodle/moodle-import';
 import type { MoodleTest, MoodleVersuche } from '@/lib/moodle/moodle-schemas';
+import { offeneZeichnungen } from '@/lib/moodle/moodle-zeichnung';
 
 /**
  * Was „Aus Moodle holen“ von der Korrektur braucht — dieselben Motoren wie Datei-Upload und Musterlösung.
@@ -97,14 +98,16 @@ export function useMoodleImport(motor: MoodleMotor | undefined) {
         const { neu, doppelt } = ohneSchonGeladene(arbeitenAusMoodle(test.cmid, daten, aufgaben), useBatchStore.getState().batchFiles);
         useBatchStore.getState().setBatchFiles(prev => fuegeArbeitenHinzu(prev, neu).liste);
         const ohneAufgaben = neu.filter(a => !a.tasks?.length).length;
+        const mitZeichnung = neu.filter(a => offeneZeichnungen(a).length > 0).length;
         const teile = neu.length === 0
             ? [`Alle ${doppelt} Arbeit(en) aus „${daten.quizname}“ waren schon geladen.`]
             : [`${neu.length} Arbeit(en) aus „${daten.quizname}“ geholt.`, ...(doppelt > 0 ? [`${doppelt} waren schon geladen.`] : [])];
+        if (mitZeichnung > 0) teile.push('Koreki liest jetzt die Zeichnungen.');
         if (ohneAufgaben > 0) teile.push('Koreki ordnet die Antworten jetzt den Aufgaben zu.');
         (neu.length > 0 ? meldeErfolg : meldeHinweis)(teile.join(' '));
-        if (ohneAufgaben > 0) {
+        if (ohneAufgaben > 0 || mitZeichnung > 0) {
             try { await motor.startExtraction(useBatchStore.getState().batchFiles); }
-            catch (err) { meldeFehler(toErrorMessage(err, 'Die Zuordnung ist fehlgeschlagen.')); }
+            catch (err) { meldeFehler(toErrorMessage(err, mitZeichnung > 0 ? 'Lesen oder Zuordnen ist fehlgeschlagen.' : 'Die Zuordnung ist fehlgeschlagen.')); }
         }
     };
 

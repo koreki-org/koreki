@@ -1,4 +1,5 @@
 import React from 'react';
+import { zeigtBildNebenText } from '@/lib/bild-neben-text';
 import { AlertTriangle, Image as ImageIcon, ChevronDown } from 'lucide-react';
 import { Button } from '../../ui/Button';
 import { Badge } from '../../ui/Badge';
@@ -108,7 +109,7 @@ export const BatchDoneHeader: React.FC<BatchDoneHeaderProps> = ({
                     )}
                 </div>
             )}
-            {item.documentType === 'scanned' && (
+            {zeigtBildNebenText(item) && (
                 <Button
                     variant="outline"
                     size="sm"

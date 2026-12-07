@@ -58,6 +58,8 @@ const frageImVersuchSchema = z.object({
     attachments: z.number().int(),
     /** Bilder in Fragetext und Bewerter-Info (Plugin ab 0.3; ältere liefern es nicht). */
     images: z.number().int().default(0),
+    /** SVG einer Freihand-Zeichnung (`qtype_drawing`, Plugin ab 0.4), sonst leer. */
+    drawing: z.string().default(''),
 });
 export type MoodleFrageImVersuch = z.infer<typeof frageImVersuchSchema>;
 

@@ -5,6 +5,7 @@ import { Button } from '../ui/Button';
 import { AufgabenReiter } from '../ui/AufgabenReiter';
 import { EditableMathArea } from '../ui/EditableMathArea';
 import { BatchScanViewer } from './parts/BatchScanViewer';
+import { zeigtBildNebenText } from '@/lib/bild-neben-text';
 import { ZuordnungsHinweis } from './parts/ZuordnungsHinweis';
 import { OcrMarkenEntfernen } from './parts/OcrMarkenEntfernen';
 import { ReiterNadel } from './parts/ReiterNadel';
@@ -67,9 +68,9 @@ export const BatchItemPendingView: React.FC<BatchItemPendingViewProps> = ({
     );
 
     return (
-        <div className={cn("grid grid-cols-1 gap-4 sm:gap-8 h-fit", item.documentType === 'scanned' && "md:grid-cols-2")}>
+        <div className={cn("grid grid-cols-1 gap-4 sm:gap-8 h-fit", zeigtBildNebenText(item) && "md:grid-cols-2")}>
             {/* OCR Verification View */}
-            <div className={cn("flex flex-col gap-4 min-h-[180px] md:min-h-[200px] md:max-h-[600px]", (mobileViewMode === 'image' && item.documentType === 'scanned') ? "hidden md:flex" : "flex", "md:flex")}>
+            <div className={cn("flex flex-col gap-4 min-h-[180px] md:min-h-[200px] md:max-h-[600px]", (mobileViewMode === 'image' && zeigtBildNebenText(item)) ? "hidden md:flex" : "flex", "md:flex")}>
                 <div className="flex-1 space-y-4 w-full flex flex-col min-h-0">
                     {/* RESTORATION: Image 2 Header Title */}
                     {/* Mindesthoehe = Knopf + Abstand: Verschwindet „Alle … (?) entfernen", springt die Zeile nicht. */}
@@ -142,7 +143,7 @@ export const BatchItemPendingView: React.FC<BatchItemPendingViewProps> = ({
             </div>
 
             {/* Scan column (Pending) */}
-            {item.documentType === 'scanned' && (
+            {zeigtBildNebenText(item) && (
                 <BatchScanViewer
                     item={item}
                     previewUrl={previewUrl}
