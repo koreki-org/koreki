@@ -1,7 +1,7 @@
 /**
  * Aus einem Moodle-Test werden Arbeiten und Musterlösung (Layer 1). Alle Werte erfunden.
  */
-import { arbeitenAusMoodle, letzteVersuche, musterloesungAusMoodle, ohneSchonGeladene, vorschauAus } from '@/lib/moodle/moodle-import';
+import { arbeitenAusMoodle, aufgabenJeFrage, letzteVersuche, musterloesungAusMoodle, ohneSchonGeladene, vorschauAus } from '@/lib/moodle/moodle-import';
 import type { MoodleFrageImVersuch, MoodleVersuch, MoodleVersuche } from '@/lib/moodle/moodle-schemas';
 import { abschnittDerAufgabe } from '@/lib/schuelertext';
 
@@ -102,6 +102,31 @@ describe('arbeitenAusMoodle', () => {
         const [c] = arbeitenAusMoodle(7, { quizname: 'Z', attempts: [versuch(22, 2, 1, [frage(1), frage(2, { qtype: 'drawing', response: '' })])] }, aufgaben);
         expect(c.tasks?.[1].content).toBe('[unbeantwortet]');
         expect(c.ocrDone).toBe(true);
+    });
+
+    it('eine Frage mit Teilaufgaben geht in die Zuordnung, die Kennung merkt sich die Teilaufgaben', () => {
+        const teile = [
+            { name: 'Aufgabe 1a', hauptaufgabe: { name: 'Aufgabe 1', stamm: 'Ausgangslage' } },
+            { name: 'Aufgabe 1b', hauptaufgabe: { name: 'Aufgabe 1', stamm: 'Ausgangslage' } },
+            { name: 'Aufgabe 2' },
+        ];
+        const [a] = arbeitenAusMoodle(7, TEST, teile);
+        expect(a.tasks).toBeUndefined();
+        expect(a.ocrDone).toBe(false);
+        expect(a.moodle?.slots).toEqual([{ slot: 1, teilaufgaben: ['Aufgabe 1a', 'Aufgabe 1b'], punkte: 2 }, { slot: 3, aufgabe: 'Aufgabe 2', punkte: 2 }]);
+    });
+
+    it('ordnet nicht zu, wenn die Nummern kein lückenloses Bild ergeben', () => {
+        // Gleiche Anzahl, aber Frage 2 hat keine Aufgabe: früher landete „Aufgabe 1b“ in Frage 2.
+        const [a] = arbeitenAusMoodle(7, TEST, [{ name: 'Aufgabe 1a' }, { name: 'Aufgabe 1b' }]);
+        expect(a.moodle?.slots).toEqual([{ slot: 1, punkte: 2 }, { slot: 3, punkte: 2 }]);
+        expect(aufgabenJeFrage([{ name: 'Aufgabe 3' }, { name: 'Aufgabe 1' }], 2)).toBeNull();
+        expect(aufgabenJeFrage([{ name: 'Aufgabe 2' }, { name: 'Aufgabe 1' }], 2)).toEqual([['Aufgabe 1'], ['Aufgabe 2']]);
+    });
+
+    it('Aufgaben ohne Nummer: wie bisher eins zu eins bei gleicher Anzahl', () => {
+        const [a] = arbeitenAusMoodle(7, TEST, [{ name: 'Erste' }, { name: 'Zweite' }]);
+        expect(a.moodle?.slots).toEqual([{ slot: 1, aufgabe: 'Erste', punkte: 2 }, { slot: 3, aufgabe: 'Zweite', punkte: 2 }]);
     });
 
     it('ohne Musterlösung aus Moodle ebenso', () => {

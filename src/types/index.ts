@@ -195,7 +195,8 @@ export interface AppSettings {
 
 /**
  * Woher eine Arbeit in Moodle stammt. `slots` nennt die korrigierten Freitextfragen in Testreihenfolge;
- * `aufgabe` steht, wenn die Musterlösung aus Moodle kam und Frage und Aufgabe eins zu eins zusammengehören.
+ * `aufgabe` steht, wenn die Musterlösung aus Moodle kam und Frage und Aufgabe eins zu eins zusammengehören;
+ * `teilaufgaben`, wenn eine Frage in mehrere Teilaufgaben zerfällt (a, b, c in einem Antwortfeld, 07.12.2026).
  */
 export interface MoodleKennung {
     cmid: number;
@@ -204,7 +205,7 @@ export interface MoodleKennung {
      * `punkte`: Höchstpunkte der Frage in Moodle (fehlt bei Arbeiten, die vor dem Rückweg geholt wurden).
      * `zeichnung`: SVG einer Zeichenfrage; gelesen wird sie nach dem Holen (`lib/moodle/moodle-zeichnung`).
      */
-    slots: { slot: number; aufgabe?: string; punkte?: number; zeichnung?: string }[];
+    slots: { slot: number; aufgabe?: string; teilaufgaben?: string[]; punkte?: number; zeichnung?: string }[];
     /** Zuletzt nach Moodle eingetragen — `abdruck` sagt, mit welchen Punkten und Kommentaren (`moodle-eintrag.ts`). */
     eingetragen?: { am: string; abdruck: string };
 }

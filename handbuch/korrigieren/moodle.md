@@ -27,6 +27,8 @@ Unter **Schülerarbeiten** erscheint nach dem Verbinden der Knopf **Aus Moodle h
 
 **Musterlösung aus Moodle übernehmen** baut die Musterlösung aus dem Fragetext, den Punkten und dem Feld „Informationen für Bewerter/innen“ jeder Frage. Je Frage entsteht eine Aufgabe. Schreib deinen Erwartungshorizont also am besten schon in Moodle in dieses Feld. Wofür es jeden Punkt gibt, gehört auch hier hinein: [Eine gute Musterlösung](/korrigieren/ablauf#musterloesung).
 
+**Teilaufgaben in einer Frage.** Eine Frage darf Teilaufgaben a), b), c) mit einem gemeinsamen Antwortfeld haben. Schreib sie im Fragetext als „a) …“, „b) …“ und gib im Erwartungshorizont an, was jede Teilaufgabe bringt. Koreki macht daraus Teilaufgaben wie „Aufgabe 1a“ und teilt die Antwort beim Holen auf. Prüf in der Prüfansicht, ob jeder Teil an der richtigen Stelle steht.
+
 Hast du lieber deine eigene Musterlösung, lädst du sie zuerst und holst danach die Arbeiten ohne Haken. Koreki ordnet die Antworten dann ihren Aufgaben zu. Eintragen in Moodle geht in diesem Fall noch nicht, siehe unten.
 
 Holst du einen Test ein zweites Mal, kommen nur neue Abgaben dazu. Was schon geladen ist, erkennt Koreki.
@@ -52,7 +54,8 @@ Sind die Arbeiten korrigiert, steht im Kopf von **Alle Arbeiten** der Knopf **In
 Gut zu wissen:
 
 - **Nur mit der Musterlösung aus Moodle.** Mit eigener Musterlösung weiß Koreki noch nicht, welche Punkte zu welcher Moodle-Frage gehören. Solche Arbeiten lässt Koreki aus und sagt es dir.
-- **Punkte werden nicht umgerechnet.** Hat eine Aufgabe in Koreki andere Höchstpunkte als die Frage in Moodle, trägt Koreki diese Arbeit nicht ein und nennt die Aufgabe.
+- **Teilaufgaben gehen zusammen in ihre Frage.** Koreki zählt ihre Punkte zusammen. Im Kommentar steht das Feedback jeder Teilaufgabe unter ihrem Namen.
+- **Punkte werden nicht umgerechnet.** Hat eine Aufgabe in Koreki andere Höchstpunkte als die Frage in Moodle, trägt Koreki diese Arbeit nicht ein und nennt die Aufgabe. Bei Teilaufgaben zählt ihre Summe.
 - **Das Feedback** sieht aus wie auf den Slips: ohne die Rechentabelle, mit den Korrekturzeichen [r] und [f] und darunter dem Hinweis „KI-generiert, von der Lehrkraft freigegeben“. Ist das Feedback einer Aufgabe leer, bleibt der bisherige Kommentar in Moodle stehen.
 - Jede eingetragene Aufgabe steht im **Protokoll**.
 - Klappt es bei einer Arbeit nicht, trägt Koreki die übrigen trotzdem ein und nennt dir die, die fehlt.

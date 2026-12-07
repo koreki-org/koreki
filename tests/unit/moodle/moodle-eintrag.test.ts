@@ -43,6 +43,31 @@ describe('eintragPlanFuer', () => {
         expect(eintragPlanFuer(arbeit({ moodle: { cmid: 7, attemptid: 12, slots: [{ slot: 1 }, { slot: 3 }] } }))).toEqual({ art: 'ohne-zuordnung' });
     });
 
+    it('fasst Teilaufgaben zu einer Frage zusammen: Punkte summiert, Feedback untereinander', () => {
+        const mitTeilen = arbeit({
+            result: { tasks: [
+                { name: 'Aufgabe 1a', pointsObtained: 2, maxPoints: 2, feedback: 'Richtig.' },
+                { name: 'Aufgabe 1b', pointsObtained: '0,5', maxPoints: 2, feedback: '' },
+                { name: 'Aufgabe 1c', pointsObtained: 1, maxPoints: 2, feedback: 'Falscher Wert.' },
+            ] } as unknown as BatchFile['result'],
+            moodle: { cmid: 7, attemptid: 12, slots: [{ slot: 1, teilaufgaben: ['Aufgabe 1a', 'Aufgabe 1b', 'Aufgabe 1c'], punkte: 6 }] },
+        });
+        const plan = eintragPlanFuer(mitTeilen);
+        expect(plan).toEqual({
+            art: 'bereit',
+            bewertungen: [{ slot: 1, aufgabe: 'Aufgabe 1a, Aufgabe 1b, Aufgabe 1c', punkte: 3.5, max: 6,
+                kommentar: '<strong>Aufgabe 1a</strong><br>Richtig.<br><br><strong>Aufgabe 1c</strong><br>Falscher Wert.' + KZ }],
+            abdruck: expect.any(String),
+        });
+    });
+
+    it('trägt Teilaufgaben nicht ein, wenn ihre Summe nicht zu Moodle passt oder eine fehlt', () => {
+        const slots = (punkte: number, teilaufgaben = ['Aufgabe 1', 'Aufgabe 2']) => ({ moodle: { cmid: 7, attemptid: 12, slots: [{ slot: 1, teilaufgaben, punkte }] } });
+        expect(eintragPlanFuer(arbeit(slots(5)))).toEqual({ art: 'abweichung', grund: '„Aufgabe 1, Aufgabe 2“ hat in Koreki 4 P, in Moodle 5 P.' });
+        expect(eintragPlanFuer(arbeit(slots(4, ['Aufgabe 1', 'Aufgabe 9'])))).toEqual({ art: 'abweichung', grund: '„Aufgabe 9“ fehlt im Ergebnis.' });
+        expect(eintragPlanFuer(arbeit(slots(4)))).toMatchObject({ art: 'bereit' });
+    });
+
     it('rechnet abweichende Höchstpunkte nicht um', () => {
         const plan = eintragPlanFuer(arbeit({ moodle: { cmid: 7, attemptid: 12, slots: [{ slot: 1, aufgabe: 'Aufgabe 1', punkte: 4 }] } }));
         expect(plan).toEqual({ art: 'abweichung', grund: '„Aufgabe 1“ hat in Koreki 2 P, in Moodle 4 P.' });
@@ -83,6 +108,6 @@ describe('alsMoodleKommentar', () => {
 describe('ausgelassenText', () => {
     it('fasst die Gründe zusammen', () => {
         expect(ausgelassenText([{ art: 'nicht-korrigiert' }, { art: 'nicht-korrigiert' }, { art: 'ohne-zuordnung' }]))
-            .toBe('2 Arbeiten: noch nicht korrigiert\n1 Arbeit: mit eigener Musterlösung geholt (Zuordnung zu den Moodle-Fragen fehlt noch)');
+            .toBe('2 Arbeiten: noch nicht korrigiert\n1 Arbeit: Koreki weiß nicht, welche Aufgabe zu welcher Moodle-Frage gehört (eigene Musterlösung, oder Aufgaben ohne Fragennummer)');
     });
 });

@@ -14,9 +14,10 @@ import type { MoodleFrageImVersuch, MoodleVersuch, MoodleVersuche } from './mood
  * steht ein Platzhalter in der Aufgabe. Alles andere bewertet Moodle, und Koreki lässt es aus.
  *
  * Zwei Wege zu den Arbeiten:
- * - Musterlösung aus Moodle und genauso viele erkannte Aufgaben wie Freitextfragen: Jede
- *   Antwort landet direkt in ihrer Aufgabe, ein Zuordnungsaufruf je Arbeit fällt weg.
- * - Sonst: der ganze Text mit Fragenköpfen, wie beim Excel-Export; die Zuordnung läuft wie dort.
+ * - Musterlösung aus Moodle und je Freitextfrage genau eine erkannte Aufgabe: Jede Antwort landet
+ *   direkt in ihrer Aufgabe, ein Zuordnungsaufruf je Arbeit fällt weg.
+ * - Sonst: der ganze Text mit Fragenköpfen, wie beim Excel-Export; die Zuordnung läuft wie dort. Das gilt
+ *   auch für Fragen mit a), b), c) in einem Antwortfeld — die Zuordnung teilt die Antwort auf.
  */
 
 export interface MoodleFrage {
@@ -116,19 +117,60 @@ const zeichnungIn = (versuch: MoodleVersuch, slot: number): { zeichnung?: string
 };
 
 /**
- * Die Arbeiten. `aufgaben` ist die eingelesene Aufgabenstruktur — passt sie eins zu eins auf die
- * Freitextfragen, bekommt jede Arbeit ihre Aufgaben gleich mit, sonst geht sie in die Zuordnung.
+ * Welche Aufgaben aus welcher Frage stammen — nur für eine Musterlösung aus Moodle (07.12.2026).
+ *
+ * `musterloesungAusMoodle` macht aus Frage k die Überschrift „Aufgabe k“. Steht in der Frage a), b), c),
+ * legt das Einlesen daraus Teilaufgaben an („Aufgabe 1a“ …); ihre erste Zahl — im Namen der Hauptaufgabe,
+ * sonst im eigenen — ist die Nummer der Frage. Ergibt das kein lückenloses Bild (eine Aufgabe ohne Nummer,
+ * eine Nummer ohne Frage, eine Frage ohne Aufgabe), gibt es keine Zuordnung: Dann wird nichts eingetragen,
+ * statt zu raten. Ob die Punkte zusammenpassen, prüft das Eintragen (`eintragPlanFuer`).
+ */
+export function aufgabenJeFrage(aufgaben: Task[], fragen: number): string[][] | null {
+    if (fragen === 0 || aufgaben.length === 0) return null;
+    const gruppen: string[][] = Array.from({ length: fragen }, () => []);
+    for (const aufgabe of aufgaben) {
+        const nummer = Number((aufgabe.hauptaufgabe?.name ?? aufgabe.name ?? '').match(/\d+/)?.[0]);
+        if (!aufgabe.name || !Number.isInteger(nummer) || nummer < 1 || nummer > fragen) return null;
+        gruppen[nummer - 1].push(aufgabe.name);
+    }
+    return gruppen.every(g => g.length > 0) ? gruppen : null;
+}
+
+/**
+ * Je Frage die Aufgaben — über die Nummern. Nur wo KEINE Aufgabe eine Nummer trägt, gilt wie bis zum
+ * 07.12.2026 die Reihenfolge bei gleicher Anzahl: Bei nummerierten Aufgaben hieße das, „Aufgabe 1b“ in
+ * Frage 2 einzutragen, sobald die Anzahl zufällig passt.
+ */
+function zuordnungJeFrage(aufgaben: Task[] | null, fragen: number): string[][] | null {
+    if (!aufgaben) return null;
+    const gruppen = aufgabenJeFrage(aufgaben, fragen);
+    if (gruppen) return gruppen;
+    const ohneNummern = aufgaben.every(a => a.name && !/\d/.test(a.name) && !a.hauptaufgabe);
+    return ohneNummern && aufgaben.length === fragen && fragen > 0 ? aufgaben.map(a => [a.name ?? '']) : null;
+}
+
+/**
+ * Die Arbeiten. `aufgaben` ist die eingelesene Aufgabenstruktur der Musterlösung aus Moodle.
+ * Gehört zu jeder Frage genau eine Aufgabe, bekommt jede Arbeit ihre Antworten gleich mit. Hat eine Frage
+ * Teilaufgaben, teilt die gewöhnliche Zuordnung die Antwort auf; die Kennung merkt sich, welche Teilaufgaben
+ * zur Frage gehören, damit das Eintragen sie wieder zusammenführt.
  */
 export function arbeitenAusMoodle(cmid: number, daten: MoodleVersuche, aufgaben: Task[] | null): BatchFile[] {
     const versuche = letzteVersuche(daten.attempts);
     const fragen = fragenDes(versuche[0]);
-    const direkt = !!aufgaben && aufgaben.length === fragen.length && fragen.length > 0;
+    const zuordnung = zuordnungJeFrage(aufgaben, fragen.length);
+    const direkt = zuordnung?.every(g => g.length === 1) ? zuordnung : null;
+    const ziel = (i: number) => {
+        const namen = zuordnung?.[i];
+        if (!namen) return {};
+        return namen.length === 1 ? { aufgabe: namen[0] } : { teilaufgaben: namen };
+    };
 
     return versuche.map((versuch, idx) => {
         const kennung: MoodleKennung = {
             cmid,
             attemptid: versuch.attemptid,
-            slots: fragen.map((f, i) => ({ slot: f.slot, ...(direkt ? { aufgabe: aufgaben[i].name } : {}), punkte: f.punkte, ...zeichnungIn(versuch, f.slot) })),
+            slots: fragen.map((f, i) => ({ slot: f.slot, ...ziel(i), punkte: f.punkte, ...zeichnungIn(versuch, f.slot) })),
         };
         const mitZeichnung = kennung.slots.some(s => s.zeichnung);
         const grundlage: BatchFile = {
@@ -143,7 +185,7 @@ export function arbeitenAusMoodle(cmid: number, daten: MoodleVersuche, aufgaben:
             moodle: kennung,
         };
         if (direkt) {
-            const tasks: Task[] = fragen.map((f, i) => ({ name: aufgaben[i].name, content: antwortIn(versuch, f.slot) }));
+            const tasks: Task[] = fragen.map((f, i) => ({ name: direkt[i][0], content: antwortIn(versuch, f.slot) }));
             return { ...grundlage, tasks, fileText: baueSchuelertext(tasks), ocrDone: !mitZeichnung };
         }
         const fileText = fragen

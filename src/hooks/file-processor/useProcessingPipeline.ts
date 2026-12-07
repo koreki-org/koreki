@@ -10,6 +10,7 @@ import { useCorrectionRun } from './useCorrectionRun';
 import { useOcrActions } from './useOcrActions';
 import { useLayoutExtraction } from './useLayoutExtraction';
 import { useBatchStore } from '../store/useBatchStore';
+import { useDashboardStore } from '../store/useDashboardStore';
 import { toErrorMessage, isAbortError } from '../../lib/error-message';
 import { mitTextBeilagen } from '../../lib/abgabe-buendeln';
 import { verarbeiteNurText } from './moodle-nur-text';
@@ -53,11 +54,15 @@ export const useProcessingPipeline = (
         signal?: AbortSignal
     ) => {
         const text = mitTextBeilagen(textToMap, useBatchStore.getState().batchFiles[index]?.textBeilagen);
-        if (!text || tasksLayout.length === 0) return;
+        // Struktur frisch aus dem Speicher: „Aus Moodle holen“ liest die Musterlösung ein und ordnet im selben Klick zu;
+        // die aus dem Abschluss war dann leer, und die Zuordnung endete wortlos (07.12.2026, Test mit a, b, c).
+        const aufgaben = useDashboardStore.getState().tasksLayout.length ? useDashboardStore.getState().tasksLayout : tasksLayout;
+        if (!text) return;
+        if (aufgaben.length === 0) throw new Error('Es gibt noch keine Aufgabenstruktur. Bitte zuerst die Musterlösung laden.');
         const cleanData = await performAIRequest('clean-and-map', {
-            text, 
-            isInclusive: false, 
-            tasksLayout, 
+            text,
+            isInclusive: false,
+            tasksLayout: aufgaben,
             pageCount,
             requestId: index // Scoped streaming
         }, alsAnfrageModus(userData?.appMode), settings, signal);
