@@ -2,6 +2,7 @@ import type { BatchFile, MoodleKennung } from '@/types';
 import type { Task } from '@/lib/logic';
 import { baueSchuelertext } from '@/lib/schuelertext';
 import { UNBEANTWORTET, zeichnungPlatzhalter } from './moodle-zeichnung';
+import { formelnAusMoodle } from './moodle-formeln';
 import type { MoodleFrageImVersuch, MoodleVersuch, MoodleVersuche } from './moodle-schemas';
 
 /**
@@ -95,8 +96,8 @@ function fragenDes(versuch: MoodleVersuch | undefined, welche: (frage: MoodleFra
         slot: f.slot,
         nummer: nummern.get(f.slot) ?? 0,
         name: f.name.trim(),
-        text: f.questiontext.trim(),
-        erwartung: f.graderinfo.trim(),
+        text: formelnAusMoodle(f.questiontext.trim()),
+        erwartung: formelnAusMoodle(f.graderinfo.trim()),
         punkte: f.maxmark,
         bilder: f.images,
         zeichnung: f.qtype === 'drawing',
@@ -140,7 +141,7 @@ export function musterloesungAusMoodle(testname: string, fragen: MoodleFrage[]):
 const antwortIn = (versuch: MoodleVersuch, slot: number): string => {
     const frage = versuch.slots.find(s => s.slot === slot);
     if (frage?.drawing) return zeichnungPlatzhalter(slot);
-    return frage?.response.trim() || UNBEANTWORTET;
+    return formelnAusMoodle(frage?.response.trim() ?? '') || UNBEANTWORTET;
 };
 
 const zeichnungIn = (versuch: MoodleVersuch, slot: number): { zeichnung?: string } => {
