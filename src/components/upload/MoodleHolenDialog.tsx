@@ -32,7 +32,13 @@ const nenne = (fragen: MoodleFrage[]) =>
 
 function TestListe({ tests, onWaehle }: { tests: MoodleTest[] | null; onWaehle: (test: MoodleTest) => void }) {
     if (!tests) return <p className="text-sm text-muted-foreground">Tests werden geladen …</p>;
-    if (tests.length === 0) return <p className="text-sm text-muted-foreground">Keine Tests gefunden, in denen du bewerten darfst.</p>;
+    // Moodle listet nur Kurse mit Einschreibung — auch für Administratoren, die sonst alles sehen (07.12.2026,
+    // im lokalen Kursbauer-Moodle gefunden). Ohne diesen Satz sucht man den Fehler bei Koreki.
+    if (tests.length === 0) return (
+        <p className="text-sm text-muted-foreground">
+            Keine Tests gefunden. Koreki zeigt Tests aus Kursen, in denen du als Lehrkraft eingeschrieben bist — auch als Moodle-Verwaltung.
+        </p>
+    );
     return (
         <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-border">
             {tests.map(t => (

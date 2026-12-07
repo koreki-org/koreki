@@ -19,7 +19,7 @@ Der Schlüssel handelt in Moodle als du: Koreki sieht nur die Kurse und Tests, d
 
 ## Einen Test holen {#holen}
 
-Unter **Schülerarbeiten** erscheint nach dem Verbinden der Knopf **Aus Moodle holen**. Er zeigt deine Tests mit der Zahl der Abgaben. Wähl einen Test aus, dann siehst du vorher:
+Unter **Schülerarbeiten** erscheint nach dem Verbinden der Knopf **Aus Moodle holen**. Er zeigt deine Tests mit der Zahl der Abgaben. Das sind die Tests aus Kursen, in denen du als Lehrkraft eingeschrieben bist. Auch wer in Moodle alles verwalten darf, sieht hier nur diese Kurse. Wähl einen Test aus, dann siehst du vorher:
 
 - wie viele **Arbeiten** es gibt. Hat jemand den Test mehrmals geschrieben, holt Koreki nur den letzten Versuch.
 - welche Fragen **Koreki korrigiert**: Freitextfragen und Zeichenfragen.
