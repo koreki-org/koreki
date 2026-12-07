@@ -26,8 +26,9 @@ interface MoodleHolenDialogProps {
 
 const TITEL_ID = 'moodle-holen-titel';
 
-const nenne = (fragen: MoodleFrage[], alle: MoodleFrage[]) =>
-    fragen.map(f => `Aufgabe ${alle.indexOf(f) + 1} („${f.name}“)`).join(', ');
+/** Die Nummer aus Moodle, wie in der Musterlösung. Bis zum 07.12.2026 stand hier die Zählung unter den Freitextfragen. */
+const nenne = (fragen: MoodleFrage[]) =>
+    fragen.map(f => `Aufgabe ${f.nummer} („${f.name}“)`).join(', ');
 
 function TestListe({ tests, onWaehle }: { tests: MoodleTest[] | null; onWaehle: (test: MoodleTest) => void }) {
     if (!tests) return <p className="text-sm text-muted-foreground">Tests werden geladen …</p>;
@@ -69,10 +70,10 @@ function Vorschau({ daten, hatMusterloesung, musterGesperrt, onHole, onSchliesse
             </div>
             <ul className="mt-4 space-y-1.5 text-sm">
                 {v.freitext.length > 0 && <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-success" />{v.freitext.length} Frage(n) korrigiert Koreki</li>}
-                {v.zeichnungen.length > 0 && <li className="flex gap-2"><PenLine size={16} className="mt-0.5 shrink-0 text-success" />Als Zeichnung abgegeben, Koreki liest die Handschrift: {nenne(v.zeichnungen, v.freitext)}</li>}
+                {v.zeichnungen.length > 0 && <li className="flex gap-2"><PenLine size={16} className="mt-0.5 shrink-0 text-success" />Als Zeichnung abgegeben, Koreki liest die Handschrift: {nenne(v.zeichnungen)}</li>}
                 {automatisch > 0 && <li className="flex gap-2 text-muted-foreground"><Minus size={16} className="mt-0.5 shrink-0" />{automatisch} Frage(n) bewertet Moodle, Koreki übernimmt die Punkte</li>}
-                {v.ohneErwartung.length > 0 && <li className="flex gap-2 text-warning"><AlertTriangle size={16} className="mt-0.5 shrink-0" />Ohne Erwartungshorizont: {nenne(v.ohneErwartung, v.freitext)}</li>}
-                {v.mitBild.length > 0 && <li className="flex gap-2 text-warning"><ImageOff size={16} className="mt-0.5 shrink-0" />Mit Bild, das Koreki nicht sieht: {nenne(v.mitBild, v.freitext)}</li>}
+                {v.ohneErwartung.length > 0 && <li className="flex gap-2 text-warning"><AlertTriangle size={16} className="mt-0.5 shrink-0" />Ohne Erwartungshorizont: {nenne(v.ohneErwartung)}</li>}
+                {v.mitBild.length > 0 && <li className="flex gap-2 text-warning"><ImageOff size={16} className="mt-0.5 shrink-0" />Mit Bild, das Koreki nicht sieht: {nenne(v.mitBild)}</li>}
                 {v.vonHand.length > 0 && <li className="flex gap-2 text-warning"><AlertTriangle size={16} className="mt-0.5 shrink-0" />Kann Koreki nicht lesen, bitte in Moodle bewerten und danach neu holen: {v.vonHand.map(f => `„${f.name}“`).join(', ')}</li>}
             </ul>
             {/* Als <img>: So läuft in der SVG aus Moodle kein Skript, anders als bei eingefügtem HTML. */}
