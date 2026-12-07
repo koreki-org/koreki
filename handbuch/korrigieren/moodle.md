@@ -47,11 +47,17 @@ In der Prüfansicht hat jede dieser Fragen einen eigenen Reiter mit dem Hinweis 
 
 Auf Slips, im Einzel-Feedback und in der Einschätzungsliste stehen diese Fragen ebenfalls, mit dem Feedback „Von Moodle bewertet.“
 
+## Formeln {#formeln}
+
+Formeln schreibst du in Moodle am besten mit dem Formeleditor (Knopf **Gleichung** im Texteditor), wenn deine Moodle-Verwaltung ihn freigeschaltet hat. Das gilt für Fragetext und Erwartungshorizont ebenso wie für die Antworten. Koreki übernimmt solche Formeln beim Holen und zeigt sie als Formel. Einfache Rechnungen dürfen auch getippt werden, etwa `I = U / R = 12 V / 80 Ω = 0,15 A`.
+
+Hoch- und Tiefstellen über das Menü **Format** (10², R₁) kommt erst ab Version 0.5 des Koreki-Plugins richtig an. Mit älteren Versionen wird aus 10² „102“. Welche Version euer Moodle hat, weiß die Schul-IT. Bis dahin Hochzahlen und Indizes mit dem Formeleditor schreiben.
+
 ## Zeichenfragen {#zeichnungen}
 
 Mit einer Zeichenfrage schreiben oder zeichnen Schülerinnen und Schüler ihre Antwort in Moodle von Hand, etwa mit dem Stift auf dem Tablet. Dafür braucht Moodle ein weiteres Plugin, das die Schul-IT einrichtet.
 
-Eine Zeichenfrage hat in Moodle kein Feld „Informationen für Bewerter/innen“. Koreki bekommt dafür also keinen Erwartungshorizont, und das Fenster zeigt sie unter „Ohne Erwartungshorizont“. Trag ihn nach dem Holen selbst ein: unter **Einrichtung** in der Aufgabenstruktur, mit dem Stift (**Inhalt bearbeiten**) an der Aufgabe. Rechnungen brauchen keine Zeichenfrage: Getippt in einer Freitextfrage, etwa `I = U / R = 12 V / 80 Ω = 0,15 A`, bekommt Koreki den Erwartungshorizont aus Moodle.
+Eine Zeichenfrage hat in Moodle kein Feld „Informationen für Bewerter/innen“. Koreki bekommt dafür also keinen Erwartungshorizont, und das Fenster zeigt sie unter „Ohne Erwartungshorizont“. Trag ihn nach dem Holen selbst ein: unter **Einrichtung** in der Aufgabenstruktur, mit dem Stift (**Inhalt bearbeiten**) an der Aufgabe. Rechnungen und Formeln brauchen keine Zeichenfrage. In einer Freitextfrage bekommt Koreki den Erwartungshorizont aus Moodle, siehe [Formeln](#formeln).
 
 Koreki liest solche Antworten direkt nach dem Holen mit der **Bilderkennung**, wie einen Scan. In der Prüfansicht steht die Zeichnung neben dem gelesenen Text. **Lies den Text gegen**, bevor du korrigieren lässt, und verbessere falsch gelesene Stellen direkt im Text.
 

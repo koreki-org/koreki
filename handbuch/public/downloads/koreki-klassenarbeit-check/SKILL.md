@@ -115,7 +115,7 @@ So liest Koreki einen Moodle-Test:
 - **Freitextfragen** korrigiert Koreki. Fragetext und Punkte der Frage nimmt Koreki aus Moodle, den Erwartungshorizont aus dem Feld **„Informationen für Bewerter/innen“**. Schülerinnen und Schüler sehen dieses Feld nicht.
 - **Teilaufgaben a), b), c)** dürfen in einer Frage mit einem gemeinsamen Antwortfeld stehen. Dann steht jede Teilaufgabe im Fragetext in einer eigenen Zeile mit „a) …“, „b) …“, und der Erwartungshorizont nennt die Punkte je Teilaufgabe. Koreki teilt die Antwort auf und trägt die Summe zurück in Moodle.
 - **Multiple Choice, Kurzantwort, Zahl, Zuordnung** und ähnliche Fragen bewertet Moodle selbst. Koreki übernimmt deren Punkte und schickt sie nicht an die KI.
-- **Rechnungen und Formeln** gehen ohne Handschrift: getippt in der Freitextfrage, mit `·` und `/`, etwa `I = U / R = 12 V / 80 Ω = 0,15 A`. Empfiehl nicht den Formeleditor von Moodle („Gleichung“): Wie Koreki dessen Formeln anzeigt, ist nicht geprüft.
+- **Rechnungen und Formeln** gehen ohne Handschrift, in der Freitextfrage. Formeln am besten mit dem Formeleditor von Moodle (Knopf „Gleichung“), wenn eure Moodle-Verwaltung ihn freigeschaltet hat: Koreki übernimmt sie beim Holen als Formel. Einfache Rechnungen dürfen getippt werden, mit `·` und `/`, etwa `I = U / R = 12 V / 80 Ω = 0,15 A`. Hoch- und Tiefstellen über das Menü „Format“ (10², R₁) kommt erst ab Version 0.5 des Koreki-Plugins in Moodle richtig an. Bis dahin Hochzahlen und Indizes mit dem Formeleditor schreiben.
 - **Echte Handschrift** (Skizze, Schaltplan, Diagramm) geht über eine Zeichenfrage (Fragetyp „Freihandzeichnen (ETH)“, ein Zusatz-Plugin). Koreki liest sie wie einen Scan. Eine Zeichenfrage hat in Moodle **kein Feld** „Informationen für Bewerter/innen“. Koreki bekommt dafür also keinen Erwartungshorizont. Die Lehrkraft fügt ihn nach dem Holen in Koreki selbst ein: in der Aufgabenstruktur mit dem Stift an der Aufgabe.
 - **Bilder im Fragetext** sieht Koreki nicht.
 
@@ -126,7 +126,7 @@ Prüfe zusätzlich zu den Abschnitten 1 bis 4:
 - Steht jede **Teilaufgabe in einer eigenen Zeile** mit „a)“, „b)“ …, im Fragetext wie im Erwartungshorizont?
 - Braucht eine Freitextfrage ein **Bild** (Schaltplan, Diagramm)? Dann muss alles, was zum Bewerten nötig ist, zusätzlich als Text im Fragetext oder im Erwartungshorizont stehen. Sonst bewertet die Lehrkraft diese Frage selbst.
 - Lässt sich eine Frage, die nur einen Begriff, eine Zahl oder eine Auswahl verlangt, als **Moodle-Frage** stellen (Kurzantwort, Zahl, Multiple Choice)? Dann bewertet Moodle sie selbst, und Koreki braucht keine KI dafür.
-- Ist eine Antwort nur **von Hand** sinnvoll (Skizze, Schaltplan, Diagramm)? Dann eine Zeichenfrage, Rechnungen besser getippt. Sag dazu, dass Koreki für Zeichenfragen aus Moodle keinen Erwartungshorizont bekommt, und gib den Erwartungshorizont jeder Zeichenfrage getrennt aus, als Text zum Einfügen in Koreki.
+- Ist eine Antwort nur **von Hand** sinnvoll (Skizze, Schaltplan, Diagramm)? Dann eine Zeichenfrage. Rechnungen und Formeln gehören in die Freitextfrage. Sag dazu, dass Koreki für Zeichenfragen aus Moodle keinen Erwartungshorizont bekommt, und gib den Erwartungshorizont jeder Zeichenfrage getrennt aus, als Text zum Einfügen in Koreki.
 
 In deiner Antwort zeigt die Tabelle „So würde Koreki deine Aufgaben lesen“ je Frage: Nummer in Moodle, Fragetyp, Punkte, **wer bewertet** (Koreki oder Moodle) und, bei Teilaufgaben, die Punkte je Teil.
 
@@ -189,7 +189,7 @@ Auf Wunsch gibst du den Test als **Moodle-XML-Datei** aus (Dateiendung `.xml`). 
 - Teilaufgaben a), b), c) als eigene Absätze (`<p>a) …</p>`), im Fragetext wie im Erwartungshorizont. `<defaultgrade>` ist die Summe der Teilpunkte.
 - Was Moodle selbst bewerten kann, als `multichoice`, `shortanswer` oder `numerical`.
 - Eine Zeichenfrage (`drawing`) nur mit Vorlage: Welche Felder sie braucht, hängt von der Version des Plugins ab, und fehlt eines, bricht der Import ab. Bitte die Lehrkraft, eine vorhandene Zeichenfrage aus ihrem Moodle als Moodle-XML zu exportieren, und übernimm deren Felder. Ohne Vorlage nennst du die Zeichenfragen nur, und die Lehrkraft legt sie in Moodle von Hand an. Den Erwartungshorizont gibst du in beiden Fällen getrennt aus.
-- Texte in `<![CDATA[…]]>`, Formeln als Text (`R = U / I`), keine Bilder.
+- Texte in `<![CDATA[…]]>`, keine Bilder. Formeln zwischen `\( … \)`, so speichert sie der Formeleditor. Einfache Rechnungen als Text (`R = U / I`).
 
 Beispiel mit erfundenen Werten:
 
