@@ -70,13 +70,28 @@ Bei mehreren Lehrkräften stellst du die KI **einmal zentral** ein: Melde dich m
 - **Ollama auf demselben Server wie Koreki:** Koreki läuft in Docker und erreicht `localhost` des Servers nicht. Unter Docker Desktop (Windows, macOS) lautet die Adresse in der Regel `http://host.docker.internal:11434`; unter Linux nimmst du die IP des Servers.
 - **DeutschlandGPT, Mittwald oder Mistral:** Schlüssel eintragen — siehe [KI verbinden](/erste-schritte/ki-verbinden).
 
+## Moodle anbinden {#moodle}
+
+Mit dem Moodle-Plugin „Koreki“ (`local_koreki`) holen Lehrkräfte abgegebene Tests direkt in Koreki und tragen die Punkte zurück ein: [Mit Moodle arbeiten](/korrigieren/moodle). Das Plugin läuft ab Moodle 4.5.
+
+1. Leg das Plugin in Moodle in den Ordner `local/koreki` (ab Moodle 5: `public/local/koreki`) und führe das Upgrade aus.
+2. Unter **Website-Administration › Plugins › Lokale Plugins › Koreki** siehst du, ob Webservices, REST und der Dienst „Koreki“ aktiv sind. Das Plugin legt dabei die Systemrolle „Koreki“ an.
+3. Gib den Lehrkräften die Systemrolle „Koreki“. Den Link dazu findest du auf derselben Seite.
+4. Jede Lehrkraft erzeugt ihren Schlüssel selbst in Moodle und trägt ihn in Koreki ein.
+
+Welche Tests eine Lehrkraft lesen und bewerten darf, entscheidet weiterhin ihre Rolle im Kurs. Koreki bekommt von Moodle nur die Namen, die Antworten und die Punkte, keine E-Mail-Adressen. Eingetragen wird über denselben Weg wie die manuelle Bewertung in Moodle, das Moodle-Protokoll nennt die Lehrkraft.
+
+Für **Zeichenfragen**, bei denen die Antwort von Hand geschrieben wird, braucht Moodle zusätzlich den Fragetyp „Freehand drawing“ (`qtype_drawing`) aus dem Moodle-Plugin-Verzeichnis.
+
+**Mehrere Lehrkräfte (Community):** Trag die Adresse eures Moodle in die Datei `.env` im Koreki-Ordner ein, etwa `MOODLE_URL=https://moodle.deine-schule.de`, und starte Koreki neu (Assistent, **(U)pdate**). Ohne diesen Eintrag können sich die Lehrkräfte nicht mit Moodle verbinden. Eine eigene Adresse dürfen sie bewusst nicht eintragen: So kann niemand über den Koreki-Server Anfragen an andere Rechner im Schulnetz schicken. Ihre Schlüssel legt der Server verschlüsselt ab, je Anmeldung. Den Schlüssel dafür erzeugt er selbst; willst du ihn selbst festlegen, setzt du `KOREKI_MOODLE_SECRET`. Änderst du ihn später, müssen sich alle Lehrkräfte neu mit Moodle verbinden.
+
 ## Updates {#updates}
 
 Starte den Assistenten erneut im selben Ordner. Er erkennt die bestehende Installation und fragt: **(U)pdate** oder **(R)econfigure**. Mit **U** bleiben Einstellungen, Schlüssel und Passwörter erhalten; Koreki wird auf die neueste Version gebracht und neu gestartet.
 
 ## Datenschutz {#datenschutz}
 
-- **Schülerarbeiten werden nicht auf dem Server gespeichert.** Sie liegen im Browser der Lehrkraft, solange sie korrigiert, und laufen nur auf dem Weg zur KI durch den Server. Dauerhaft liegen dort Konten und Profile (Expertise, Skills, Erfahrungsschatz, Intelligenz).
+- **Schülerarbeiten werden nicht auf dem Server gespeichert.** Sie liegen im Browser der Lehrkraft, solange sie korrigiert, und laufen nur auf dem Weg zur KI durch den Server. Dauerhaft liegen dort Konten und Profile (Expertise, Skills, Erfahrungsschatz, Intelligenz) und, falls verbunden, die Moodle-Schlüssel der Lehrkräfte, verschlüsselt.
 - **Keine Nutzungsdaten an uns.** Koreki fragt lediglich bei GitHub nach, ob es eine neue Version gibt.
 - Was Schulleitung und Datenschutzbeauftragte vor dem Start klären müssen, mit Vorlage für das Verarbeitungsverzeichnis: [Datenschutz für Schulen](https://koreki.org/security#schulen).
 

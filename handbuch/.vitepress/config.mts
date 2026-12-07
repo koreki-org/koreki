@@ -45,6 +45,7 @@ export default defineConfig({
           { text: 'Eine Korrektur Schritt für Schritt', link: '/korrigieren/ablauf' },
           { text: 'Vorschläge prüfen', link: '/korrigieren/vorschlaege-pruefen' },
           { text: 'Exportieren', link: '/korrigieren/exportieren' },
+          { text: 'Mit Moodle arbeiten', link: '/korrigieren/moodle' },
         ],
       },
       {

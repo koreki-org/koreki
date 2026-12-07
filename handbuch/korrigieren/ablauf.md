@@ -29,6 +29,8 @@ Gibt es etwas, das für alle Aufgaben gilt — ein Szenario, gemeinsame Annahmen
 
 Klicke rechts auf **Schülerarbeiten** und wähle die Arbeiten aus. Möglich sind PDF, Bilder (JPG, PNG), Text (TXT, MD), ein Export aus Moodle (XLSX oder CSV), den Koreki automatisch erkennt, und ein ZIP mit einem Ordner je Schülerin oder Schüler. Kann Koreki eine Datei nicht lesen, nennt es sie dir.
 
+Schreibt deine Klasse den Test in Moodle, holst du die Abgaben auch direkt von dort und trägst die Punkte später zurück: [Mit Moodle arbeiten](/korrigieren/moodle).
+
 - **Eine Datei je Schülerin oder Schüler** — oder ein ZIP, siehe unten. Mehrseitige Arbeiten am besten als ein PDF.
 - **Du kannst jederzeit weitere Arbeiten hinzufügen** — sie kommen zu den vorhandenen dazu.
 - **Danach geht es von selbst weiter:** Ist die Musterlösung schon geladen, wechselt Koreki nach dem Hochladen zu **Alle Arbeiten**. Fehlt sie noch, bleibst du in der Einrichtung.
