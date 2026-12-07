@@ -32,6 +32,8 @@ Unter **Schülerarbeiten** erscheint nach dem Verbinden der Knopf **Aus Moodle h
 
 Hast du lieber deine eigene Musterlösung, lädst du sie zuerst und holst danach die Arbeiten ohne Haken. Koreki ordnet die Antworten dann ihren Aufgaben zu. Schreib in deine Musterlösung nur die Freitext- und Zeichenfragen: Die Punkte der übrigen übernimmt Koreki aus Moodle, sonst zählen sie doppelt. Eintragen in Moodle geht in diesem Fall noch nicht, siehe unten.
 
+**Formeln in Antworten.** Schreiben Schülerinnen und Schüler Formeln mit dem Formeleditor von Moodle („Gleichung“) oder stellen sie Zeichen hoch und tief, zeigt Koreki das als Formel an, etwa 10² oder R₁. Für Hoch- und Tiefstellung braucht das Moodle-Plugin „Koreki“ mindestens Version 0.5, sonst kommt 10² als „102“ an.
+
 Holst du einen Test ein zweites Mal, kommen nur neue Abgaben dazu. Was schon geladen ist, erkennt Koreki.
 
 Die Namen aus Moodle siehst nur du. An die KI gehen die Arbeiten als „Schüler #1“, „Schüler #2“ und so weiter, wie beim Hochladen. Namen, die jemand in eine Antwort geschrieben hat, erfasst das nicht: [Namen auf dem Blatt](/datenschutz/namen).

@@ -12,6 +12,11 @@ describe('formelnAusMoodle', () => {
         expect(formelnAusMoodle('a) \\(R_1\\)\nb) \\(R_2\\)')).toBe('a) $R_1$\nb) $R_2$');
     });
 
+    it('Hoch- und Tiefstellung, wie das Plugin ab 0.5 sie liefert, wird zur Formel am Wort', () => {
+        expect(formelnAusMoodle('1,2 · 10\\(^{2}\\) Ω und R\\(_{ges}\\)')).toBe('1,2 · 10$^{2}$ Ω und R$_{ges}$');
+        expect(formelnAusMoodle('e\\(^{\\{x\\}\\_\\$}\\)')).toBe('e$^{\\{x\\}\\_\\$}$');
+    });
+
     it('wertet nichts im Schülertext als Ersatzmuster aus und lässt Text ohne Formel stehen', () => {
         expect(formelnAusMoodle("\\( $& $' $$ \\)")).toBe("$$& $' $$$");
         expect(formelnAusMoodle('Kostet 5 $ und R1 + R2')).toBe('Kostet 5 $ und R1 + R2');
