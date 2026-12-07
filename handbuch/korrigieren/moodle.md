@@ -22,18 +22,30 @@ Der Schlüssel handelt in Moodle als du: Koreki sieht nur die Kurse und Tests, d
 Unter **Schülerarbeiten** erscheint nach dem Verbinden der Knopf **Aus Moodle holen**. Er zeigt deine Tests mit der Zahl der Abgaben. Wähl einen Test aus, dann siehst du vorher:
 
 - wie viele **Arbeiten** es gibt. Hat jemand den Test mehrmals geschrieben, holt Koreki nur den letzten Versuch.
-- welche Fragen **Koreki korrigiert**: Freitextfragen und Zeichenfragen. Alle anderen, etwa Multiple Choice oder Zahlenfragen, bewertet Moodle selbst. Koreki lässt sie aus.
-- was fehlt: Fragen **ohne Erwartungshorizont**, Fragen **mit Bild, das Koreki nicht sieht**, und Fragen, die Koreki nicht lesen kann. Diese bewertest du in Moodle.
+- welche Fragen **Koreki korrigiert**: Freitextfragen und Zeichenfragen.
+- welche Fragen **Moodle bewertet**, etwa Multiple Choice, Kurzantwort oder Zahlenfragen. Koreki übernimmt ihre Punkte, damit Note und Prozent für den ganzen Test gelten: [Fragen, die Moodle bewertet](#von-moodle).
+- was fehlt: Fragen **ohne Erwartungshorizont**, Fragen **mit Bild, das Koreki nicht sieht**, und Fragen, die Koreki nicht lesen kann. Diese bewertest du in Moodle, bevor du den Test holst.
 
-**Musterlösung aus Moodle übernehmen** baut die Musterlösung aus dem Fragetext, den Punkten und dem Feld „Informationen für Bewerter/innen“ jeder Frage. Je Frage entsteht eine Aufgabe. Schreib deinen Erwartungshorizont also am besten schon in Moodle in dieses Feld. Wofür es jeden Punkt gibt, gehört auch hier hinein: [Eine gute Musterlösung](/korrigieren/ablauf#musterloesung).
+**Musterlösung aus Moodle übernehmen** baut die Musterlösung aus dem Fragetext, den Punkten und dem Feld „Informationen für Bewerter/innen“ jeder Frage. Je Freitext- und Zeichenfrage entsteht eine Aufgabe. Sie trägt die Nummer aus Moodle: Ist Frage 1 eine Multiple-Choice-Frage, heißt die erste Freitextfrage „Aufgabe 2“. Schreib deinen Erwartungshorizont also am besten schon in Moodle in dieses Feld. Wofür es jeden Punkt gibt, gehört auch hier hinein: [Eine gute Musterlösung](/korrigieren/ablauf#musterloesung).
 
-**Teilaufgaben in einer Frage.** Eine Frage darf Teilaufgaben a), b), c) mit einem gemeinsamen Antwortfeld haben. Schreib sie im Fragetext als „a) …“, „b) …“ und gib im Erwartungshorizont an, was jede Teilaufgabe bringt. Koreki macht daraus Teilaufgaben wie „Aufgabe 1a“ und teilt die Antwort beim Holen auf. Prüf in der Prüfansicht, ob jeder Teil an der richtigen Stelle steht.
+**Teilaufgaben in einer Frage.** Eine Frage darf Teilaufgaben a), b), c) mit einem gemeinsamen Antwortfeld haben. Schreib sie im Fragetext als „a) …“, „b) …“ und gib im Erwartungshorizont an, was jede Teilaufgabe bringt. Koreki macht daraus Teilaufgaben wie „Aufgabe 2a“ und teilt die Antwort beim Holen auf. Prüf in der Prüfansicht, ob jeder Teil an der richtigen Stelle steht.
 
-Hast du lieber deine eigene Musterlösung, lädst du sie zuerst und holst danach die Arbeiten ohne Haken. Koreki ordnet die Antworten dann ihren Aufgaben zu. Eintragen in Moodle geht in diesem Fall noch nicht, siehe unten.
+Hast du lieber deine eigene Musterlösung, lädst du sie zuerst und holst danach die Arbeiten ohne Haken. Koreki ordnet die Antworten dann ihren Aufgaben zu. Schreib in deine Musterlösung nur die Freitext- und Zeichenfragen: Die Punkte der übrigen übernimmt Koreki aus Moodle, sonst zählen sie doppelt. Eintragen in Moodle geht in diesem Fall noch nicht, siehe unten.
 
 Holst du einen Test ein zweites Mal, kommen nur neue Abgaben dazu. Was schon geladen ist, erkennt Koreki.
 
 Die Namen aus Moodle siehst nur du. An die KI gehen die Arbeiten als „Schüler #1“, „Schüler #2“ und so weiter, wie beim Hochladen. Namen, die jemand in eine Antwort geschrieben hat, erfasst das nicht: [Namen auf dem Blatt](/datenschutz/namen).
+
+## Fragen, die Moodle bewertet {#von-moodle}
+
+Multiple Choice, Kurzantwort, Zuordnung und ähnliche Fragen bewertet Moodle selbst. Koreki übernimmt beim Holen die Punkte, die Moodle vergeben hat. Die KI sieht diese Fragen nicht, und sie kosten nichts.
+
+In der Prüfansicht hat jede dieser Fragen einen eigenen Reiter mit dem Hinweis **Von Moodle bewertet**. Dort stehen Frage, Antwort und Punkte, aber kein Punktefeld: Ändern kannst du diese Punkte nur in Moodle. Koreki rechnet mit den Punkten vom Holen. Änderst du sie danach in Moodle, sieht Koreki das nicht.
+
+- **Nicht beantwortet** zählt wie in Moodle: 0 Punkte, die Frage zählt bei der Höchstpunktzahl mit.
+- **In Moodle noch nicht bewertet**, etwa eine Frage, die du dort von Hand bewertest: Koreki rät keine Punkte. Die Frage steht mit „In Moodle noch nicht bewertet – zählt nicht mit“ da und zählt weder bei den Punkten noch bei der Höchstpunktzahl. Note und Prozent in Koreki weichen dann von Moodle ab. Bewerte solche Fragen in Moodle, bevor du den Test holst.
+
+Auf Slips, im Einzel-Feedback und in der Einschätzungsliste stehen diese Fragen ebenfalls, mit dem Feedback „Von Moodle bewertet.“
 
 ## Zeichenfragen {#zeichnungen}
 
@@ -53,6 +65,7 @@ Sind die Arbeiten korrigiert, steht im Kopf von **Alle Arbeiten** der Knopf **In
 
 Gut zu wissen:
 
+- **Fragen, die Moodle bewertet, bleiben, wie sie sind.** Koreki trägt nur die Fragen ein, die es korrigiert hat.
 - **Nur mit der Musterlösung aus Moodle.** Mit eigener Musterlösung weiß Koreki noch nicht, welche Punkte zu welcher Moodle-Frage gehören. Solche Arbeiten lässt Koreki aus und sagt es dir.
 - **Teilaufgaben gehen zusammen in ihre Frage.** Koreki zählt ihre Punkte zusammen. Im Kommentar steht das Feedback jeder Teilaufgabe unter ihrem Namen.
 - **Punkte werden nicht umgerechnet.** Hat eine Aufgabe in Koreki andere Höchstpunkte als die Frage in Moodle, trägt Koreki diese Arbeit nicht ein und nennt die Aufgabe. Bei Teilaufgaben zählt ihre Summe.

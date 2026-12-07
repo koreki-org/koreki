@@ -38,7 +38,7 @@ Was ein Anbieter speichert und protokolliert, steht in seinen eigenen Angaben zu
 | **Anmeldung** | am Rechner (Benutzerkonto des Betriebssystems) | über Keycloak, ein Konto je Lehrkraft |
 | **Wo liegt der Schlüssel zum KI-Anbieter?** | im Tresor des Betriebssystems | in der Server-Konfiguration, hinterlegt von der Administration |
 | **Was geht an die KI?** | Scans und Text der Arbeiten, Musterlösung | dasselbe, über den Server der Schule |
-| **Was geht nicht an die KI?** | Dateinamen und Namen aus Moodle (werden zu „Schüler #1“, „Schüler #2“ …), Noten, Klassenlisten | dasselbe |
+| **Was geht nicht an die KI?** | Dateinamen und Namen aus Moodle (werden zu „Schüler #1“, „Schüler #2“ …), Noten, Klassenlisten, Antworten auf Moodle-Fragen, die Moodle selbst bewertet | dasselbe |
 | **Wo bleiben Arbeiten und Ergebnisse?** | im Arbeitsspeicher, bis die Sitzung endet; Exporte dort, wo die Lehrkraft sie speichert | dasselbe |
 | **Erfahrungsschatz** (nur wenn die Lehrkraft Fälle ausdrücklich übernimmt) | auf dem Rechner | auf dem Server der Schule, getrennt je Lehrkraft |
 | **Moodle** (nur wenn die Lehrkraft es verbindet) | Koreki holt aus dem Moodle der Schule Namen, Antworten und Punkte abgegebener Tests und trägt nach Bestätigung Punkte und Feedback zurück ein. Der Moodle-Schlüssel liegt im Tresor des Betriebssystems. | dasselbe, über den Server der Schule an die von der Administration festgelegte Moodle-Adresse. Der Schlüssel liegt verschlüsselt auf dem Server, getrennt je Lehrkraft. |
