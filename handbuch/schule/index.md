@@ -74,7 +74,7 @@ Bei mehreren Lehrkräften stellst du die KI **einmal zentral** ein: Melde dich m
 
 Mit dem Moodle-Plugin „Koreki“ (`local_koreki`) holen Lehrkräfte abgegebene Tests direkt in Koreki und tragen die Punkte zurück ein: [Mit Moodle arbeiten](/korrigieren/moodle). Das Plugin läuft ab Moodle 4.5.
 
-1. Leg das Plugin in Moodle in den Ordner `local/koreki` (ab Moodle 5: `public/local/koreki`) und führe das Upgrade aus.
+1. Hol das Plugin von [github.com/koreki-org/moodle-local_koreki](https://github.com/koreki-org/moodle-local_koreki). Leg es in Moodle in den Ordner `local/koreki` (ab Moodle 5: `public/local/koreki`) und führe das Upgrade aus. Lädst du es stattdessen als ZIP über **Plugins › Plugin installieren** hoch, muss der Ordner im ZIP `koreki` heißen. Das ZIP von GitHub enthält einen Ordner mit anderem Namen, den du vorher umbenennst.
 2. Unter **Website-Administration › Plugins › Lokale Plugins › Koreki** siehst du, ob Webservices, REST und der Dienst „Koreki“ aktiv sind. Das Plugin legt dabei die Systemrolle „Koreki“ an.
 3. Gib den Lehrkräften die Systemrolle „Koreki“. Den Link dazu findest du auf derselben Seite.
 4. Jede Lehrkraft erzeugt ihren Schlüssel selbst in Moodle und trägt ihn in Koreki ein.
