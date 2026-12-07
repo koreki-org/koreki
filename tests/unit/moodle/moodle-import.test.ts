@@ -149,7 +149,7 @@ describe('gemischter Test: Moodle bewertet, Koreki übernimmt', () => {
             frage(1, { qtype: 'multichoice', autograded: true, mark: 1.5, maxmark: 2, response: 'Ohm', questiontext: 'Welche Einheit?' }),
             frage(2, { qtype: 'description', maxmark: 0, response: '' }),
             frage(3, { response: 'Weil der Strom fließt.' }),
-            frage(4, { qtype: 'shortanswer', autograded: true, mark: null, maxmark: 1, response: '' }),
+            frage(4, { qtype: 'shortanswer', autograded: true, mark: null, maxmark: 1, response: '', state: 'needsgrading' }),
             frage(5, { qtype: 'match', autograded: true, mark: 0, maxmark: 0, response: 'A-B' }),
         ])],
     };
@@ -178,6 +178,16 @@ describe('gemischter Test: Moodle bewertet, Koreki übernimmt', () => {
         const [a] = arbeitenAusMoodle(7, GEMISCHT, null);
         expect(a.fileText).toBe('=== MOODLE: Frage 2: Frage 3 ===\nWeil der Strom fließt.');
         expect(a.moodle?.feste?.map(t => t.name)).toEqual(['Aufgabe 1', 'Aufgabe 3']);
+    });
+
+    it('nicht beantwortet zählt wie in Moodle als 0 im Maximum; nur noch nicht bewertet bleibt draußen', () => {
+        const leer = (state: string) => arbeitenAusMoodle(7, { quizname: 'L', attempts: [versuch(33, 7, 1, [
+            frage(1, { qtype: 'multichoice', autograded: true, mark: null, maxmark: 2, response: '', state }), frage(2),
+        ])] }, null)[0].moodle?.feste?.[0];
+        expect(leer('gaveup')).toMatchObject({ pointsObtained: 0, maxPoints: 2, feedback: 'Von Moodle bewertet.' });
+        expect(leer('mangaveup')).toMatchObject({ pointsObtained: 0, maxPoints: 2 });
+        expect(leer('needsgrading')?.vonMoodle?.offen).toBe(true);
+        expect(leer('needsgrading')?.maxPoints).toBeUndefined();
     });
 
     it('ein reiner Freitext-Test hat keine festen Aufgaben', () => {

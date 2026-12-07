@@ -192,23 +192,33 @@ export const FEEDBACK_BEWERTET = 'Von Moodle bewertet.';
 export const FEEDBACK_OFFEN = 'In Moodle noch nicht bewertet – zählt hier nicht mit.';
 
 /**
+ * Moodle-Zustände „nicht beantwortet“ (`question_state::is_gave_up`): Moodle hat dafür keine Punkte
+ * (`mark: null`), zählt die Frage aber als 0 und lässt sie im Maximum des Tests.
+ */
+const NICHT_BEANTWORTET = new Set(['gaveup', 'mangaveup']);
+
+/**
  * Die Fragen, die Moodle bewertet hat, als feste Aufgaben dieses Versuchs: Antwort, wie Moodle sie
  * zusammenfasst, und die Punkte daraus.
  *
- * Fehlen die Punkte (`mark: null` — in Moodle noch nicht bewertet, etwa nach einer Neubewertung oder bei
- * einer Frage, die die Lehrkraft dort von Hand bewertet), rät Koreki nicht. Die Aufgabe steht sichtbar als
- * „noch nicht bewertet“ da und zählt weder bei den Punkten noch beim Maximum mit. Warum nicht als 0 P: Das
- * wäre eine Bewertung, die niemand vergeben hat, und sie ginge still in die Note ein. Warum nicht die ganze
- * Arbeit sperren: Der Rest ist korrigierbar, und dieselbe Regel gilt in Koreki schon für jede Aufgabe ohne
- * deutbares Maximum (`calculatePercentageFromTasks`) — die Note ist dann eine ehrliche Teilaussage, und die
- * Prüfansicht sagt, welche Frage fehlt. Wer die Frage in Moodle bewertet, holt den Versuch neu.
+ * `mark: null` heißt in Moodle zweierlei, und unterschieden wird am Zustand (`state`), nicht an der Antwort:
+ * - Nicht beantwortet (`gaveup`): 0 Punkte, die Frage zählt im Maximum mit — wie in Moodle. Bis zum
+ *   07.12.2026 ließ Koreki solche Fragen heraus; im Lauf gegen das Test-Moodle zeigte Koreki 6,5 von 9
+ *   Punkten, Moodle 6,5 von 11 — eine leer gelassene Frage machte die Note besser.
+ * - Noch nicht bewertet (etwa `needsgrading` bei einer Frage, die die Lehrkraft in Moodle von Hand bewertet,
+ *   oder nach einer Neubewertung): Koreki rät nicht. Die Aufgabe steht sichtbar als „noch nicht bewertet“ da
+ *   und zählt weder bei den Punkten noch beim Maximum mit. Als 0 P wäre es eine Bewertung, die niemand
+ *   vergeben hat; die ganze Arbeit zu sperren wäre zu viel, denn der Rest ist korrigierbar, und dieselbe
+ *   Regel gilt in Koreki schon für jede Aufgabe ohne deutbares Maximum (`calculatePercentageFromTasks`).
+ *   Wer die Frage in Moodle bewertet, holt den Versuch neu.
  */
 function festeAufgaben(versuch: MoodleVersuch, nummern: Map<number, number>): Task[] {
     return versuch.slots.filter(istVonMoodle).map(f => {
         const grundlage: Task = { name: `Aufgabe ${nummern.get(f.slot) ?? 0}`, content: f.response.trim() || UNBEANTWORTET };
         const frage = f.questiontext.trim();
-        if (f.mark === null) return { ...grundlage, feedback: FEEDBACK_OFFEN, vonMoodle: { frage, max: f.maxmark, offen: true } };
-        return { ...grundlage, pointsObtained: f.mark, maxPoints: f.maxmark, feedback: FEEDBACK_BEWERTET, vonMoodle: { frage, max: f.maxmark } };
+        const mark = f.mark ?? (NICHT_BEANTWORTET.has(f.state) ? 0 : null);
+        if (mark === null) return { ...grundlage, feedback: FEEDBACK_OFFEN, vonMoodle: { frage, max: f.maxmark, offen: true } };
+        return { ...grundlage, pointsObtained: mark, maxPoints: f.maxmark, feedback: FEEDBACK_BEWERTET, vonMoodle: { frage, max: f.maxmark } };
     });
 }
 
