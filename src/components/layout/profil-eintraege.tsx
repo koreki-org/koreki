@@ -1,14 +1,21 @@
 import React from 'react';
 import { GraduationCap, Wrench, BookOpen, Brain } from 'lucide-react';
 import type { KiStatusAnzeige } from '@/lib/ai/ki-vorlagen';
+import { DEFAULT_SKILL_PROFILE_NAME } from '@/lib/ai/standard-skills-profiles';
 
 /**
  * Die vier Profil-Familien als EINE Liste.
  *
  * Seit dem 18.11.2026 erscheinen sie nur noch in der Seitenleiste — am
  * Rechner daneben, auf dem Handy als Schublade. Die Liste bleibt trotzdem
- * hier: Jeder Vorgabewert ("MINT Standard", "Standard-Korrektur" …) steht
+ * hier: Jeder Vorgabewert ("Standard", "Standard-Korrektur" …) steht
  * genau einmal.
+ *
+ * Der Vorgabewert muss der Name sein, den die Familie im Grundzustand
+ * WIRKLICH meldet — sonst gilt der Standard als eigene Auswahl und wird
+ * hervorgehoben. Bei Skills stand hier bis 08.12.2026 "MINT Standard",
+ * waehrend das Profil "MINT Standard (Allgemein)" heisst; deshalb kommt
+ * der Name jetzt aus derselben Konstante wie das Profil.
  */
 export interface ProfilEintrag {
     schluessel: string;
@@ -51,7 +58,7 @@ export function profilEintraege(q: ProfilQuellen): ProfilEintrag[] {
     return [
         eintrag('expertise', <GraduationCap size={16} />, 'Expertise', q.expertise, 'Standard',
             'Fachprofile verwalten: worauf es in deinem Fach ankommt', q.onExpertise),
-        eintrag('skills', <Wrench size={16} />, 'Skills', q.skills, 'MINT Standard',
+        eintrag('skills', <Wrench size={16} />, 'Skills', q.skills, DEFAULT_SKILL_PROFILE_NAME,
             'Zuschaltbare Regeln für typische Aufgabenarten', q.onSkills),
         eintrag('erfahrungsschatz', <BookOpen size={16} />, 'Erfahrungsschatz', q.erfahrungsschatz, 'Standard-Korrektur',
             'Bewertete Beispiele als Maßstab', q.onErfahrungsschatz),

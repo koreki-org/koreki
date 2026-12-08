@@ -20,7 +20,7 @@ export const useSkillGovernance = (
     setSettings: React.Dispatch<React.SetStateAction<AppSettings>>
 ) => {
     const { isHydrated } = useDashboardStore();
-    const [sessionSkillsProfileName, setSessionSkillsProfileName] = useState<string>('MINT Standard (Allgemein)');
+    const [sessionSkillsProfileName, setSessionSkillsProfileName] = useState<string>(DEFAULT_SKILL_PROFILE_NAME);
     const [profiles, setProfiles] = useState<any[]>([]);
 
     useEffect(() => {
