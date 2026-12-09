@@ -1,6 +1,7 @@
 import {
     AIConfigError,
     AIProviderError,
+    GUTHABEN_MESSAGE,
     isAIProviderError,
     resolveAiHttpError
 } from '../../src/lib/ai/provider-error';
@@ -13,7 +14,7 @@ describe('resolveAiHttpError', () => {
     describe('Anbieter-Fehler behalten ihren Status', () => {
         // Der Kern der Regression: Ein abgelehnter Schlüssel kam als 500 an und war
         // damit von einem echten Absturz nicht zu unterscheiden.
-        it.each([401, 403, 402])('uebersetzt Upstream-%i in 502 mit Zugangs-Hinweis', (upstream) => {
+        it.each([401, 403])('uebersetzt Upstream-%i in 502 mit Zugangs-Hinweis', (upstream) => {
             const { status, message } = resolveAiHttpError(
                 new AIProviderError('Mittwald', upstream, 'Authentication error.'),
                 'Fallback'
@@ -137,6 +138,22 @@ describe('resolveAiHttpError', () => {
  * Bild-Encoder 17 GB an. Der Rohtext bleibt im Protokoll, die Lehrkraft bekommt
  * eine Meldung, mit der sie etwas anfangen kann.
  */
+/**
+ * Leeres Guthaben oder erreichtes Limit (09.12.2026): DeutschlandGPT antwortet mit 402.
+ * Das ist kein falscher Schluessel und braucht keinen Administrator.
+ */
+describe('Guthaben aufgebraucht (Upstream-402)', () => {
+    it('meldet Aufladen statt "Zugang abgelehnt", als 502 und ohne Anbieter-Text', () => {
+        const { status, message } = resolveAiHttpError(
+            new AIProviderError('OpenAI-kompatibler Anbieter', 402, 'Insufficient balance: https://example.invalid/aufladen'),
+            'Fallback'
+        );
+        expect(status).toBe(502);
+        expect(message).toBe(GUTHABEN_MESSAGE);
+        expect(message).not.toContain('example.invalid');
+    });
+});
+
 describe('Speichermangel auf dem KI-Server', () => {
     const OLLAMA_OOM = 'an error was encountered while running the model: cudaMalloc failed: out of memory\n'
         + 'ggml_gallocr_reserve_n_impl: failed to allocate CUDA0 buffer of size 17183641344';
@@ -161,6 +178,11 @@ describe('AIProviderError', () => {
         expect(err.provider).toBe('Mittwald');
         expect(err.upstreamStatus).toBe(401);
         expect(err.upstreamDetail).toBe('Authentication error.');
+    });
+
+    it('traegt bei 402 schon selbst die Guthaben-Meldung — ohne Server sieht die Lehrkraft genau diesen Text', () => {
+        expect(new AIProviderError('OpenAI-kompatibler Anbieter', 402, 'Insufficient balance').message).toBe(GUTHABEN_MESSAGE);
+        expect(new AIProviderError('Mittwald', 401).message).not.toBe(GUTHABEN_MESSAGE);
     });
 
     it('erkennt fremde Fehler nicht faelschlich als Anbieter-Fehler', () => {

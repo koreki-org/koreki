@@ -32,7 +32,7 @@ So geht's:
 1. Öffne in Koreki die Einstellungen und wähle unter **KI-Anbieter** den Eintrag **OpenAI Kompatibel**.
 2. Wähle unter **Anbieter** **DeutschlandGPT** oder **Mittwald**. Die Adresse trägt Koreki selbst ein. Bei DeutschlandGPT wählst du zusätzlich das Modell: **Qwen 3.8** läuft in Deutschland, **GPT-6.2 Sol** bei OpenAI in der EU.
 3. Klicke auf **Zugang bei DeutschlandGPT anlegen** (bzw. bei Mittwald). Die Seite des Anbieters öffnet sich im Browser.
-4. Bei DeutschlandGPT: Konto anlegen, unter **Platform API** Guthaben kaufen und unter **API-Schlüssel** einen Schlüssel hinzufügen. Setze dort ein **Ausgabenlimit** für den Schlüssel, dann kann er nie mehr kosten als geplant. Guthaben kaufst du per Kredit- oder Debitkarte. Nachladen kannst du später über **Guthaben aufladen** in den Einstellungen.
+4. Bei DeutschlandGPT: Konto anlegen, unter **Platform API** Guthaben kaufen und unter **API-Schlüssel** einen Schlüssel hinzufügen. Setze dort im Tab **Limits** des Schlüssels ein Monats- oder Tageslimit, dann kann er nie mehr kosten als geplant. Mit **Deaktivieren** oder **Widerrufen** entziehst du Koreki den Zugang jederzeit. Guthaben kaufst du per Kredit- oder Debitkarte. Nachladen kannst du später über **Guthaben aufladen** in den Einstellungen.
 5. Trage den Schlüssel in Koreki unter **API Key** ein und speichere ihn.
 
 Für einen anderen Dienst, etwa einen Server deiner Schule, wählst du **Eigene Adresse** und trägst Adresse und Modell selbst ein.

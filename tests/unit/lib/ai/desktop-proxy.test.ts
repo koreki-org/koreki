@@ -1,4 +1,9 @@
-import { warteMitAbbruch } from '@/lib/ai/desktop-proxy';
+import { warteMitAbbruch, ueberDesktopProxy } from '@/lib/ai/desktop-proxy';
+import { GUTHABEN_MESSAGE } from '@/lib/ai/provider-error';
+
+const mockInvoke = jest.fn();
+jest.mock('@tauri-apps/api/core', () => ({ invoke: (...args: unknown[]) => mockInvoke(...args) }), { virtual: true });
+jest.mock('@/lib/logger', () => ({ logger: { error: jest.fn(), warn: jest.fn(), info: jest.fn(), security: jest.fn() } }));
 
 /**
  * Abbruch-Rennen fuer den Desktop-Proxy (Layer 1)
@@ -76,5 +81,23 @@ describe('warteMitAbbruch', () => {
 
         await expect(warteMitAbbruch(kaputt, controller.signal))
             .rejects.toThrow('Proxy nicht erreichbar');
+    });
+});
+
+/**
+ * Leeres Guthaben am Desktop (09.12.2026). Ohne Koreki-Server sieht die Lehrkraft
+ * die Meldung des Fehlers unveraendert — bisher den rohen Text des Rust-Proxys.
+ */
+describe('ueberDesktopProxy — Fehler des Anbieters', () => {
+    const anfrage = { url: 'https://api.example.invalid/v1/chat/completions', apiKey: 'k', body: {}, kontext: 'Desktop Proxy Fehler' };
+
+    it('meldet HTTP 402 als aufgebrauchtes Guthaben', async () => {
+        mockInvoke.mockRejectedValueOnce('Proxy HTTP 402 Payment Required: {"error":"insufficient balance"}');
+        await expect(ueberDesktopProxy(anfrage)).rejects.toMatchObject({ message: GUTHABEN_MESSAGE, upstreamStatus: 402 });
+    });
+
+    it('laesst andere Anbieter-Fehler wie bisher', async () => {
+        mockInvoke.mockRejectedValueOnce('Proxy HTTP 401 Unauthorized: nope');
+        await expect(ueberDesktopProxy(anfrage)).rejects.toThrow('Desktop Proxy Fehler: Proxy HTTP 401 Unauthorized: nope');
     });
 });

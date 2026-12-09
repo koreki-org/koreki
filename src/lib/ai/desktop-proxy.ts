@@ -15,6 +15,8 @@
  * - Der Aufruf selbst, fuer die beiden HTTP-artigen Anbieter.
  */
 
+import { AIProviderError } from './provider-error';
+
 /** Der Abbruch, wie ihn `fetch` auch meldet — damit Aufrufer nur einen Fall kennen. */
 const abbruchFehler = () => new DOMException('The user aborted a request.', 'AbortError');
 
@@ -79,6 +81,10 @@ export async function ueberDesktopProxy<T>(anfrage: DesktopProxyRequest): Promis
         // Aufrufer unveraendert erreichen, damit er ihn von einem echten
         // Fehlschlag unterscheiden kann.
         if (e instanceof Error && e.name === 'AbortError') throw e;
+        // Der Rust-Proxy meldet Anbieter-Fehler als Text „Proxy HTTP 402 …“. Leeres
+        // Guthaben bekommt dieselbe verständliche Meldung wie im Server-Betrieb;
+        // alle anderen Fälle bleiben, wie sie sind.
+        if (/Proxy HTTP 402\b/.test(String(e))) throw new AIProviderError(kontext, 402, String(e));
         throw new Error(`${kontext}: ${e}`);
     }
 }

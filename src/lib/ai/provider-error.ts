@@ -22,6 +22,22 @@
 import { logger } from '@/lib/logger';
 
 /**
+ * Guthaben leer oder Ausgabenlimit des Schlüssels erreicht — HTTP 402 (09.12.2026).
+ *
+ * DeutschlandGPT verkauft Guthaben vorab und antwortet in beiden Fällen mit 402
+ * (Auskunft des Anbieters). Bisher hieß das wie ein falscher Schlüssel „Zugang
+ * abgelehnt … Administrator informieren“ — eine Lehrkraft mit eigenem Zugang am
+ * eigenen Rechner hat keinen Administrator, sie muss nur aufladen.
+ *
+ * Steht schon in der Meldung des Fehlers selbst, nicht erst in `resolveAiHttpError`:
+ * In der Desktop-App und im Browser-Betrieb gibt es keinen Koreki-Server, der den
+ * Fehler übersetzt — dort sieht die Lehrkraft die Meldung des Fehlers unverändert.
+ */
+export const GUTHABEN_MESSAGE =
+    'Beim KI-Anbieter ist das Guthaben aufgebraucht oder das Ausgabenlimit des Schlüssels erreicht. ' +
+    'Lade dort Guthaben auf oder erhöhe das Limit. In einer Schulinstallation hilft die Administration.';
+
+/**
  * Fehler eines externen KI-Anbieters — mit erhaltenem Upstream-Status.
  */
 export class AIProviderError extends Error {
@@ -31,7 +47,7 @@ export class AIProviderError extends Error {
     readonly upstreamDetail: string;
 
     constructor(provider: string, upstreamStatus: number, upstreamDetail: string = '') {
-        super(`${provider} antwortete mit HTTP ${upstreamStatus}`);
+        super(upstreamStatus === 402 ? GUTHABEN_MESSAGE : `${provider} antwortete mit HTTP ${upstreamStatus}`);
         this.name = 'AIProviderError';
         this.provider = provider;
         this.upstreamStatus = upstreamStatus;
@@ -119,7 +135,11 @@ export function resolveAiHttpError(
         });
 
         const status = err.upstreamStatus;
-        if (status === 401 || status === 403 || status === 402) {
+        // 502 statt 402: Ein 402 aus einer Koreki-Route heißt „Credits fehlen“ (SaaS).
+        if (status === 402) {
+            return { status: 502, message: GUTHABEN_MESSAGE };
+        }
+        if (status === 401 || status === 403) {
             return { status: 502, message: AUTH_MESSAGE };
         }
         if (status === 429) {
