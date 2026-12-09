@@ -89,5 +89,5 @@ Eine `.koreki`-Datei mit Korrektur enthält die Arbeiten und Bewertungen deiner 
 
 ## Weitere Knöpfe
 
-- **Detaillierte Analyse** zeigt, wie die Klasse bei jeder Aufgabe abgeschnitten hat — nützlich, um zu sehen, welche Aufgabe vielen schwerfiel.
+- **Detaillierte Analyse** zeigt, wie die Klasse bei jeder Aufgabe abgeschnitten hat — nützlich, um zu sehen, welche Aufgabe vielen schwerfiel. Nutzt du in der Desktop-Version DeutschlandGPT, steht oben zusätzlich **KI-Kosten**: der Betrag, den DeutschlandGPT für diese Korrektur abgerechnet hat, aufgeteilt nach Musterlösung, Texterkennung, Zuordnung und Korrektur. Andere Anbieter nennen Koreki keinen Betrag. Läuft ein Teil über sie, etwa die Texterkennung, steht „mind.“ vor der Summe. Was dort angefallen ist, siehst du in deinem Konto bei diesem Anbieter.
 - **Protokoll** speichert eine Aufzeichnung der KI-Läufe dieser Korrektur. Die brauchst du normalerweise nicht; sie ist für Nachweise gedacht, etwa wenn deine Schule nachvollziehen muss, wie eine Bewertung entstanden ist.

@@ -30,7 +30,7 @@ Koreki soll aussehen wie ein Werkzeug, dem eine Schulleitung Schülerarbeiten an
 3. **Der Standard reicht.** Jede Einstellung hat einen guten Vorgabewert. Expertise, Skills, Erfahrungsschatz und Intelligenz sind Verfeinerungen, keine Voraussetzung.
 4. **Eine Hauptaktion pro Bildschirm.** Genau ein Button in `variant="default"` ist hervorgehoben; alles andere ist sekundär.
 5. **Die Lehrkraft entscheidet — sichtbar.** KI-Werte heißen „Vorschlag". Übernehmen und Ändern sind die Hauptinteraktion der Prüfansicht. Nie „automatische Korrektur", nie „vollautomatisch".
-6. **Kosten nur dort, wo sie entstehen.** Credits erscheinen nur im gehosteten Dienst. Desktop, Community und eigener Schlüssel zeigen keine.
+6. **Kosten nur dort, wo sie entstehen.** Credits erscheinen nur im gehosteten Dienst. Desktop, Community und eigener Schlüssel zeigen keine. Was ein Anbieter für den eigenen Schlüssel abrechnet, erscheint nur, wenn er den Betrag selbst nennt (bisher DeutschlandGPT, in der **Detaillierten Analyse**, seit 09.12.2026). Koreki rechnet keine Preise aus Preislisten aus.
 7. **Leere Zustände führen weiter.** Ein leerer Bereich sagt, was als Nächstes zu tun ist, und bietet die Demo an.
 
 ## 2. Sprache in der Oberfläche

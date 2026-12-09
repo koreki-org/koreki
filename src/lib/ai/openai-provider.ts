@@ -25,6 +25,7 @@ import { pruefeWerkzeugAufruf } from './tool-validation';
 import { denktBeiAktion } from './denkschritt';
 import { addiereVerbrauch, antwortAusFortsetzung, baueFortsetzung, denktextAus, istDenkabbruch } from './denkabbruch';
 import { istLaengenabbruch, vermerkeAbbruch } from './laengengrenze';
+import { erfasseAufruf } from './kosten-erfassung';
 
 /**
  * Leer ist auch der leere String.
@@ -335,8 +336,16 @@ export async function executeOpenAIRequest(
         return response.json();
     };
 
+    // Jede Antwort zaehlt fuer die Kosten — auch Werkzeug-Wiederholungen und die
+    // Fortsetzung nach einem Denkabbruch. Der Anbieter rechnet jede einzeln ab.
+    const sendeUndErfasse = async (anfrage: ChatAnfrage): Promise<ChatAntwort> => {
+        const antwort = await sende(anfrage);
+        erfasseAufruf(action, antwort.usage);
+        return antwort;
+    };
+
     while (toolRetryCount <= maxToolRetries) {
-        const currentData = await sende(body);
+        const currentData = await sendeUndErfasse(body);
 
         const message = currentData.choices?.[0]?.message;
         letzteNachricht = message;
@@ -379,7 +388,7 @@ export async function executeOpenAIRequest(
 
     if (istLeer(responseContent) && istDenkabbruch(letzteNachricht, abbruchgrund, isThinking)) {
         const denktext = denktextAus(letzteNachricht);
-        const fortsetzung = await sende(baueFortsetzung(body, denktext));
+        const fortsetzung = await sendeUndErfasse(baueFortsetzung(body, denktext));
         const antwort = antwortAusFortsetzung(fortsetzung.choices?.[0]?.message);
         logger.warn('[OpenAI] Denkabbruch — Antwort aus dem vorhandenen Denktext fortgesetzt', {
             action,

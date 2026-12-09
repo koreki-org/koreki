@@ -17,6 +17,7 @@ import { verknuepfeDateien, meldeVerknuepfung } from '@/lib/dateien-verknuepfen'
 import { istLesbaresDokument, istZipDatei, SCHUELERARBEIT_ENDUNGEN } from '@/lib/upload-dateiarten';
 import { listeWaehrendLaufGesperrt } from './lauf-sperre';
 import { mitGespeichertenScans } from '../../lib/sitzung-scans';
+import { setzeKostenZurueck } from '@/lib/ai/kosten-erfassung';
 
 export const useBatchActions = (
     state: any,
@@ -80,6 +81,8 @@ export const useBatchActions = (
 
             // Aeltere .koreki-Dateien kennen kein Protokoll — dann bleibt es leer.
             useBatchStore.getState().protokollErsetzen(Array.isArray(data?.protokoll) ? data.protokoll : []);
+            // Kosten werden nicht mitgespeichert; die bisherigen gehoeren zur ersetzten Korrektur.
+            setzeKostenZurueck();
 
             setBatchFiles(importedFiles);
             // Wie nach „Dateien verknüpfen“: Vorschau bauen und Schwaerzung neu auftragen.

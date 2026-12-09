@@ -30,6 +30,7 @@ import { mistralDenktiefe } from './mistral-denkschalter';
 import type { ChatNachricht, ChatAnfrage, ChatAntwort, AntwortFormat, TokenVerbrauch, OcrAntwort } from './chat-types';
 import { pruefeWerkzeugAufruf } from './tool-validation';
 import { ueberDesktopProxy } from './desktop-proxy';
+import { erfasseAufruf } from './kosten-erfassung';
 import { parseLlmJson } from './llm-json';
 import { istLaengenabbruch, vermerkeAbbruch } from './laengengrenze';
 import { nutztFestenStartwert, SAMPLING_SEED } from './temperature-guidance';
@@ -255,6 +256,9 @@ export async function executeMistralRequest(
             throw new Error('Mistral hat eine Antwort ohne Auswahl geliefert.');
         }
         responseUsage = data.usage;
+        // Mistral nennt keinen Betrag; der Aufruf zaehlt trotzdem — sonst saehe eine
+        // gemischte Summe (Bilder bei Mistral, Korrektur bei DeutschlandGPT) vollstaendig aus.
+        erfasseAufruf(action, data.usage);
 
         // Denkmodelle antworten in Bausteinen statt mit einer Zeichenkette.
         const content = alsText(message.content);
@@ -383,6 +387,7 @@ async function handleOCRRequest(payload: PromptPayload, apiKey: string, isScan: 
     }
 
     const data = responseData;
+    erfasseAufruf('ocr', data.usage);
     return {
         text: (data.pages || []).map(p => p.markdown ?? '').join('\n\n'),
         usage: data.usage

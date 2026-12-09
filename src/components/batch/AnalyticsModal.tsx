@@ -10,6 +10,7 @@ import { exportPerformanceExcel } from '../../lib/excel';
 import { getKorekiMode, isLocalInstance } from '../../lib/env-context';
 import { DEFAULT_OPENAI_COMPATIBLE_MODEL } from '../../lib/ai/openai-vorgaben';
 import { useBatchStore } from '../../hooks/store/useBatchStore';
+import { KostenChip } from './parts/KostenChip';
 
 interface AnalyticsModalProps {
     isOpen: boolean;
@@ -108,8 +109,10 @@ export const AnalyticsModal: React.FC<AnalyticsModalProps> = ({
                             </div>
                         )}
 
+                        <KostenChip />
+
                         {stats && (
-                            <Button 
+                            <Button
                                 variant="outline" 
                                 size="sm" 
                                 onClick={handleExportPerformance}

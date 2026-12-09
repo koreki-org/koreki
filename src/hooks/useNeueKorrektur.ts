@@ -2,6 +2,7 @@ import { askChoice } from '@/lib/confirm-dialog';
 import { meldeFehler } from '@/lib/notify';
 import { wartetAufLauf } from '@/lib/laufender-vorgang';
 import { toErrorMessage } from '@/lib/error-message';
+import { setzeKostenZurueck } from '@/lib/ai/kosten-erfassung';
 import { useWechsleAnsicht } from '@/hooks/useFokusArbeit';
 import type { BatchFile, Task } from '@/types';
 
@@ -63,6 +64,7 @@ export function useNeueKorrektur(o: NeueKorrekturOptionen) {
             o.setModelSolution('');
             o.setModelSolutionContext('');
             o.setTasksLayout([]);
+            setzeKostenZurueck();
             o.nachDemVerwerfen?.();
         }
         wechsle('einrichtung');
