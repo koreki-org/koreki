@@ -24,7 +24,7 @@ Für Lehrkräfte, Schulleitung und Datenschutzbeauftragte. Gilt für **Koreki De
 | KI | Wo sie läuft | Vertrag zur Auftragsverarbeitung |
 |---|---|---|
 | **Lokales Modell über Ollama** | auf dem Rechner der Lehrkraft bzw. im Schulnetz | nicht nötig, die Arbeiten verlassen das Gerät bzw. das Netz nicht |
-| **DeutschlandGPT** (DeutschlandGPT GmbH, Germering) | je nach Modell: Qwen 3.8 in der Open Telekom Cloud der T-Systems in Deutschland; GPT-6.2 Sol bei der OpenAI Ireland Ltd. in der EU, deren Muttergesellschaft in den USA sitzt | mit DeutschlandGPT |
+| **DeutschlandGPT** (DeutschlandGPT GmbH, Germering) | je nach Modell: Qwen 3.8 und DeepSeek V4.1 Flash in der Open Telekom Cloud der T-Systems in Deutschland (bei DeepSeek liest Qwen 3.8 die Handschrift); GPT-6.2 Sol bei der OpenAI Ireland Ltd. in der EU, deren Muttergesellschaft in den USA sitzt | mit DeutschlandGPT |
 | **Mittwald** (Mittwald CM Service GmbH & Co. KG, Espelkamp) | bei Mittwald in Deutschland | mit Mittwald |
 | **Mistral** (Mistral AI, Paris) | bei Mistral in der EU | mit Mistral |
 

@@ -3,6 +3,7 @@ import {
     STANDARD_VOREINSTELLUNG,
     VOREINSTELLUNG_HOSTS,
     gewaehlteVoreinstellung,
+    lesemodellFuer,
     modellFuer,
     modelleVon,
     rechenzentrumFuer,
@@ -66,8 +67,32 @@ describe('Anbieter-Voreinstellungen', () => {
             }
         });
 
-        it('DeutschlandGPT bietet Qwen 3.8 als Vorgabe und GPT-6.2 Sol', () => {
-            expect(dgpt.modelle?.map(m => m.kennung)).toEqual(['qwen3.8-27b', 'gpt-6.2-sol']);
+        it('DeutschlandGPT bietet Qwen 3.8 als Vorgabe, DeepSeek V4.1 Flash und GPT-6.2 Sol', () => {
+            expect(dgpt.modelle?.map(m => m.kennung)).toEqual(['qwen3.8-27b', 'deepseek-v4.1-flash', 'gpt-6.2-sol']);
+        });
+
+        /**
+         * Das Lesemodell (10.12.2026) schickt Bilder an ein anderes Modell als das gewählte.
+         * Die Bestätigung vor dem Senden nennt aber nur das Rechenzentrum des gewählten —
+         * sie stimmt nur, solange das Lesemodell beim selben Anbieter am selben Ort läuft.
+         */
+        it('ein Lesemodell gehört zum selben Eintrag, läuft am selben Ort und liest selbst', () => {
+            for (const a of ANBIETER_VOREINSTELLUNGEN) {
+                for (const m of a.modelle ?? []) {
+                    if (!m.lesemodell) continue;
+                    const leser = a.modelle?.find(l => l.kennung === m.lesemodell);
+                    expect(leser).toBeDefined();
+                    expect(leser?.rechenzentrum).toBe(m.rechenzentrum);
+                    expect(leser?.lesemodell).toBeUndefined();
+                }
+            }
+        });
+
+        it('bei DeepSeek liest Qwen 3.8, sonst liest das gewählte Modell selbst', () => {
+            expect(lesemodellFuer(dgpt.adresse, 'deepseek-v4.1-flash')).toBe('qwen3.8-27b');
+            expect(lesemodellFuer(dgpt.adresse, 'qwen3.8-27b')).toBe('qwen3.8-27b');
+            expect(lesemodellFuer(dgpt.adresse, 'gpt-6.2-sol')).toBe('gpt-6.2-sol');
+            expect(lesemodellFuer('https://ki.example/v1', 'deepseek-v4.1-flash')).toBe('deepseek-v4.1-flash');
         });
 
         it('ein gewähltes Modell bleibt beim erneuten Speichern erhalten', () => {

@@ -195,6 +195,12 @@ describe('Anbieter-Auswahl im OpenAI-kompatiblen Panel', () => {
         expect(mockOnSave).toHaveBeenCalledWith({ openaiUrl: 'https://api.deutschlandgpt.de/v2', openaiModel: 'gpt-6.2-sol' });
     });
 
+    it('sagt bei DeepSeek, dass Qwen 3.8 die Handschrift liest — bei Qwen selbst nicht', () => {
+        zeige({ openaiUrl: 'https://api.deutschlandgpt.de/v2', openaiModel: 'qwen3.8-27b', openaiKey: 'x' });
+        expect(screen.getByRole('radio', { name: /^DeepSeek V4\.1 Flash/ }).textContent).toMatch(/Die Handschrift liest Qwen 3\.8\./);
+        expect(screen.getByRole('radio', { name: /^Qwen 3\.8/ }).textContent).not.toMatch(/Handschrift/);
+    });
+
     it('bietet bei DeutschlandGPT „Guthaben aufladen“ an und öffnet die Abrechnung im Browser', async () => {
         const oeffne = jest.spyOn(window, 'open').mockImplementation(() => null);
         zeige({ openaiUrl: 'https://api.deutschlandgpt.de/v2', openaiModel: 'qwen3.8-27b', openaiKey: 'x' });

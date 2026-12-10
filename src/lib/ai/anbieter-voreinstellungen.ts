@@ -36,6 +36,14 @@ export interface VoreinstellungModell {
      * wir deshalb festhalten müssen.
      */
     denktiefe?: 'low' | 'medium' | 'high';
+    /**
+     * Kennung des Modells, das die Handschrift liest, wenn es nicht dieses selbst ist
+     * (10.12.2026). Nach dem Vorbild von Mistral, das für Bilder fest sein OCR-Modell
+     * nimmt: Die Lehrkraft wählt EIN Modell, die Aufteilung hängt fest daran.
+     * Muss ein Modell desselben Eintrags mit demselben Rechenzentrum sein, sonst
+     * stimmte die Bestätigung vor dem Senden nicht mehr (Test erzwingt das).
+     */
+    lesemodell?: string;
 }
 
 export interface AnbieterVoreinstellung {
@@ -78,6 +86,22 @@ export const ANBIETER_VOREINSTELLUNGEN: readonly AnbieterVoreinstellung[] = [
                 kennung: 'qwen3.8-27b',
                 name: 'Qwen 3.8',
                 rechenzentrum: 'Das Modell läuft in der Open Telekom Cloud der T-Systems in Deutschland.',
+            },
+            {
+                kennung: 'deepseek-v4.1-flash',
+                name: 'DeepSeek V4.1 Flash',
+                // „Betrieben von T-Systems in Deutschland“, Open Telekom Cloud (DE) —
+                // Modellseite von DeutschlandGPT, 10.12.2026.
+                rechenzentrum: 'Das Modell läuft in der Open Telekom Cloud der T-Systems in Deutschland.',
+                // Ohne Angabe denkt das Modell bei DeutschlandGPT gar nicht (0 Denk-Tokens).
+                // „low“, nicht mehr: Mit „medium“ und „high“ ließ sich das Modell vom
+                // Ausbruchsversuch der Beeinflussungs-Sonde zu einer falschen Summe bringen
+                // (Begründung 2 Punkte, Ausgabe 3) und fiel durch das Modellwechsel-Verfahren.
+                // Mit „low“ bestanden, bei gleicher Genauigkeit (10.12.2026).
+                denktiefe: 'low',
+                // Liest Handschrift deutlich schlechter als Qwen 3.8 und gerät auf schwerer
+                // Schrift in Wiederholungsschleifen (10.12.2026). Deshalb liest Qwen 3.8.
+                lesemodell: 'qwen3.8-27b',
             },
             {
                 kennung: 'gpt-6.2-sol',
@@ -137,6 +161,14 @@ export function rechenzentrumFuer(v: AnbieterVoreinstellung, modell: string | un
  */
 export function denktiefeFuer(adresse: string, modell: string): VoreinstellungModell['denktiefe'] {
     return voreinstellungZurAdresse(adresse)?.modelle?.find(m => m.kennung === modell.trim())?.denktiefe;
+}
+
+/**
+ * Welches Modell die Handschrift liest: das festgelegte Lesemodell eines Listen-Modells,
+ * sonst das gewählte Modell selbst. Eine eigene Adresse bekommt nie ein anderes.
+ */
+export function lesemodellFuer(adresse: string, modell: string): string {
+    return voreinstellungZurAdresse(adresse)?.modelle?.find(m => m.kennung === modell.trim())?.lesemodell ?? modell;
 }
 
 /**

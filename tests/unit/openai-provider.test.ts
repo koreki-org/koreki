@@ -385,10 +385,49 @@ describe('Leere Antwort', () => {
             expect(gesendet()).toBeUndefined();
         });
 
+        it('sendet bei DeepSeek V4.1 Flash mit Denken „low“', async () => {
+            await executeOpenAIRequest('correction', { modelSolution: '', studentText: '' }, DGPT, API_KEY,
+                { model: 'deepseek-v4.1-flash', enableThinking: true });
+            expect(gesendet()).toBe('low');
+        });
+
         it('sendet bei einer eigenen Adresse mit gleichem Modellnamen kein Feld', async () => {
             await executeOpenAIRequest('correction', { modelSolution: '', studentText: '' }, 'https://ki.example/v1', API_KEY,
                 { model: 'gpt-6.2-sol', enableThinking: true });
             expect(gesendet()).toBeUndefined();
+        });
+    });
+
+    /**
+     * Lesemodell aus der Anbieter-Liste (10.12.2026): Bei DeepSeek liest Qwen 3.8 die
+     * Bilder, bewertet wird mit DeepSeek. Alle Wege der Bilderkennung laufen hier durch.
+     */
+    describe('Lesemodell aus der Anbieter-Liste', () => {
+        const DGPT = 'https://api.deutschlandgpt.de/v2';
+        const modell = () => JSON.parse(mockFetchWithRetry.mock.calls[0][1].body).model;
+        beforeEach(() => {
+            mockFetchWithRetry.mockResolvedValue({
+                ok: true,
+                json: async () => ({ choices: [{ message: { content: '{"ok":1}' }, finish_reason: 'stop' }] })
+            });
+        });
+
+        it('schickt Bilder bei DeepSeek an Qwen 3.8', async () => {
+            await executeOpenAIRequest('vision', { buffer: 'AAAA', mimeType: 'image/jpeg' }, DGPT, API_KEY,
+                { model: 'deepseek-v4.1-flash' });
+            expect(modell()).toBe('qwen3.8-27b');
+        });
+
+        it('bewertet bei DeepSeek mit DeepSeek', async () => {
+            await executeOpenAIRequest('correction', { modelSolution: '', studentText: '' }, DGPT, API_KEY,
+                { model: 'deepseek-v4.1-flash', enableThinking: true });
+            expect(modell()).toBe('deepseek-v4.1-flash');
+        });
+
+        it('laesst Bilder bei einer eigenen Adresse beim gewaehlten Modell', async () => {
+            await executeOpenAIRequest('vision', { buffer: 'AAAA', mimeType: 'image/jpeg' }, 'https://ki.example/v1', API_KEY,
+                { model: 'deepseek-v4.1-flash' });
+            expect(modell()).toBe('deepseek-v4.1-flash');
         });
     });
 });

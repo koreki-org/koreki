@@ -43,7 +43,7 @@ import type { PromptLibraryEntry } from './prompt-library';
 
 import type { AIAction } from './prompt-dispatch';
 import { DEFAULT_OPENAI_COMPATIBLE_MODEL } from './provider-connection';
-import { denktiefeFuer } from './anbieter-voreinstellungen';
+import { denktiefeFuer, lesemodellFuer } from './anbieter-voreinstellungen';
 export type { AIAction };
 
 export interface OpenAIRequestOptions {
@@ -80,7 +80,10 @@ export async function executeOpenAIRequest(
 // (GradingGraph, TargetGoal, geparstes JSON oder { text }). Ein Union
 // zwaenge jeden Aufrufer in eine Fallunterscheidung, die er nicht braucht.
 ): Promise<any> {
-    const targetModel = options.model || process.env.OPENAI_API_MODEL || process.env.OPENAI_MODEL || DEFAULT_OPENAI_COMPATIBLE_MODEL;
+    const gewaehltesModell = options.model || process.env.OPENAI_API_MODEL || process.env.OPENAI_MODEL || DEFAULT_OPENAI_COMPATIBLE_MODEL;
+    // Bilder liest bei manchen Modellen der Anbieter-Liste ein anderes Modell desselben
+    // Anbieters (`lesemodell`) — hier, damit alle Wege der Bilderkennung es bekommen.
+    const targetModel = action === 'vision' ? lesemodellFuer(baseUrl, gewaehltesModell) : gewaehltesModell;
     
     // 1. Prompt Building
     let promptObj: StructuredPrompt;

@@ -37,6 +37,11 @@ const ModellKarten: React.FC<{ eintrag: AnbieterVoreinstellung; modell?: string;
                     <span className="text-left">
                         <span className="block text-xs font-semibold text-foreground">{m.name}</span>
                         <span className="block text-xxs text-muted-foreground font-normal">{m.rechenzentrum}</span>
+                        {m.lesemodell && (
+                            <span className="block text-xxs text-muted-foreground font-normal">
+                                Die Handschrift liest {eintrag.modelle?.find(l => l.kennung === m.lesemodell)?.name ?? m.lesemodell}.
+                            </span>
+                        )}
                     </span>
                     {aktiv === m.kennung && <CheckCircle2 size={16} className="text-primary shrink-0" />}
                 </Button>
