@@ -1,7 +1,6 @@
-import { Task, GradingMemoryCase, CustomSkillDefinition } from '../../types';
+import { Task, GradingMemoryCase } from '../../types';
 import { groupCasesByTask } from '../grading-memory-utils';
-import { SKILL_REGISTRY } from '@/prompts/skills';
-import { PromptLibraryEntry, splitSkillSnippet } from './prompt-library';
+import { skillsAbschnitt, type EigeneSkills } from './skills-abschnitt';
 import { getAvailablePluginManifest } from '../grading/graph-generator';
 import { buildGraphEngineReport, buildCalcTraceEngineReport, rechenaufgabenKernFuer } from './engine-report';
 import type { GradingCriterion } from '../grading/calc-trace-types';
@@ -89,19 +88,6 @@ function expertenAbschnitt(customPrompt?: string): string {
     return cleanCustom ? `\n\nPÄDAGOGISCHE SPEZIALISIERUNG DES LEHRERS (ERGÄNZUNG):\n${cleanCustom}\n\n` : '';
 }
 
-function skillsAbschnitt(activeSkillIds?: string[]): string {
-    if (!activeSkillIds || activeSkillIds.length === 0) return '';
-    let skillsSection = '\n\n### AKTIVIERTE BEWERTUNGS-SKILLS (STRIKT BEFOLGEN):\n';
-    activeSkillIds.forEach(id => {
-        const skillEntry = SKILL_REGISTRY[id];
-        if (skillEntry) {
-            const { correctionSnippet } = splitSkillSnippet(skillEntry.promptSnippet);
-            skillsSection += `\n--- [KORREKTUR-SKILL: ${skillEntry.metadata.name}] ---\n${correctionSnippet.trim()}\n`;
-        }
-    });
-    return skillsSection + '\n--------------------------------------------\n';
-}
-
 /**
  * Builds the correction prompt for pedagogical grading.
  * Separates strict mathematical/pedagogical rules (System) from the actual content (User).
@@ -114,7 +100,7 @@ export function buildCorrectionPrompt(
     model?: string,
     gradingMemory?: GradingMemoryCase[] | null,
     activeSkillIds?: string[], // Symmetrisches Grading Skills Center
-    customSkills?: Record<string, CustomSkillDefinition | PromptLibraryEntry> // Custom user-defined skills mapping
+    customSkills?: EigeneSkills // von der Lehrkraft angelegte Skills
 ): StructuredPrompt {
     let system = correctionSystemDefault;
     let user = correctionUserDefault;
@@ -124,7 +110,7 @@ export function buildCorrectionPrompt(
     }
     
     system = setzeEin(system, '{{expertInstructions}}', expertenAbschnitt(customPrompt));
-    const skillsSection = skillsAbschnitt(activeSkillIds);
+    const skillsSection = skillsAbschnitt(activeSkillIds, customSkills);
 
     if (system.includes('{{activeSkills}}')) {
         system = setzeEin(system, '{{activeSkills}}', skillsSection);
@@ -364,7 +350,8 @@ export function buildSecondOpinionPrompt(
     teacherDoubt?: string,
     chatHistory?: ChatMessage[],
     customPrompt?: string,
-    activeSkillIds?: string[]
+    activeSkillIds?: string[],
+    customSkills?: EigeneSkills
 ): StructuredPrompt {
     const safeTaskInstructions = taskInstructions?.trim() || 'Keine Angabe';
     const safeSampleSolution = sampleSolution?.trim() || 'Keine Angabe';
@@ -382,7 +369,7 @@ export function buildSecondOpinionPrompt(
     }
 
     let system = setzeEin(secondOpinionSystemDefault, '{{expertInstructions}}', expertenAbschnitt(customPrompt));
-    system = setzeEin(system, '{{activeSkills}}', skillsAbschnitt(activeSkillIds));
+    system = setzeEin(system, '{{activeSkills}}', skillsAbschnitt(activeSkillIds, customSkills));
 
     // Interpolate variables into User Prompt Markdown
     const einsetzungen: [string, string][] = [

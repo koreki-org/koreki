@@ -158,7 +158,7 @@ export function buildPromptForAction(
                 pflicht(payload.taskName), payload.taskInstructions, payload.sampleSolution,
                 payload.maxPoints, payload.studentText, payload.currentPoints,
                 payload.currentFeedback, payload.teacherDoubt, payload.chatHistory,
-                customPrompt, activeSkillIds
+                customPrompt, activeSkillIds, customSkills
             );
 
         case 'generate-graph':
