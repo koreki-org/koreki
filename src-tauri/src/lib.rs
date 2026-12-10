@@ -438,6 +438,13 @@ pub fn run() {
     .plugin(tauri_plugin_updater::Builder::new().build())
     .plugin(tauri_plugin_process::init());
 
+  // Fenstergroesse, Position und "maximiert" merken wie Word & Co. Beim ersten
+  // Start gibt es nichts zu merken: dann maximiert (siehe `setup`). Vorher
+  // startete das Fenster immer mit festen 1280 x 900 — auf Laptops mit
+  // Skalierung hoeher als der Bildschirm (10.12.2026).
+  #[cfg(desktop)]
+  let builder = builder.plugin(tauri_plugin_window_state::Builder::default().build());
+
   builder
     .invoke_handler(tauri::generate_handler![
         ping_ollama_command,
@@ -453,8 +460,23 @@ pub fn run() {
         open_devtools
     ])
     .setup(|_app| {
-      if cfg!(debug_assertions) {
-        // Log setup already handled by plugin
+      // Erster Start: noch kein gemerkter Fensterzustand -> maximiert oeffnen.
+      // NICHT `maximized: true` in tauri.conf.json: Das Plugin stellt nur
+      // "maximiert" wieder her, nie "nicht maximiert" — wer das Fenster
+      // verkleinert hat, bekaeme es sonst bei jedem Start wieder gross.
+      #[cfg(desktop)]
+      {
+        use tauri::Manager;
+        let gemerkt = _app
+          .path()
+          .app_config_dir()
+          .map(|d| d.join(tauri_plugin_window_state::DEFAULT_FILENAME).exists())
+          .unwrap_or(true);
+        if !gemerkt {
+          if let Some(fenster) = _app.get_webview_window("main") {
+            let _ = fenster.maximize();
+          }
+        }
       }
       Ok(())
     })
