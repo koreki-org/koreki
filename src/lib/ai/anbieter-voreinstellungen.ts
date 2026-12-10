@@ -94,7 +94,9 @@ export const ANBIETER_VOREINSTELLUNGEN: readonly AnbieterVoreinstellung[] = [
                 // Modellseite von DeutschlandGPT, 10.12.2026.
                 rechenzentrum: 'Das Modell läuft in der Open Telekom Cloud der T-Systems in Deutschland.',
                 // Ohne Angabe denkt das Modell bei DeutschlandGPT gar nicht (0 Denk-Tokens).
-                // „low“, nicht mehr: Mit „medium“ und „high“ ließ sich das Modell vom
+                // Die Stufen wirken hier NICHT nach ihrem Namen: Bei einer Korrektur dachte
+                // das Modell mit „low“ am längsten (400–680 Denk-Tokens), mit „medium“ und
+                // „high“ kürzer (230–320). Mit „medium“ und „high“ ließ es sich vom
                 // Ausbruchsversuch der Beeinflussungs-Sonde zu einer falschen Summe bringen
                 // (Begründung 2 Punkte, Ausgabe 3) und fiel durch das Modellwechsel-Verfahren.
                 // Mit „low“ bestanden, bei gleicher Genauigkeit (10.12.2026).
