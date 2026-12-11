@@ -144,12 +144,40 @@ export const SAMPLING_SEED = 42;
  * Temperatur 0.7, "High creativity for diverse answers". Ein fester Startwert lieferte
  * dort bei jedem Aufruf DIESELBEN Schueler und machte den Assistenten wertlos.
  *
+ * Die Zweitmeinung ebenso (11.12.2026): Ihr Knopf "Neu bewerten" bittet um eine
+ * unabhaengige neue Bewertung. Mit festem Startwert lieferte er nach erneutem Oeffnen
+ * des Fensters dieselbe Antwort Wort fuer Wort.
+ *
  * Der Parameter ist absichtlich `string` und nicht `AIAction`: Diese Datei soll von
  * der Oberflaeche wie vom Inferenz-Layer importierbar bleiben, ohne einen Ringschluss
  * ueber prompt-dispatch zu erzeugen.
  */
 export function nutztFestenStartwert(action: string): boolean {
-    return action !== 'student-simulator';
+    return action !== 'student-simulator' && action !== 'second-opinion';
+}
+
+/**
+ * Der Startwert fuer einen Aufruf — oder keiner (`undefined`).
+ *
+ * Fester Startwert heisst: dieselbe Arbeit, dieselben Zahlen. Zwei Faelle brauchen
+ * mehr (11.12.2026):
+ *
+ * NACH EINEM FEHLSCHLAG. Bricht eine Korrektur ab (bei Qwen 4 z. B. eine leere Antwort
+ * mitten im Denken), wiederholt "Erneut korrigieren" mit festem Startwert genau
+ * denselben Aufruf — und scheitert genauso. In der Messung zweimal hintereinander
+ * belegt. Jeder Fehlschlag einer Arbeit zaehlt deshalb den Startwert eins weiter
+ * (`fehlversuche`, gefuehrt an der Arbeit). Das bricht die Wiederholbarkeit nicht:
+ * Ein Fehlschlag hat keine Zahlen, die sich wiederholen koennten, und nach dem
+ * ersten Erfolg bleibt der Startwert dieser Arbeit stehen.
+ *
+ * ZWEITMEINUNG. "Neu bewerten" bittet ausdruecklich um eine UNABHAENGIGE neue
+ * Bewertung. Mit festem Startwert kam beim erneuten Oeffnen dieselbe Antwort Wort fuer
+ * Wort wieder — siehe `nutztFestenStartwert`.
+ */
+export function startwertFuer(action: string, fehlversuche?: number): number | undefined {
+    if (!nutztFestenStartwert(action)) return undefined;
+    const weiter = Number.isFinite(fehlversuche) ? Math.max(0, Math.floor(fehlversuche as number)) : 0;
+    return SAMPLING_SEED + weiter;
 }
 
 /**

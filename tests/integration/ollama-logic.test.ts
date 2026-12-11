@@ -44,6 +44,25 @@ describe('Ollama Provider - Layer 2 Integration Tests', () => {
         }));
     });
 
+    /**
+     * 11.12.2026: Der Desktop-Weg sendete GAR KEINEN Startwert — der Rust-Befehl kannte
+     * das Feld nicht, und der Waechter `sampling-seed-parity` prueft nur den Web-Weg.
+     * Koreki Desktop mit Ollama wuerfelte damit bei jedem Aufruf neu, obwohl die
+     * Betriebsanleitung einen festen Startwert zusichert.
+     */
+    it('schickt den Startwert auch auf dem Desktop mit', async () => {
+        mockInvoke.mockResolvedValue('{"status": "success"}');
+
+        await executeOllamaRequest('correction', { promptText: 'Test' } as any, mockSettings as any);
+        expect(mockInvoke).toHaveBeenLastCalledWith('execute_ollama_command', expect.objectContaining({ seed: 42 }));
+
+        await executeOllamaRequest('correction', { promptText: 'Test', fehlversuche: 2 } as any, mockSettings as any);
+        expect(mockInvoke).toHaveBeenLastCalledWith('execute_ollama_command', expect.objectContaining({ seed: 44 }));
+
+        await executeOllamaRequest('second-opinion', { promptText: 'Test' } as any, mockSettings as any);
+        expect(mockInvoke).toHaveBeenLastCalledWith('execute_ollama_command', expect.objectContaining({ seed: undefined }));
+    });
+
     it('should correctly map the Mistral Instruct model and enable JSON mode', async () => {
         mockInvoke.mockResolvedValueOnce('{"status": "success"}');
 

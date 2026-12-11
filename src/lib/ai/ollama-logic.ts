@@ -13,7 +13,7 @@ import { berechneSamplingParameter, mitJsonVorgabe } from './ollama-sampling';
 import { leseOllamaStream } from './ollama-stream';
 import { istLaengenabbruch, vermerkeAbbruch } from './laengengrenze';
 import { fetchMitVerbindungsfehler } from './verbindungsfehler';
-import { nutztFestenStartwert, SAMPLING_SEED } from './temperature-guidance';
+import { startwertFuer } from './temperature-guidance';
 import { pruefeWerkzeugAufruf, MAX_TOOL_RETRIES } from './tool-validation';
 
 import type { AIAction } from './prompt-dispatch';
@@ -127,6 +127,11 @@ export async function executeOllamaRequest(
         });
     const isSystemAction = art.isSystemAction;
 
+    // Gleiche Eingabe, gleiche Ausgabe — siehe SAMPLING_SEED und startwertFuer.
+    // Fuer BEIDE Wege unten: Der Desktop-Weg ueber den Rust-Proxy sendete bis zum
+    // 11.12.2026 gar keinen Startwert — der Befehl kannte das Feld nicht.
+    const startwert = startwertFuer(action, payload.fehlversuche);
+
     // 2. Execution Path Separation
     if (isDesktopTarget()) {
         try {
@@ -154,6 +159,7 @@ export async function executeOllamaRequest(
                 // Nur beim Lesen: Fuer die Bewertung gilt hier weiter Ollamas Vorgabe,
                 // sie zu aendern hiesse neu messen.
                 repeatPenalty: isVision ? repeatPenalty : undefined,
+                seed: startwert,
                 think: thinkValue
             });
 
@@ -247,7 +253,7 @@ export async function executeOllamaRequest(
                     repeat_penalty: repeatPenalty,
                     presence_penalty: settings.presencePenalty ?? 0.0,
                     // Gleiche Eingabe, gleiche Ausgabe — siehe SAMPLING_SEED.
-                    ...(nutztFestenStartwert(action) ? { seed: SAMPLING_SEED } : {})
+                    ...(startwert !== undefined ? { seed: startwert } : {})
                 }
             })
         });

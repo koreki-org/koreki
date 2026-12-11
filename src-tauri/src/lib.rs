@@ -17,6 +17,10 @@ struct OllamaOptions {
     num_predict: Option<i32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     repeat_penalty: Option<f32>,
+    // Fester Startwert (SAMPLING_SEED, startwertFuer). Fehlte bis 11.12.2026 —
+    // Koreki Desktop mit Ollama wuerfelte dadurch bei jedem Aufruf neu.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    seed: Option<i64>,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -188,6 +192,7 @@ async fn execute_ollama_command(
     top_p: Option<f32>,
     num_predict: Option<i32>,
     repeat_penalty: Option<f32>,
+    seed: Option<i64>,
     think: Option<bool>,
 ) -> Result<String, String> {
     let mut messages = Vec::new();
@@ -209,6 +214,7 @@ async fn execute_ollama_command(
             top_p,
             num_predict,
             repeat_penalty,
+            seed,
         }),
     };
 

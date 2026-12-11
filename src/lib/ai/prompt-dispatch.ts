@@ -97,6 +97,8 @@ export interface PromptPayload {
     gradingMemory?: GradingMemoryCase[] | null;
     /** Nur bei Ollama: erlaubt dem Rust-Proxy, laufende Anfragen zuzuordnen. */
     requestId?: string;
+    /** Wie oft die Korrektur dieser Arbeit schon gescheitert ist — schiebt den Startwert weiter (startwertFuer). */
+    fehlversuche?: number;
 
     [key: string]: unknown;
 }

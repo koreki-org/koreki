@@ -232,6 +232,10 @@ export interface BatchFile {
      */
     geprueft?: boolean;
     error: string | null;
+    /** Wie oft die Korrektur dieser Arbeit gescheitert ist. Jeder Fehlschlag schiebt den
+     *  Startwert des naechsten Versuchs eins weiter (`startwertFuer`), damit "Erneut
+     *  korrigieren" nicht denselben Aufruf wiederholt, der eben gescheitert ist. */
+    fehlversuche?: number;
     grade?: string;
     documentType?: 'typed' | 'scanned' | 'unknown';
     estimatedCredits?: number;

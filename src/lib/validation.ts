@@ -58,6 +58,8 @@ export const CorrectionSchema = z.object({
     pageCount: z.number().min(1).optional(),
     expertProfileName: z.string().optional(),
     isComplex: z.boolean().optional(),
+    /** Fehlgeschlagene Versuche dieser Arbeit — schiebt den Startwert weiter (startwertFuer). */
+    fehlversuche: z.number().int().min(0).max(1000).optional(),
     gradingMemory: z.array(z.object({
         id: z.string(),
         studentText: z.string(),

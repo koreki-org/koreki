@@ -18,7 +18,11 @@
  * liefern statt neuer. Faellt er bei einem Anbieter weg, wuerfelt genau dort jeder
  * Lauf neu — und niemand merkt es, weil die Zahlen ja plausibel aussehen.
  *
- * DIE AUSNAHME ist der Schueler-Simulator und nur er. Er erzeugt fiktive Abgaben zur
+ * NACHTRAG 11.12.2026. Zwei Ergaenzungen, beide in `startwertFuer`: Die Zweitmeinung
+ * sendet keinen Startwert mehr ("Neu bewerten" soll unabhaengig neu bewerten), und
+ * nach einem Fehlschlag der Arbeit ruecken alle Anbieter den Startwert gleich weiter.
+ *
+ * DIE AUSNAHME war bis dahin der Schueler-Simulator und nur er. Er erzeugt fiktive Abgaben zur
  * Kalibrierung; mit festem Startwert lieferte er bei jedem Aufruf DIESELBEN Schueler.
  * Deshalb wird hier beides geprueft: dass der Startwert da ist, wo er hingehoert, und
  * dass er dort fehlt, wo er schadet.
@@ -131,6 +135,44 @@ describe('Fester Startwert bei allen Anbietern', () => {
             await executeOllamaRequest('correction' as AIAction, NUTZLAST, ollamaEinstellungen());
             const optionen = letzterRumpf(fetchSpy).options as Record<string, unknown>;
             expect(optionen.seed).toBe(SAMPLING_SEED);
+        });
+    });
+
+    describe('nach Fehlschlaegen ruecken alle Anbieter gleich weiter', () => {
+        const NACH_ZWEI = { ...NUTZLAST, fehlversuche: 2 };
+
+        it('Mistral', async () => {
+            await executeMistralRequest('correction' as AIAction, NACH_ZWEI, 'SCHLUESSEL');
+            expect(letzterRumpf(mockFetchWithRetry).random_seed).toBe(SAMPLING_SEED + 2);
+        });
+
+        it('OpenAI-kompatibel', async () => {
+            await executeOpenAIRequest('correction' as AIAction, NACH_ZWEI, 'https://beispiel.test/v1', 'SCHLUESSEL');
+            expect(letzterRumpf(mockFetchWithRetry).seed).toBe(SAMPLING_SEED + 2);
+        });
+
+        it('Ollama', async () => {
+            await executeOllamaRequest('correction' as AIAction, NACH_ZWEI, ollamaEinstellungen());
+            expect((letzterRumpf(fetchSpy).options as Record<string, unknown>).seed).toBe(SAMPLING_SEED + 2);
+        });
+    });
+
+    describe('bei der Zweitmeinung fehlt er', () => {
+        const ZWEITMEINUNG = { taskName: 'A1', studentText: 'x', maxPoints: 1, currentPoints: 0 };
+
+        it('Mistral', async () => {
+            await executeMistralRequest('second-opinion' as AIAction, ZWEITMEINUNG, 'SCHLUESSEL');
+            expect(letzterRumpf(mockFetchWithRetry).random_seed).toBeUndefined();
+        });
+
+        it('OpenAI-kompatibel', async () => {
+            await executeOpenAIRequest('second-opinion' as AIAction, ZWEITMEINUNG, 'https://beispiel.test/v1', 'SCHLUESSEL');
+            expect(letzterRumpf(mockFetchWithRetry).seed).toBeUndefined();
+        });
+
+        it('Ollama', async () => {
+            await executeOllamaRequest('second-opinion' as AIAction, ZWEITMEINUNG, ollamaEinstellungen());
+            expect((letzterRumpf(fetchSpy).options as Record<string, unknown>).seed).toBeUndefined();
         });
     });
 

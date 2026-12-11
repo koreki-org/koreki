@@ -15,7 +15,7 @@ import {
 import { VALIDATE_GRAPH_TOOL } from '../grading/graph-generator';
 import { logger } from '@/lib/logger';
 import { parseLlmJson } from './llm-json';
-import { FREETEXT_TEMPERATURE_MINIMUM, nutztFestenStartwert, SAMPLING_SEED, TEMPERATURE_MINIMUM, TOP_P_DEFAULT } from './temperature-guidance';
+import { FREETEXT_TEMPERATURE_MINIMUM, startwertFuer, TEMPERATURE_MINIMUM, TOP_P_DEFAULT } from './temperature-guidance';
 import { isDesktopTarget } from '@/lib/env-context';
 import { AIProviderError } from './provider-error';
 import { buildPromptForAction, PromptPayload } from './prompt-dispatch';
@@ -209,9 +209,10 @@ export async function executeOpenAIRequest(
         ...(denktiefe ? { reasoning_effort: denktiefe } : {})
     };
 
-    // Gleiche Eingabe, gleiche Ausgabe — siehe SAMPLING_SEED.
-    if (nutztFestenStartwert(action)) {
-        body.seed = SAMPLING_SEED;
+    // Gleiche Eingabe, gleiche Ausgabe — siehe SAMPLING_SEED und startwertFuer.
+    const startwert = startwertFuer(action, payload.fehlversuche);
+    if (startwert !== undefined) {
+        body.seed = startwert;
     }
     
     // Extraction actions use json_object instead of json_schema:

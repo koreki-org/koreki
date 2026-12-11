@@ -117,7 +117,8 @@ export function useCorrectionRun({
                 requestId: i, // Scoped streaming
                 expertProfileName,
                 isComplex: ocrStrategy === 'handwriting',
-                gradingMemory: gradingMemoryCases
+                gradingMemory: gradingMemoryCases,
+                fehlversuche: currentFile.fehlversuche
             }, alsAnfrageModus(userData?.appMode), settings, signal);
 
             if (signal?.aborted) return;
@@ -192,7 +193,8 @@ export function useCorrectionRun({
             }
             setBatchFiles((prev: BatchFile[]) => {
                 const next = [...prev];
-                next[i] = { ...next[i], status: 'error', error: toErrorMessage(err) };
+                // Naechster Versuch mit anderem Startwert — siehe `startwertFuer`.
+                next[i] = { ...next[i], status: 'error', error: toErrorMessage(err), fehlversuche: (next[i].fehlversuche ?? 0) + 1 };
                 return next;
             });
             // Fehlschlaege gehoeren ins Protokoll: gehaeuft sind sie das

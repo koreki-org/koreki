@@ -33,7 +33,8 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
             tasksLayout,
             pageCount,
             expertProfileName,
-            gradingMemory
+            gradingMemory,
+            fehlversuche
         } = validation.data;
 
         // Im SaaS stammen Anbieter-Endpunkt und -Schluessel ausschliesslich aus
@@ -127,7 +128,7 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
         if (settings.provider === 'ollama') {
             analysis = await executeOllamaRequest(
                 'correction',
-                { modelSolution, studentText, tasksLayout, expertProfileName, gradingMemory },
+                { modelSolution, studentText, tasksLayout, expertProfileName, gradingMemory, fehlversuche },
                 settings as AppSettings
             );
         } else if (!useOpenAI) {
@@ -139,7 +140,7 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
 
             analysis = await executeMistralRequest(
                 'correction',
-                { modelSolution, studentText, tasksLayout, expertProfileName },
+                { modelSolution, studentText, tasksLayout, expertProfileName, fehlversuche },
                 apiKey,
                 { 
                     customPrompt: settings.correctionPrompt,
@@ -158,7 +159,7 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
 
             analysis = await executeOpenAIRequest(
                 'correction',
-                { modelSolution, studentText, tasksLayout, expertProfileName },
+                { modelSolution, studentText, tasksLayout, expertProfileName, fehlversuche },
                 baseUrl,
                 apiKey,
                 { 

@@ -33,7 +33,7 @@ import { ueberDesktopProxy } from './desktop-proxy';
 import { erfasseAufruf } from './kosten-erfassung';
 import { parseLlmJson } from './llm-json';
 import { istLaengenabbruch, vermerkeAbbruch } from './laengengrenze';
-import { nutztFestenStartwert, SAMPLING_SEED } from './temperature-guidance';
+import { startwertFuer } from './temperature-guidance';
 
 /**
  * Liest den Fehlertext einer abgelehnten Antwort für den Server-Log aus.
@@ -188,8 +188,9 @@ export async function executeMistralRequest(
 
     // Gleiche Eingabe, gleiche Ausgabe — siehe SAMPLING_SEED. Ohne Startwert wuerfelt
     // Mistral bei jedem Aufruf neu, auch bei niedriger Temperatur.
-    if (nutztFestenStartwert(action)) {
-        body.random_seed = SAMPLING_SEED;
+    const startwert = startwertFuer(action, payload.fehlversuche);
+    if (startwert !== undefined) {
+        body.random_seed = startwert;
     }
 
     // Denkschritt: dieselbe Leiter wie Ollama und der OpenAI-kompatible Weg
