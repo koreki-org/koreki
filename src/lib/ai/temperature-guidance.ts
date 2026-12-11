@@ -92,8 +92,24 @@ export const VISION_TEMPERATURE_MINIMUM = 0.4;
  */
 export function visionTemperaturUntergrenze(anbieter: string | undefined, modell: string | undefined): number {
     const lokal = anbieter === 'ollama' || anbieter === 'openai-compatible';
-    if (!lokal || (modell ?? '').toLowerCase().includes('qwen')) return 0;
+    if (!lokal || liestOhneUntergrenze(modell)) return 0;
     return VISION_TEMPERATURE_MINIMUM;
+}
+
+/**
+ * Die Fassungen, fuer die das Lesen ohne Untergrenze und ohne Wiederholungsbremse
+ * gemessen ist — namentlich, nicht als Familie.
+ *
+ * Bis zum 04.12.2026 galt die Regel fuer jedes Modell mit „qwen“ im Namen. Qwen 4
+ * fiel damit ungemessen darunter und lief beim ersten Lesetest auf einer von 27
+ * Seiten in genau die Wiederholungsschleife, gegen die die Untergrenze schuetzt.
+ * Ein neues Modell bekommt den Schutz, bis es gemessen ist.
+ */
+const OHNE_UNTERGRENZE_GEMESSEN = ['qwen3.6', 'qwen3.8'] as const;
+
+export function liestOhneUntergrenze(modell: string | undefined): boolean {
+    const m = (modell ?? '').toLowerCase();
+    return OHNE_UNTERGRENZE_GEMESSEN.some(k => m.includes(k));
 }
 
 /**

@@ -32,8 +32,11 @@ import type { AppSettings } from '@/types';
  * nachweislich an der Fassung — die NVFP4-Fassung bei Mittwald und die
  * Q4-Fassung auf Ollama verhielten sich bei der JSON-Ausgabe verschieden. Eine
  * andere Quantisierung gilt deshalb als ungeprueft, auch wenn der Name passt.
+ *
+ * Qwen 4 (11.12.2026) ebenso nur in der gemessenen Fassung: `qwen4:latest` zeigte
+ * bei Ollama am Messtag schon auf eine andere als die gemessene.
  */
-export const GEPRUEFTE_MODELLE = ['qwen3.6', 'qwen3.8:27b-mtp-q4_k_m'] as const;
+export const GEPRUEFTE_MODELLE = ['qwen3.6', 'qwen3.8:27b-mtp-q4_k_m', 'qwen4:35b-a3b-q4_k_m'] as const;
 
 /** Der einzige gemessene Anbieterweg. */
 export const GEPRUEFTER_ANBIETER = 'ollama';
@@ -41,7 +44,7 @@ export const GEPRUEFTER_ANBIETER = 'ollama';
 export const EXPERIMENTELL_KENNZEICHEN = 'Experimentell';
 
 export const EXPERIMENTELL_BEGRUENDUNG =
-    'Diese Kombination ist nicht gegen den Referenzsatz gemessen. Gemessen sind allein Qwen 3.6 und Qwen 3.8 (27b-mtp-q4_K_M) über lokales Ollama; dort greifen auch Schutzmaßnahmen, die auf anderen Wegen entfallen. Die Bewertung bleibt nutzbar — prüfe sie nur besonders sorgfältig.';
+    'Diese Kombination ist nicht gegen den Referenzsatz gemessen. Gemessen sind allein Qwen 3.6, Qwen 3.8 (27b-mtp-q4_K_M) und Qwen 4 (35b-a3b-q4_K_M) über lokales Ollama; dort greifen auch Schutzmaßnahmen, die auf anderen Wegen entfallen. Die Bewertung bleibt nutzbar — prüfe sie nur besonders sorgfältig.';
 
 /** Modellkennung, die fuer den gewaehlten Anbieter tatsaechlich gesendet wird. */
 export function aktivesModell(settings: Pick<AppSettings, 'provider' | 'ollamaModel' | 'openaiModel' | 'model'>): string {
@@ -50,7 +53,7 @@ export function aktivesModell(settings: Pick<AppSettings, 'provider' | 'ollamaMo
     return settings.model ?? '';
 }
 
-/** Wahr nur fuer die gemessenen Konfigurationen: Qwen 3.6 und Qwen 3.8 (eine Fassung) ueber lokales Ollama. */
+/** Wahr nur fuer die gemessenen Konfigurationen: Qwen 3.6, Qwen 3.8 und Qwen 4 (je eine Fassung) ueber lokales Ollama. */
 export function istGepruefteKonfiguration(anbieter: string | undefined, modell: string | undefined): boolean {
     const m = (modell ?? '').toLowerCase();
     return anbieter === GEPRUEFTER_ANBIETER

@@ -16,6 +16,10 @@ export const OLLAMA_VORSCHLAEGE = [
     // ein beweglicher Bezeichner koennte das Modell unbemerkt austauschen.
     // Seit 21.10.2026 die Empfehlung (vorne); 3.6 bleibt geprueft, ohne Empfehlung.
     { id: 'qwen3.8:27b-mtp-q4_K_M', name: 'Qwen 3.8', desc: 'Empfohlen (gründlich, kompakt)' },
+    // Seit 11.12.2026 geprueft. Feste Kennung: Ollamas `qwen4:latest` zeigte am
+    // Messtag schon auf eine andere Fassung als die gemessene (2590105c1e3f).
+    // Auf echten Klassenarbeiten deutlich schneller, aber grosszuegiger als 3.8.
+    { id: 'qwen4:35b-a3b-q4_K_M', name: 'Qwen 4', desc: 'Schneller, bewertet etwas großzügiger' },
     { id: 'qwen3.6:35b', name: 'Qwen 3.6', desc: 'Gründlich' },
     { id: 'mistral-small3.2:latest', name: 'Mistral Small 3.2', desc: 'Schnell & Effizient' },
     { id: 'gemma4:31b', name: 'Gemma 31B', desc: 'Spezialist für Inhaltsanalyse' }

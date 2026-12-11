@@ -53,7 +53,7 @@ Der Anbieter ist kurz überlastet oder deine Internetverbindung ist weg. Warte e
 
 ### Hinweis: „Diese Kombination ist nicht gegen den Referenzsatz gemessen“
 
-Koreki ist mit **Qwen 3.6** und **Qwen 3.8** über Ollama ausführlich geprüft. Nutzt du ein anderes Modell oder einen anderen Weg, funktioniert die Korrektur trotzdem — der Hinweis sagt nur, dass für diese Kombination keine Messung vorliegt. Prüfe die Vorschläge dann besonders sorgfältig.
+Koreki ist mit **Qwen 3.6**, **Qwen 3.8** und **Qwen 4** über Ollama geprüft, jeweils in genau einer Fassung. Ein anderer Name im Modellfeld, etwa `qwen4:latest` statt `qwen4:35b-a3b-q4_K_M`, gilt deshalb als nicht gemessen. Nutzt du ein anderes Modell oder einen anderen Weg, funktioniert die Korrektur trotzdem — der Hinweis sagt nur, dass für diese Kombination keine Messung vorliegt. Prüfe die Vorschläge dann besonders sorgfältig.
 
 ### Die Korrektur ist sehr langsam
 

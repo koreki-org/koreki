@@ -19,9 +19,9 @@ import { voreinstellungDerVerbindung } from './anbieter-voreinstellungen';
  * die gemessene Konfiguration verlaesst — gewarnt wurde nur bei der
  * Modellwahl, nicht bei abweichenden Werten.
  *
- * WAS GEMESSEN IST (Betriebsanleitung §4.2): Qwen 3.6 und Qwen 3.8 ueber lokales
- * Ollama, jeweils mit dem KI-Profil „Standard" und den Standard-Skills. Beide
- * Modelle mit DENSELBEN Werten. Deshalb:
+ * WAS GEMESSEN IST (Betriebsanleitung §4.2): Qwen 3.6, Qwen 3.8 und Qwen 4 ueber
+ * lokales Ollama, jeweils mit dem KI-Profil „Standard" und den Standard-Skills.
+ * Alle Modelle mit DENSELBEN Werten. Deshalb:
  *
  *  - `GRUNDWERTE` steht einmal da.
  *  - `JE_MODELL` hat fuer jedes gepruefte Modell einen Eintrag, der nur die
@@ -60,7 +60,8 @@ type GeprueftesModell = (typeof GEPRUEFTE_MODELLE)[number];
 /** Je gemessenem Modell: Anzeigename und Abweichung von den Grundwerten. */
 export const JE_MODELL: Readonly<Record<GeprueftesModell, { name: string; abweichung: Partial<KiWerte> }>> = {
     'qwen3.6': { name: 'Qwen 3.6', abweichung: {} },
-    'qwen3.8:27b-mtp-q4_k_m': { name: 'Qwen 3.8', abweichung: {} }
+    'qwen3.8:27b-mtp-q4_k_m': { name: 'Qwen 3.8', abweichung: {} },
+    'qwen4:35b-a3b-q4_k_m': { name: 'Qwen 4', abweichung: {} }
 };
 
 export const STANDARD_VORLAGE_ID = 'system-standard';

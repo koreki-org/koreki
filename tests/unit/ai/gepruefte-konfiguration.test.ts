@@ -35,6 +35,13 @@ describe('istGepruefteKonfiguration', () => {
         expect(istGepruefteKonfiguration('ollama', 'qwen3.8:latest')).toBe(false);
     });
 
+    /** SEIT 11.12.2026 auch Qwen 4 — ebenfalls nur in der gemessenen Fassung. */
+    it('erkennt Qwen 4 nur in der gemessenen Fassung', () => {
+        expect(istGepruefteKonfiguration('ollama', 'qwen4:35b-a3b-q4_K_M')).toBe(true);
+        expect(istGepruefteKonfiguration('ollama', 'qwen4:latest')).toBe(false);
+        expect(istGepruefteKonfiguration('ollama', 'qwen4:35b-a3b')).toBe(false);
+    });
+
     it('weist Qwen 3.8 ueber Mittwald als ungeprueft aus', () => {
         expect(istGepruefteKonfiguration('openai-compatible', 'Qwen3.8-27B-NVFP4')).toBe(false);
     });

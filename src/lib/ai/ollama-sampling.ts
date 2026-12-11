@@ -1,6 +1,6 @@
 import type { AppSettings } from '../../types';
 import type { AIAction } from './prompt-dispatch';
-import { FREETEXT_TEMPERATURE_MINIMUM, TEMPERATURE_MINIMUM, TOP_P_DEFAULT, visionTemperaturUntergrenze } from './temperature-guidance';
+import { FREETEXT_TEMPERATURE_MINIMUM, TEMPERATURE_MINIMUM, TOP_P_DEFAULT, liestOhneUntergrenze, visionTemperaturUntergrenze } from './temperature-guidance';
 import { denktBeiAktion, STRUKTUR_AKTIONEN } from './denkschritt';
 
 /**
@@ -335,6 +335,6 @@ export function berechneSamplingParameter(e: SamplingEingabe): SamplingParameter
         ? Math.min(targetMaxTokens, Math.max(1000, numCtx - estimatedTextTokens - imageTokens))
         : targetMaxTokens;
 
-    const repeatPenalty = isVision ? (isQwen ? 1.0 : 1.2) : 1.15;
+    const repeatPenalty = isVision ? (liestOhneUntergrenze(e.model) ? 1.0 : 1.2) : 1.15;
     return { temperature: targetTemp, topP: targetTopP, numCtx, maxTokens, think, repeatPenalty, art };
 }

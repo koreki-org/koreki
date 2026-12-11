@@ -29,6 +29,12 @@ describe('visionTemperaturUntergrenze', () => {
         expect(visionTemperaturUntergrenze('ollama', 'gemma4:12b')).toBe(VISION_TEMPERATURE_MINIMUM);
     });
 
+    /** 04.12.2026: Qwen 4 lief ohne Untergrenze in eine Schleife — die Regel gilt nur fuer gemessene Fassungen. */
+    it('gilt nicht fuer ungemessene Qwen-Fassungen', () => {
+        expect(visionTemperaturUntergrenze('ollama', 'qwen4:latest')).toBe(VISION_TEMPERATURE_MINIMUM);
+        expect(visionTemperaturUntergrenze('openai-compatible', 'Qwen4-35B-A3B')).toBe(VISION_TEMPERATURE_MINIMUM);
+    });
+
     it('gilt nicht fuer Mistral', () => {
         expect(visionTemperaturUntergrenze('mistral', 'mistral-medium-2604')).toBe(0);
     });
@@ -43,6 +49,12 @@ describe('Bilderkennung auf Ollama', () => {
 
     it('andere Modelle behalten Untergrenze und Bremse', () => {
         const s = sampling('gemma4:12b');
+        expect(s.temperature).toBe(VISION_TEMPERATURE_MINIMUM);
+        expect(s.repeatPenalty).toBe(1.2);
+    });
+
+    it('ungemessenes Qwen behaelt Untergrenze und Bremse', () => {
+        const s = sampling('qwen4:latest');
         expect(s.temperature).toBe(VISION_TEMPERATURE_MINIMUM);
         expect(s.repeatPenalty).toBe(1.2);
     });
