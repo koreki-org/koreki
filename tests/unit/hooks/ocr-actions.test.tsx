@@ -1,10 +1,10 @@
 import { renderHook, act } from '@testing-library/react';
 import { useOcrActions } from '../../../src/hooks/file-processor/useOcrActions';
-import { runExtractionStrategy } from '../../../src/lib/ai/extraction-logic';
+import { runExtractionStrategy, erkenneBilder } from '../../../src/lib/ai/extraction-logic';
 import { useBatchStore } from '../../../src/hooks/store/useBatchStore';
 import type { BatchFile, User, AppSettings, Task } from '../../../src/types';
 
-jest.mock('../../../src/lib/ai/extraction-logic', () => ({ runExtractionStrategy: jest.fn() }));
+jest.mock('../../../src/lib/ai/extraction-logic', () => ({ runExtractionStrategy: jest.fn(), erkenneBilder: jest.fn() }));
 
 /**
  * Texterkennung auf Zuruf (Layer 2)
@@ -66,12 +66,24 @@ const standNach = (mock: jest.Mock, vorher: BatchFile[]): BatchFile[] => {
 
 beforeEach(() => {
     jest.clearAllMocks();
-    (runExtractionStrategy as jest.Mock).mockResolvedValue({
+    const erkannt = {
         text: 'Der erkannte Text.',
         pageCount: 2,
         previewDataUrls: ['data:image/jpeg;base64,VORSCHAU']
-    });
+    };
+    (runExtractionStrategy as jest.Mock).mockResolvedValue(erkannt);
+    (erkenneBilder as jest.Mock).mockResolvedValue(erkannt);
 });
+
+/**
+ * Geschwaerzte Seiten gehen seit dem 11.12.2026 direkt an `erkenneBilder`
+ * (`lib/ai/bilderkennung-arbeit`), nicht mehr als Zusatz an `runExtractionStrategy`.
+ * Die Zusicherung bleibt dieselbe: die geschwaerzte Fassung, nie das Original.
+ */
+const gingNurGeschwaerztRaus = () => {
+    expect((erkenneBilder as jest.Mock).mock.calls[0][0].buffers).toEqual(['GESCHWAERZT']);
+    expect(runExtractionStrategy).not.toHaveBeenCalled();
+};
 
 describe('Datenschutz', () => {
     /**
@@ -90,9 +102,7 @@ describe('Datenschutz', () => {
             await result.current.processSingleOCR(0);
         });
 
-        const optionen = (runExtractionStrategy as jest.Mock).mock.calls[0][1];
-        expect(optionen.sourceOverride).toBeDefined();
-        expect(optionen.sourceOverride.buffers).toEqual(['GESCHWAERZT']);
+        gingNurGeschwaerztRaus();
     });
 
     /**
@@ -115,20 +125,51 @@ describe('Datenschutz', () => {
             await result.current.handleExtractOCR(stapel);
         });
 
-        const optionen = (runExtractionStrategy as jest.Mock).mock.calls[0][1];
-        expect(optionen.sourceOverride).toBeDefined();
-        expect(optionen.sourceOverride.buffers).toEqual(['GESCHWAERZT']);
+        gingNurGeschwaerztRaus();
     });
 
-    /** Ohne Schwärzung übernimmt der Standardweg — dafür bleibt die Quelle leer. */
-    it('laesst die Quelle offen, wenn nichts geschwaerzt ist', async () => {
+    /** Ohne Schwärzung übernimmt der Standardweg mit der Datei. */
+    it('liest die Datei, wenn nichts geschwaerzt ist', async () => {
         const { result } = baue({ files: [arbeit({ isRedacted: false })] });
 
         await act(async () => {
             await result.current.processSingleOCR(0);
         });
 
-        expect((runExtractionStrategy as jest.Mock).mock.calls[0][1].sourceOverride).toBeUndefined();
+        expect(runExtractionStrategy).toHaveBeenCalled();
+        expect(erkenneBilder).not.toHaveBeenCalled();
+    });
+
+    /**
+     * Gespeichert „mit geschwaerzten Scans“ und wieder geoeffnet: keine Datei, nur
+     * die geschwaerzten Seiten. Bis 11.12.2026 stuerzte der Stapel hier mit
+     * „Cannot read properties of undefined (reading '0')“ ab.
+     */
+    it('liest im Stapel die geschwaerzten Seiten, auch ohne Originaldatei', async () => {
+        const stapel = [arbeit({ files: undefined, isRedacted: true, redactedDataUrls: ['data:image/jpeg;base64,GESCHWAERZT'] })];
+        const { result, setBatchFiles, internalProcessMapping } = baue({ files: stapel });
+
+        await act(async () => {
+            await result.current.handleExtractOCR(stapel);
+        });
+
+        gingNurGeschwaerztRaus();
+        expect(internalProcessMapping).toHaveBeenCalled();
+        // Der Stapel schreibt nur bei einem Fehler selbst an die Arbeit.
+        expect(setBatchFiles).not.toHaveBeenCalled();
+    });
+
+    it('meldet ohne Datei und ohne geschwaerzte Seiten, was fehlt', async () => {
+        const stapel = [arbeit({ files: undefined })];
+        const { result, setBatchFiles } = baue({ files: stapel });
+
+        await act(async () => {
+            await result.current.handleExtractOCR(stapel);
+        });
+
+        const stand = standNach(setBatchFiles, stapel);
+        expect(stand[0].status).toBe('error');
+        expect(stand[0].error).toMatch(/Dateien verknüpfen/);
     });
 
     /**

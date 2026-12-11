@@ -178,9 +178,12 @@ export class RedactionMissingError extends Error {
  * fehlerhaft, statt still das Ungeschwaerzte zu verschicken.
  */
 export function resolveOCRSource(item: BatchFile): OCRSource | null {
-    if (!item.files || item.files.length === 0) return null;
-
     // --- CASE A: REDACTED (Anonymisierungspfad) ---
+    // Bewusst VOR der Frage nach der Originaldatei (11.12.2026): Eine Korrektur,
+    // die „mit geschwaerzten Scans“ gespeichert wurde, bringt beim Oeffnen nur die
+    // geschwaerzten Seiten mit, keine Datei. Bis dahin gab die Funktion dann `null`
+    // zurueck, und die Bilderkennung stuerzte beim Griff nach der Datei ab
+    // („Cannot read properties of undefined (reading '0')“).
     if (item.isRedacted) {
         if (!item.redactedDataUrls || item.redactedDataUrls.length === 0) {
             throw new RedactionMissingError('keine geschwärzten Seitenbilder vorhanden');
@@ -204,6 +207,8 @@ export function resolveOCRSource(item: BatchFile): OCRSource | null {
             isScanned: true // A redacted canvas export is by definition an image/scan
         };
     }
+
+    if (!item.files || item.files.length === 0) return null;
 
     // --- CASE B: ORIGINAL (Standardpfad) ---
     // If not redacted, we return null to signal that the standard file-processor

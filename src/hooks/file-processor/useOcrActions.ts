@@ -2,9 +2,8 @@ import { useCallback } from 'react';
 import type { BatchFile, Task, AppSettings, User } from '@/types';
 import { performAIRequest } from '@/lib/ai/ai-orchestrator';
 import { alsAnfrageModus } from '@/lib/ai/app-mode';
-import { resolveOCRSource } from '@/lib/privacy-utils';
 import { extractTextFromFile } from '@/lib/file-utils';
-import { runExtractionStrategy } from '@/lib/ai/extraction-logic';
+import { erkenneArbeit } from '@/lib/ai/bilderkennung-arbeit';
 import { promisePool } from '@/lib/ai/promise-pool';
 import { toErrorMessage, isAbortError, isRateLimitError } from '@/lib/error-message';
 import { logger } from '@/lib/logger';
@@ -85,18 +84,10 @@ export function useOcrActions({
                     setCurrentProcessingIndex(i);
                     const start = performance.now();
                     try {
-                        const mainFile = currentBatch[i].files![0];
-                        
-                        // 🏮 INDUSTRIAL PRIVACY CHECK (Layer 2)
-                        const ocrSource = resolveOCRSource(currentBatch[i]);
-                        
-                        const ocrRes = await runExtractionStrategy(mainFile, {
-                            isScan: currentBatch[i].documentType === 'scanned',
-                            needsPreview: true, // For splitting & UI
+                        // Geschwaerzte Seiten vor der Datei; fehlt beides, eine klare Meldung (`bilderkennung-arbeit`).
+                        const ocrRes = await erkenneArbeit(currentBatch[i], {
                             appMode: alsAnfrageModus(userData?.appMode),
                             settings,
-                            pageRange: currentBatch[i].pageRange,
-                            sourceOverride: ocrSource || undefined,
                             isComplex: ocrStrategy === 'handwriting',
                             signal
                         });
@@ -144,7 +135,8 @@ export function useOcrActions({
     const processSingleOCR = useCallback(async (i: number) => {
         const freshFiles = useBatchStore.getState().batchFiles;
         const currentFile = freshFiles[i];
-        if (!currentFile || !currentFile.files?.[0]) return;
+        // Ohne Datei geht es weiter: geschwaerzte Seiten genuegen, sonst meldet `erkenneArbeit`, was fehlt.
+        if (!currentFile) return;
 
         setIsLoadingBatch(true);
         setCurrentProcessingIndex(i);
@@ -169,18 +161,9 @@ export function useOcrActions({
                 return next;
             });
 
-            const mainFile = currentFile.files[0];
-            
-            // 🏮 INDUSTRIAL PRIVACY CHECK (Layer 2)
-            const ocrSource = resolveOCRSource(currentFile);
-            
-            const ocrRes = await runExtractionStrategy(mainFile, {
-                isScan: currentFile.documentType === 'scanned',
-                needsPreview: true,
+            const ocrRes = await erkenneArbeit(currentFile, {
                 appMode: alsAnfrageModus(userData?.appMode),
                 settings,
-                pageRange: currentFile.pageRange,
-                sourceOverride: ocrSource || undefined,
                 isComplex: ocrStrategy === 'handwriting',
                 signal
             });
