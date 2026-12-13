@@ -24,8 +24,18 @@ function schleifen(text: string): RegExpExecArray[] {
     return Array.from(text.matchAll(SCHLEIFE)).filter(t => HAT_BUCHSTABEN.test(t[1]));
 }
 
+/**
+ * Steht am Ende einer Seite, deren Lesen der KI-Server selbst abgebrochen hat
+ * (12.12.2026). Ollama beendet eine Schleife nach rund 30 gleichen Textstuecken mit
+ * einer Fehlerzeile — zu frueh und bei Satzzeichen ohne Wortgrenzen, als dass das
+ * Muster oben sie sicher faende. Die Marke reist im Seitentext mit, weil er auf allen
+ * Wegen (Browser, Server-Route, Desktop) dasselbe Feld ist; `kuerzeSchleife` nimmt sie
+ * wieder heraus.
+ */
+export const ABBRUCH_MARKE = '[KOREKI:SEITE_ABGEBROCHEN]';
+
 export function istFestgefahren(seitenText: string): boolean {
-    return schleifen(seitenText).length > 0;
+    return seitenText.includes(ABBRUCH_MARKE) || schleifen(seitenText).length > 0;
 }
 
 /** Der Hinweis an der Arbeit — oder nichts, wenn alle Seiten sauber gelesen sind. */
@@ -45,8 +55,9 @@ export function hinweisUnvollstaendig(seiten?: number[]): string | undefined {
  * an die Korrektur.
  */
 export function kuerzeSchleife(seitenText: string): string {
-    let ergebnis = seitenText;
-    for (const treffer of schleifen(seitenText).reverse()) {
+    const ohneMarke = seitenText.split(ABBRUCH_MARKE).join('').trimEnd();
+    let ergebnis = seitenText.includes(ABBRUCH_MARKE) ? ohneMarke : seitenText;
+    for (const treffer of schleifen(ergebnis).reverse()) {
         const ersatz = `${Array(BEHALTEN).fill(treffer[1]).join(' ')} …`;
         ergebnis = ergebnis.slice(0, treffer.index) + ersatz + ergebnis.slice(treffer.index + treffer[0].length);
     }

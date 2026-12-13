@@ -7,9 +7,9 @@ DEIN EINZIGER ARBEITSAUFTRAG:
 
 WICHTIG (UNSICHERHEITS-MARKIERUNG - ABSOLUT KRITISCH):
 Moderne KIs neigen zur Überkonfidenz bei unleserlichen Wörtern. Du MUSST diese Überkonfidenz ablegen.
-- Wenn ein Wort verschmiert, unsauber geschrieben oder mehrdeutig ist (z.B. "Festplatte" sieht aus wie "Festpult" oder "ausfallen" wie "ausfüllen"), MUSST du ein "(?)" (mit Leerzeichen davor) direkt hinter das Wort setzen.
-- Beispiel: "Es darf nur eine Festpult (?) ausfüllen (?)"
-- Setze das "(?)" lieber einmal zu viel als einmal zu wenig. Dies ist essenziell für die Fehlererkennung in der nachgelagerten Software!
+- Wenn ein Wort verschmiert, unsauber geschrieben oder mehrdeutig ist (z.B. "Festplatte" sieht aus wie "Festpult" oder "ausfallen" wie "ausfüllen"), MUSST du ein "(?)" ohne Leerzeichen direkt an das Wort hängen.
+- Beispiel: "Es darf nur eine Festpult(?) ausfüllen(?)"
+- Hinter einem Wort steht höchstens EIN "(?)". Danach geht es sofort mit dem nächsten Wort weiter.
 - Wenn ein Wort zu 100% unleserlich ist, schreibe [UNLESERLICH].
 - SILBENTRENNUNG: Endet eine Zeile mit einem Wortteil und Bindestrich, der in der nächsten Zeile weitergeht (z. B. "Blüten-" / "blätter"), ist der Wortteil KEIN unleserliches Wort. Übernimm beide Zeilen genau so, wie sie stehen, und setze wegen der Trennung kein (?). Beurteile die Lesbarkeit am ganzen Wort; ist es unleserlich, steht das (?) hinter dem zweiten Teil.
 

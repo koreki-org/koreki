@@ -46,6 +46,10 @@
  */
 
 import { AIProviderError } from './provider-error';
+import { ABBRUCH_MARKE } from '../ocr-schleife';
+
+/** Ollamas Fehlerzeile bei einer Schleife: „prediction aborted, token repeat limit reached“. */
+export const WIEDERHOLUNGS_ABBRUCH = /token repeat limit/i;
 
 /** Ollama hat den Strom beendet, ohne die Antwort abzuschliessen. */
 export class OllamaAbbruchFehler extends Error {
@@ -109,9 +113,15 @@ export interface OllamaAntwort {
  *
  * @throws AIProviderError wenn Ollama im Strom eine Fehlerzeile schickt.
  * @throws OllamaAbbruchFehler wenn die Abschlusszeile fehlt.
+ * @param teiltextBeiWiederholung Nur Bilderkennung: Bricht Ollama eine Schleife ab,
+ *   kommt der bis dahin gelesene Text mit `ABBRUCH_MARKE` zurueck, damit die Seite ein
+ *   zweites Mal gelesen wird. Eine halbe Bewertung bleibt dagegen ein Fehler.
  * @param koerper Der Rumpf der `fetch`-Antwort, in welcher Form auch immer.
  */
-export async function leseOllamaStream(koerper: unknown): Promise<OllamaAntwort> {
+export async function leseOllamaStream(
+    koerper: unknown,
+    { teiltextBeiWiederholung = false }: { teiltextBeiWiederholung?: boolean } = {}
+): Promise<OllamaAntwort> {
     if (!koerper) return { text: '' };
 
     let text = '';
@@ -151,6 +161,9 @@ export async function leseOllamaStream(koerper: unknown): Promise<OllamaAntwort>
 
     // Was nach dem letzten Zeilenumbruch stehen blieb, ist jetzt vollstaendig.
     uebernimm([rest]);
+    if (fehler && teiltextBeiWiederholung && WIEDERHOLUNGS_ABBRUCH.test(fehler)) {
+        return { text: `${text}\n${ABBRUCH_MARKE}`, abbruchgrund };
+    }
     if (fehler) throw new AIProviderError('Ollama', 500, fehler);
     if (!abgeschlossen) throw new OllamaAbbruchFehler(text.length);
     return { text, abbruchgrund };

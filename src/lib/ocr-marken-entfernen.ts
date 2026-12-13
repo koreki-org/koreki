@@ -4,8 +4,8 @@ import { OCR_MARKE_MUSTER } from './task-utils';
 /**
  * Alle Unsicherheits-Marken „(?)" einer Arbeit auf einmal entfernen.
  *
- * ANLASS (26.11.2026). Die Bilderkennung setzt die Marke „lieber einmal zu viel
- * als einmal zu wenig" (Vision-Prompt). Oft ist der Text trotzdem richtig
+ * ANLASS (26.11.2026). Die Bilderkennung setzt die Marke auch an richtig
+ * gelesene Woerter (Vision-Prompt). Oft ist der Text trotzdem richtig
  * gelesen, und die Lehrkraft musste jede Marke einzeln im Textfeld loeschen.
  *
  * Entfernt wird NUR die Marke: Das Wort davor bleibt stehen, andere Marken

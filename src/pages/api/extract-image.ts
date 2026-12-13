@@ -34,7 +34,8 @@ const extractImageSchema = z.object({
         visionTemperature: z.number().optional(),
         visionTopP: z.number().optional(),
         visionMaxTokens: z.number().optional(),
-        visionPresencePenalty: z.number().optional()
+        visionPresencePenalty: z.number().optional(),
+        visionFehlversuche: z.number().int().min(0).max(10).optional()
     }).optional(),
     pageCount: z.number().optional(),
     pageRange: z.tuple([z.number(), z.number()]).optional(),
@@ -189,7 +190,7 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
             const pageResults = await promisePool(buffers, 1, async (b) => {
                 const result = await executeOpenAIRequest(
                     'vision',
-                    { buffer: b.toString('base64'), mimeType },
+                    { buffer: b.toString('base64'), mimeType, fehlversuche: settings?.visionFehlversuche },
                     baseUrl,
                     apiKey,
                     { 
@@ -215,7 +216,7 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
             const pageResults = await promisePool(buffers, 1, async (b) => {
                 const result = await executeOllamaRequest(
                     'vision',
-                    { buffer: b.toString('base64'), mimeType },
+                    { buffer: b.toString('base64'), mimeType, fehlversuche: settings?.visionFehlversuche },
                     ollamaSettings
                 );
 

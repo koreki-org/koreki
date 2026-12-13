@@ -1,4 +1,5 @@
 import { executeOllamaRequest } from '../../src/lib/ai/ollama-logic';
+import { istFestgefahren } from '../../src/lib/ocr-schleife';
 import { invoke } from '@tauri-apps/api/core';
 import { isDesktopTarget } from '../../src/lib/env-context';
 import { buildVisionPrompt } from '../../src/lib/ai/prompt-builder';
@@ -44,6 +45,18 @@ describe('Ollama Provider - Layer 2 Integration Tests', () => {
         }));
     });
 
+    /** 12.12.2026: Auch auf dem Desktop soll eine festgefahrene Seite ein zweites Mal gelesen werden. */
+    it('meldet einen Schleifen-Abbruch beim Lesen als festgefahrene Seite, sonst als Fehler', async () => {
+        const abbruch = 'Ollama HTTP Error 500: {"error":"prediction aborted, token repeat limit reached"}';
+        mockInvoke.mockRejectedValueOnce(abbruch);
+        const { text } = await executeOllamaRequest('vision', { buffer: 'base64_data' } as any, mockSettings as any);
+        expect(istFestgefahren(text)).toBe(true);
+
+        mockInvoke.mockRejectedValueOnce(abbruch);
+        await expect(executeOllamaRequest('correction', { promptText: 'Test' } as any, mockSettings as any))
+            .rejects.toThrow(/token repeat limit/);
+    });
+
     /**
      * 11.12.2026: Der Desktop-Weg sendete GAR KEINEN Startwert — der Rust-Befehl kannte
      * das Feld nicht, und der Waechter `sampling-seed-parity` prueft nur den Web-Weg.
@@ -58,6 +71,10 @@ describe('Ollama Provider - Layer 2 Integration Tests', () => {
 
         await executeOllamaRequest('correction', { promptText: 'Test', fehlversuche: 2 } as any, mockSettings as any);
         expect(mockInvoke).toHaveBeenLastCalledWith('execute_ollama_command', expect.objectContaining({ seed: 44 }));
+
+        // Zweiter Leseversuch einer festgefahrenen Seite (13.12.2026).
+        await executeOllamaRequest('vision', { buffer: 'base64_data', fehlversuche: 1 } as any, mockSettings as any);
+        expect(mockInvoke).toHaveBeenLastCalledWith('execute_ollama_command', expect.objectContaining({ seed: 43 }));
 
         await executeOllamaRequest('second-opinion', { promptText: 'Test' } as any, mockSettings as any);
         expect(mockInvoke).toHaveBeenLastCalledWith('execute_ollama_command', expect.objectContaining({ seed: undefined }));

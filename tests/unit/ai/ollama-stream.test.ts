@@ -1,4 +1,5 @@
 import { leseOllamaStream, OllamaAbbruchFehler } from '../../../src/lib/ai/ollama-stream';
+import { istFestgefahren, kuerzeSchleife } from '../../../src/lib/ocr-schleife';
 
 /**
  * Antwort von Ollama zusammensetzen (Layer 1)
@@ -134,6 +135,26 @@ describe.each([
             name: 'AIProviderError',
             upstreamDetail: 'cudaMalloc failed: out of memory'
         });
+    });
+
+    /** 12.12.2026: Ollama bricht Schleifen selbst ab — beim Lesen soll die Seite neu drankommen. */
+    it('liefert bei einem Schleifen-Abbruch nur fuer die Bilderkennung den Teiltext', async () => {
+        const abbruch = JSON.stringify({ error: 'prediction aborted, token repeat limit reached' }) + '\n';
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const strom = () => alsStream([zeile('1a) Ein Switch ......'), abbruch]) as any;
+
+        const { text } = await leseOllamaStream(strom(), { teiltextBeiWiederholung: true });
+        expect(istFestgefahren(text)).toBe(true);
+        expect(kuerzeSchleife(text)).toBe('1a) Ein Switch ......');
+
+        await expect(leseOllamaStream(strom())).rejects.toMatchObject({ name: 'AIProviderError' });
+    });
+
+    it('andere Fehlerzeilen bleiben auch bei der Bilderkennung ein Fehler', async () => {
+        const fehlerzeile = JSON.stringify({ error: 'cudaMalloc failed: out of memory' }) + '\n';
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        await expect(leseOllamaStream(alsStream([fehlerzeile]) as any, { teiltextBeiWiederholung: true }))
+            .rejects.toMatchObject({ name: 'AIProviderError' });
     });
 
     it('nennt im Abbruch keine Ursache, die es nicht kennt', async () => {

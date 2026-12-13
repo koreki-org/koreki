@@ -6,14 +6,17 @@
  * Regler im Modal lesen deshalb dieselbe Funktion — die Lehrkraft soll keine Zahl
  * sehen, mit der nicht gerechnet wird.
  */
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { berechneSamplingParameter } from '../../../src/lib/ai/ollama-sampling';
 import { VISION_TEMPERATURE_MINIMUM, visionTemperaturUntergrenze } from '../../../src/lib/ai/temperature-guidance';
+import { fuerZweitenVersuch } from '../../../src/lib/ai/extraction-logic';
 import type { AppSettings } from '../../../src/types';
 
-const sampling = (model: string, action: 'vision' | 'correction' = 'vision') => berechneSamplingParameter({
+const sampling = (model: string, action: 'vision' | 'correction' = 'vision', zweiterVersuch = false) => berechneSamplingParameter({
     action,
     model,
-    settings: { visionTemperature: 0, temperature: 0.1 } as AppSettings,
+    settings: (zweiterVersuch ? fuerZweitenVersuch : (s: AppSettings) => s)({ visionTemperature: 0, temperature: 0.1 } as AppSettings),
     promptCharCount: 100,
     imageCount: 1,
     hasResponseSchema: false
@@ -29,6 +32,12 @@ describe('visionTemperaturUntergrenze', () => {
         expect(visionTemperaturUntergrenze('ollama', 'gemma4:12b')).toBe(VISION_TEMPERATURE_MINIMUM);
     });
 
+    /** 13.12.2026: gemessen mit der am Wort klebenden Marke `Wort(?)` — 1 Haenger auf 260 Seiten. */
+    it('entfaellt fuer Qwen 4 nur in der gemessenen Fassung', () => {
+        expect(visionTemperaturUntergrenze('ollama', 'qwen4:35b-a3b-q4_K_M')).toBe(0);
+        expect(sampling('qwen4:35b-a3b-q4_K_M')).toMatchObject({ temperature: 0, repeatPenalty: 1.0 });
+    });
+
     /** 04.12.2026: Qwen 4 lief ohne Untergrenze in eine Schleife — die Regel gilt nur fuer gemessene Fassungen. */
     it('gilt nicht fuer ungemessene Qwen-Fassungen', () => {
         expect(visionTemperaturUntergrenze('ollama', 'qwen4:latest')).toBe(VISION_TEMPERATURE_MINIMUM);
@@ -37,6 +46,16 @@ describe('visionTemperaturUntergrenze', () => {
 
     it('gilt nicht fuer Mistral', () => {
         expect(visionTemperaturUntergrenze('mistral', 'mistral-medium-2604')).toBe(0);
+    });
+});
+
+describe('Marke fuer unsichere Woerter in der Leseanweisung', () => {
+    /** 13.12.2026: Das frei stehende „ (?)" wiederholte Qwen 4 ohne Ende. Ohne diese Schreibweise gilt die Messung nicht. */
+    it('klebt am Wort und wird nicht „lieber zu viel" verlangt', () => {
+        const anweisung = readFileSync(join(__dirname, '../../../src/prompts/core/default/vision/system.md'), 'utf8');
+        expect(anweisung).toContain('Festpult(?) ausfüllen(?)');
+        expect(anweisung).toContain('höchstens EIN "(?)"');
+        expect(anweisung).not.toMatch(/lieber einmal zu viel/);
     });
 });
 
@@ -57,6 +76,15 @@ describe('Bilderkennung auf Ollama', () => {
         const s = sampling('qwen4:latest');
         expect(s.temperature).toBe(VISION_TEMPERATURE_MINIMUM);
         expect(s.repeatPenalty).toBe(1.2);
+    });
+
+    /** Bei 0 wirkt ein anderer Startwert nicht — deshalb steigt die Temperatur mit, die Bremse nie. */
+    it('der zweite Versuch aendert Startwert und Temperatur, nicht die Bremse', () => {
+        for (const modell of ['qwen3.8:27b-mtp-q4_K_M', 'qwen4:35b-a3b-q4_K_M']) {
+            expect(sampling(modell, 'vision', true)).toMatchObject({ temperature: 0.3, repeatPenalty: 1.0 });
+        }
+        expect(sampling('gemma4:12b', 'vision', true)).toMatchObject({ temperature: VISION_TEMPERATURE_MINIMUM, repeatPenalty: 1.2 });
+        expect(fuerZweitenVersuch({}).visionFehlversuche).toBe(1);
     });
 
     it('die Bewertung bleibt unberuehrt', () => {

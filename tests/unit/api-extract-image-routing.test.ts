@@ -147,6 +147,14 @@ describe('extract-image: Anbieter-Weiche der Bilderkennung (SaaS)', () => {
         expect(executeMistralRequest).not.toHaveBeenCalled();
     });
 
+    /** 13.12.2026: Ohne anderen Startwert liefe der zweite Versuch in dieselbe Schleife. */
+    it.each([['ollama', executeOllamaRequest], ['openai-compatible', executeOpenAIRequest]])('reicht den zweiten Leseversuch an %s durch', async (anbieter, aufruf) => {
+        const body = baseBody(true, anbieter);
+        await run({ ...body, settings: { ...body.settings, visionFehlversuche: 1 } });
+
+        expect((aufruf as jest.Mock).mock.calls[0][1]).toMatchObject({ fehlversuche: 1 });
+    });
+
     it('laesst Ollama-Instanzen unberuehrt', async () => {
         await run(baseBody(true, 'ollama'));
 

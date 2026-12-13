@@ -10,7 +10,8 @@ import { requireOllamaConnection } from './provider-connection';
 import { parseLlmJson, LlmJsonParseError } from './llm-json';
 import { buildPromptForAction, PromptPayload } from './prompt-dispatch';
 import { berechneSamplingParameter, mitJsonVorgabe } from './ollama-sampling';
-import { leseOllamaStream } from './ollama-stream';
+import { leseOllamaStream, WIEDERHOLUNGS_ABBRUCH } from './ollama-stream';
+import { ABBRUCH_MARKE } from '../ocr-schleife';
 import { istLaengenabbruch, vermerkeAbbruch } from './laengengrenze';
 import { fetchMitVerbindungsfehler } from './verbindungsfehler';
 import { startwertFuer } from './temperature-guidance';
@@ -183,6 +184,8 @@ export async function executeOllamaRequest(
             return processOllamaResponse(content, action, model);
 
         } catch (error) {
+            // Der Desktop-Weg streamt nicht: Bei einer Schleife kommt nur die Fehlerzeile, kein Teiltext.
+            if (isVision && WIEDERHOLUNGS_ABBRUCH.test(String(error))) return { text: ABBRUCH_MARKE };
             logger.error("Ollama Backend Proxy Error:", error);
             throw new Error(`Ollama Verbindung fehlgeschlagen: ${error}`);
         }
@@ -267,7 +270,7 @@ export async function executeOllamaRequest(
         let toolCalls: OllamaWerkzeugAufruf[] = [];
 
         if (isStreaming) {
-            ({ text: fullContent, abbruchgrund } = await leseOllamaStream(response.body));
+            ({ text: fullContent, abbruchgrund } = await leseOllamaStream(response.body, { teiltextBeiWiederholung: isVision }));
         } else {
             const data = await response.json();
             fullContent = data.message?.content || '';

@@ -53,7 +53,7 @@ export async function performOCRSeiten(
             if (settings?.provider === 'ollama') {
                 const data = await executeOllamaRequest(
                     'vision',
-                    { buffer: b64, mimeType },
+                    { buffer: b64, mimeType, fehlversuche: settings?.visionFehlversuche },
                     settings,
                     signal
                 );
@@ -64,7 +64,7 @@ export async function performOCRSeiten(
                 const model = settings.openaiModel || DEFAULT_OPENAI_COMPATIBLE_MODEL;
                 const data = await executeOpenAIRequest(
                     'vision',
-                    { buffer: b64, mimeType },
+                    { buffer: b64, mimeType, fehlversuche: settings?.visionFehlversuche },
                     baseUrl,
                     apiKey,
                     {
@@ -92,7 +92,7 @@ export async function performOCRSeiten(
 
                 const data = await executeMistralRequest(
                     finalAction,
-                    { buffer: b64, mimeType },
+                    { buffer: b64, mimeType, fehlversuche: settings?.visionFehlversuche },
                     mistralKey,
                     { isScan, model: settings.model, signal }
                 );

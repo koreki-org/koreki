@@ -149,7 +149,7 @@ messages = [
 
 **Verschärfte Form (gemessen 2026-10-30, Qwen 3.8):** Bei schwieriger Handschrift liefert das Modell flüssigen, plausiblen Text, den der Schüler nie geschrieben hat, ohne Marke (z. B. „die der Sensor erfasst" statt „die der Subscriber bekommt"). Das ist gefährlicher als sichtbarer Unsinn, weil die Lehrkraft es nicht bemerkt. Weder niedrigere Temperatur noch eine schärfere Anweisung („nur gesehene Buchstaben, sonst `(?)`") haben daran etwas geändert; die Anweisung wurde deshalb nicht übernommen.
 
-**Marker:** Der `(?)`-Marker wird in zwei Stufen gesetzt: Die Vision-Schicht markiert, was sie als unsicher erkennt, die `clean-and-map` Phase ergänzt Marken, die erst im Zusammenhang auffallen. (Hier stand, die Vision-Schicht setze keine Marker. Das gilt seit dem Punkt „Unsicherheitsmarke" in `vision/system.md` nicht mehr.)
+**Marker:** Der `(?)`-Marker wird in zwei Stufen gesetzt: Die Vision-Schicht markiert, was sie als unsicher erkennt, die `clean-and-map` Phase ergänzt Marken, die erst im Zusammenhang auffallen. (Hier stand, die Vision-Schicht setze keine Marker. Das gilt seit dem Punkt „Unsicherheitsmarke" in `vision/system.md` nicht mehr.) Beim Lesen klebt die Marke am Wort, `Wort(?)`, höchstens eine je Wort (seit 13.12.2026). Vorher stand sie frei, mit der Aufforderung „lieber einmal zu viel als einmal zu wenig“: Qwen 4 wiederholte ` (?)` dann auf einzelnen Seiten ohne Ende und schrieb auf einer fast leeren Seite seine Überlegungen mit. Anzeige, Zählung und Vertrauensbremse erkennen beide Schreibweisen (`OCR_MARKE_MUSTER`).
 
 **Mitigation:** OCR-Verifikations-Screen + Confidence-Brake in der Korrektur-Phase.
 

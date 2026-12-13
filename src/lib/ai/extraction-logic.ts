@@ -40,12 +40,12 @@ async function mitSchleifenPruefung(
 }
 
 /**
- * Einstellungen fuer den zweiten Versuch. Bei Temperatur 0 liefert dasselbe
- * Modell fuer dasselbe Bild in der Regel dieselbe Schleife; etwas Spielraum
- * gibt ihm die Chance, aus ihr herauszufinden. (Vermutung, nicht gemessen.)
+ * Einstellungen fuer den zweiten Versuch: ein anderer Startwert, sonst kaeme dieselbe
+ * Schleife noch einmal. Bei Temperatur 0 wirkt ein Startwert nicht (13.12.2026: keine von 4
+ * Seiten gerettet), deshalb zusaetzlich mindestens 0.3.
  */
-const fuerZweitenVersuch = <T extends { visionTemperature?: number }>(settings: T): T =>
-    ({ ...settings, visionTemperature: Math.max(settings?.visionTemperature ?? 0, 0.3) });
+export const fuerZweitenVersuch = <T extends { visionTemperature?: number }>(settings: T): T & { visionFehlversuche: number } =>
+    ({ ...settings, visionTemperature: Math.max(settings?.visionTemperature ?? 0, 0.3), visionFehlversuche: 1 });
 
 /**
  * Fertige Bilder lesen — ohne Datei: geschwärzte Abzüge und Zeichnungen aus Moodle (`lib/moodle/moodle-zeichnung`).

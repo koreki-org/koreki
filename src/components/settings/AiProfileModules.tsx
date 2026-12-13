@@ -253,7 +253,7 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                             <ParameterSlider disabled={isSystemSelected}
                                 label="Vision Temperatur"
                                 tooltipTitle="Vision Temperatur"
-                                tooltipContent="Steuert die Temperatur speziell für die Handschriften-Erkennung (OCR). Für Qwen 3.6 und 3.8 ist 0 am besten. Andere lokale Modelle brauchen mindestens 0.4, sonst bleiben sie bei unklaren Schriftzeichen hängen."
+                                tooltipContent="Steuert die Temperatur speziell für die Handschriften-Erkennung (OCR). Für Qwen 3.6, 3.8 und Qwen 4 ist 0 am besten. Andere lokale Modelle brauchen mindestens 0.4, sonst bleiben sie bei unklaren Schriftzeichen hängen."
                                 value={visionTemperature}
                                 onChange={setVisionTemperature}
                                 min={visionMinimum.toFixed(1)}
@@ -291,7 +291,7 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                                 defaultHint="16.000"
                             />
 
-                            <ParameterSlider disabled={isSystemSelected}
+                            {provider !== 'ollama' && <ParameterSlider disabled={isSystemSelected}
                                 label="Vision Presence Penalty"
                                 tooltipTitle="Vision Presence Penalty"
                                 tooltipContent="Bestrafung wiederholter Wörter beim OCR-Durchlauf. Empfohlener Standard ist 0.0."
@@ -303,7 +303,7 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                                 decimals={1}
                                 description="Steuert Wortwiederholungs-Bestrafung bei OCR"
                                 defaultHint="0.0"
-                            />
+                            />}
                         </>
                     )}
 

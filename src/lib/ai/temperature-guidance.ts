@@ -104,8 +104,12 @@ export function visionTemperaturUntergrenze(anbieter: string | undefined, modell
  * fiel damit ungemessen darunter und lief beim ersten Lesetest auf einer von 27
  * Seiten in genau die Wiederholungsschleife, gegen die die Untergrenze schuetzt.
  * Ein neues Modell bekommt den Schutz, bis es gemessen ist.
+ *
+ * QWEN 4 IST SEIT DEM 13.12.2026 DABEI, in der gemessenen Fassung. Seine Schleifen kamen
+ * aus der Leseanweisung: Es wiederholte die frei stehende Marke ` (?)` ohne Ende. Seit die
+ * Marke am Wort klebt (`vision/system.md`), hing 1 von 260 gelesenen Seiten.
  */
-const OHNE_UNTERGRENZE_GEMESSEN = ['qwen3.6', 'qwen3.8'] as const;
+const OHNE_UNTERGRENZE_GEMESSEN = ['qwen3.6', 'qwen3.8', 'qwen4:35b-a3b'] as const;
 
 export function liestOhneUntergrenze(modell: string | undefined): boolean {
     const m = (modell ?? '').toLowerCase();

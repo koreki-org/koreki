@@ -175,6 +175,8 @@ export interface AppSettings {
     visionTopP?: number;
     visionMaxTokens?: number;
     visionPresencePenalty?: number;
+    /** Nur fuer einen Aufruf, nie gespeichert: zweiter Leseversuch, schiebt den Startwert weiter (`startwertFuer`). */
+    visionFehlversuche?: number;
     model?: string;
     ocrCostPerMillion?: number;
     ocrInputCostPerMillion?: number;
