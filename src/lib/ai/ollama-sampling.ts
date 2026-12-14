@@ -335,6 +335,9 @@ export function berechneSamplingParameter(e: SamplingEingabe): SamplingParameter
         ? Math.min(targetMaxTokens, Math.max(1000, numCtx - estimatedTextTokens - imageTokens))
         : targetMaxTokens;
 
-    const repeatPenalty = isVision ? (liestOhneUntergrenze(e.model) ? 1.0 : 1.2) : 1.15;
+    // Lesen und Zuordnen schreiben beide ab. Mit Bremse liess `qwen4` in der Zuordnung
+    // Antworten aus, die fast nur aus wiederkehrenden Ziffern bestanden (14.12.2026).
+    const ohneBremse = (isVision || action === 'clean-and-map') && liestOhneUntergrenze(e.model);
+    const repeatPenalty = ohneBremse ? 1.0 : (isVision ? 1.2 : 1.15);
     return { temperature: targetTemp, topP: targetTopP, numCtx, maxTokens, think, repeatPenalty, art };
 }

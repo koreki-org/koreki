@@ -157,9 +157,9 @@ export async function executeOllamaRequest(
                 temperature: targetTemp,
                 topP: targetTopP,
                 numPredict: finalMaxTokens,
-                // Nur beim Lesen: Fuer die Bewertung gilt hier weiter Ollamas Vorgabe,
+                // Nur beim Abschreiben (Lesen und Zuordnen): Fuer die Bewertung gilt hier weiter Ollamas Vorgabe,
                 // sie zu aendern hiesse neu messen.
-                repeatPenalty: isVision ? repeatPenalty : undefined,
+                repeatPenalty: isVision || action === 'clean-and-map' ? repeatPenalty : undefined,
                 seed: startwert,
                 think: thinkValue
             });

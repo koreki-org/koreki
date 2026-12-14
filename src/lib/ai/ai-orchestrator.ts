@@ -20,7 +20,8 @@ import { shouldDisablePoints } from './prompt-builder';
 import { requireOpenAiConnection } from './provider-connection';
 import { mapLayoutTask, alsModellzahl } from './correction-mapping';
 import { beschrifteAbgeschnittene, ohneAngefangeneAufgabe } from './laengengrenze';
-import { findeKiAufgabe } from './aufgabenname-zuordnung';
+import { schuetzeZitate } from './zitatzeichen-schutz';
+import { parseMappingResult } from './zuordnung-lesen';
 import { alsVertrauen } from '../vertrauen';
 import { istAbrechenbar } from './billing-gate';
 import { runLocalGradingEngines } from './local-grading-pass';
@@ -111,46 +112,6 @@ export function parseCorrectionResult(
 }
 
 /**
- * Eine Aufgabe in der Zuordnungs-Phase (Clean & Map): nur Text, noch keine
- * Bewertung. Die entsteht erst in der Korrektur-Phase, deshalb nicht `AITask`.
- */
-export interface MappedTask {
-    name?: string;
-    content?: string;
-    /** Siehe `Task.zuordnungsHinweis` — nie Teil von `content`. */
-    zuordnungsHinweis?: string;
-}
-
-export interface MappingResult {
-    tasks?: MappedTask[];
-    [key: string]: unknown;
-}
-
-/**
- * Ordnet die Zuordnungs-Antwort der Aufgabenstruktur zu. Die Musterloesung gibt
- * die Aufgaben vor; was die KI unter einem anderen Namen geliefert hat, taucht
- * als Hinweis auf, statt still zu verschwinden.
- */
-export function parseMappingResult<T extends MappingResult>(result: T, tasksLayout?: Task[] | null): T {
-    if (!tasksLayout || !Array.isArray(tasksLayout)) return result;
-
-    const aiTasks = result.tasks || [];
-
-    // Dieselbe Namensrettung wie in der Korrektur — siehe `findeKiAufgabe`.
-    result.tasks = tasksLayout.map((layoutTask: Task) => {
-        const { aiTask, hinweis } = findeKiAufgabe(layoutTask, aiTasks, tasksLayout);
-        if (!aiTask) return { name: layoutTask.name, content: '[unbeantwortet]' };
-        // Der Name kommt IMMER aus der Musterloesung — auch bei geretteten Treffern
-        // ohne Hinweis. Sonst stuende "Aufgabe 3.1 (3 P)" in der Arbeit, und jede
-        // spaetere Suche nach "Aufgabe 3.1" ginge ins Leere.
-        const gerettet = { ...aiTask, name: layoutTask.name };
-        return hinweis ? { ...gerettet, zuordnungsHinweis: hinweis } : gerettet;
-    });
-
-    return result;
-}
-
-/**
  * Orchestrates AI requests (Correction, Layout, Vision), choosing between direct Mistral API (PURE) or Koreki Backend (STANDARD).
  */
 export async function performAIRequest(
@@ -160,6 +121,9 @@ export async function performAIRequest(
     settings: AppSettings,
     signal?: AbortSignal
 ): Promise<any> {
+    const geschuetzt = action === 'clean-and-map' ? schuetzeZitate(payload.text ?? '') : undefined;
+    const original: string | undefined = geschuetzt && payload.text;
+    if (geschuetzt) payload = { ...payload, text: geschuetzt };
     // Wo Graph oder Rechenkette hinterlegt sind, rechnet Koreki selbst — vor dem
     // KI-Aufruf. Denselben Lauf macht der Server-Weg in pages/api/ai-correct.
     const isClientSideExecution = appMode === 'PURE' || isDesktopTarget();
@@ -420,7 +384,7 @@ Gib AUSSCHLIESSLICH das korrigierte JSON-Objekt im bekannten Schema aus.`;
                     result.expertProfile = payload.expertProfileName;
                 }
             } else if (action === 'clean-and-map') {
-                result = parseMappingResult(result, payload.tasksLayout);
+                result = parseMappingResult(result, payload.tasksLayout, original);
             } else if (action === 'second-opinion') {
                 result = {
                     response: result.response || result.text || (typeof result === 'string' ? result : JSON.stringify(result))
@@ -488,7 +452,7 @@ Gib AUSSCHLIESSLICH das korrigierte JSON-Objekt im bekannten Schema aus.`;
             }
             return data;
         } else if (action === 'clean-and-map') {
-            return parseMappingResult(data, payload.tasksLayout);
+            return parseMappingResult(data, payload.tasksLayout, original);
         }
 
         return data;

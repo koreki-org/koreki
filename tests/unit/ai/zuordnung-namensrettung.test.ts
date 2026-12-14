@@ -11,7 +11,7 @@
  * nutzt jetzt dieselbe. Dazu faellt die Punktangabe vor dem Vergleich weg: Mit ihr
  * wurde "Aufgabe 1 (2 P)" zum Kern "12p" und passte auf "Aufgabe 1" UND "Aufgabe 12".
  */
-import { parseMappingResult, type MappingResult } from '../../../src/lib/ai/ai-orchestrator';
+import { parseMappingResult, type MappingResult } from '../../../src/lib/ai/zuordnung-lesen';
 import { alsKern } from '../../../src/lib/ai/aufgabenname-zuordnung';
 import type { Task } from '../../../src/types';
 

@@ -3,7 +3,7 @@ title: "Unified AI Provider Infrastructure & Reasoning Mode"
 description: "Dokumentation der provider-agnostischen KI-Architektur, des Qwen 3.6 'Thinking Mode' und der tier-spezifischen Konfigurationslogik."
 author: "@principal_architect"
 date: "2026-04-30"
-last_updated: "2026-11-13"
+last_updated: "2026-12-14"
 status: "Approved"
 domain: "technical"
 security_classification: "Public"
@@ -129,7 +129,11 @@ Um die absolute Integrität von Schülerabgaben zu schützen und unerwünschte �
   * **Gemma / MoE Modelle:** Fest auf `temperature: 0.5` und `top_p: 0.9`.
   * **Qwen Modelle:** Fest auf `temperature: 0.3` und `top_p: 0.9`.
   * **Andere Modelle:** Fest auf `temperature: 0.2` und `top_p: 0.9` (zur Stabilitätsoptimierung von `0.1` angehoben).
-* **Prompt-Absicherung:** Alle `analyze-and-map` System-Prompts besitzen eine strikte Negativ-Klausel, die das Verändern von fachlichen Variablen/Formelzeichen (wie $Z$ statt $I$) explizit verbietet, um bewertungsrelevante Fehler unverfälscht abzubilden.
+* **Prompt-Absicherung:** Die Zuordnungsanweisung (`analyze-and-map/system.md`) verlangt wörtliches Abschreiben mit allen Fehlern, auch in Formeln.
+* **Zuordnung in drei Schritten (seit 14.12.2026):** `qwen4:35b-a3b` verlor in der Zuordnung Antworten und ordnete ganze Blöcke der falschen Aufgabe zu, obwohl die Nummern im gelesenen Text richtig standen. Drei Maßnahmen zusammen beheben das; keine genügte allein:
+  * **Fundliste zuerst:** Das Modell notiert im Feld `gefunden` die Kennzeichnungen der Reihe nach (`1: a, b | 2: a, c`) und füllt erst dann `tasks`. Koreki wertet das Feld nicht aus. Die Anweisung schrumpfte dabei auf etwa ein Drittel.
+  * **Anführungszeichen geschützt:** Ein unmaskiertes `"` beendet den JSON-Wert, der Rest der Antwort fehlt. Das Modell sieht deshalb « und »; `zitatzeichen-schutz.ts` setzt die Zeichen danach wieder ein.
+  * **Keine Wiederholungsbremse:** `repeat_penalty` 1.0 für die Modelle aus `liestOhneUntergrenze`, sonst 1.15. Ohne die Fundliste verschlechtert das Abschalten die Zuordnung.
 
 ### Mistral Medium Standard (`mistral-medium-2604`)
 * Für Vorbereitungsaufgaben (`clean-and-map` und `clean-and-analyze`) nutzt Koreki im Mistral-Modus standardmäßig das mathematisch optimierte **Mistral Medium** (`mistral-medium-2604`).

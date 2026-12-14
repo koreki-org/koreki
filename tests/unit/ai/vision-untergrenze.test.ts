@@ -13,7 +13,7 @@ import { VISION_TEMPERATURE_MINIMUM, visionTemperaturUntergrenze } from '../../.
 import { fuerZweitenVersuch } from '../../../src/lib/ai/extraction-logic';
 import type { AppSettings } from '../../../src/types';
 
-const sampling = (model: string, action: 'vision' | 'correction' = 'vision', zweiterVersuch = false) => berechneSamplingParameter({
+const sampling = (model: string, action: 'vision' | 'correction' | 'clean-and-map' = 'vision', zweiterVersuch = false) => berechneSamplingParameter({
     action,
     model,
     settings: (zweiterVersuch ? fuerZweitenVersuch : (s: AppSettings) => s)({ visionTemperature: 0, temperature: 0.1 } as AppSettings),
@@ -85,6 +85,12 @@ describe('Bilderkennung auf Ollama', () => {
         }
         expect(sampling('gemma4:12b', 'vision', true)).toMatchObject({ temperature: VISION_TEMPERATURE_MINIMUM, repeatPenalty: 1.2 });
         expect(fuerZweitenVersuch({}).visionFehlversuche).toBe(1);
+    });
+
+    /** 14.12.2026: Mit Bremse fehlten Antworten aus wiederkehrenden Ziffern. */
+    it('die Zuordnung schreibt ebenfalls ohne Bremse ab, wo das gemessen ist', () => {
+        expect(sampling('qwen4:35b-a3b-q4_K_M', 'clean-and-map').repeatPenalty).toBe(1.0);
+        expect(sampling('gemma4:12b', 'clean-and-map').repeatPenalty).toBe(1.15);
     });
 
     it('die Bewertung bleibt unberuehrt', () => {
