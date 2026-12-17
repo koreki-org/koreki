@@ -3,7 +3,7 @@ import { performOCRRequest } from '../ai-logic';
 import { performOCRSeiten } from './ocr-orchestrator';
 import { promisePool } from '../ai/promise-pool';
 import * as pdfjsLib from 'pdfjs-dist';
-import { verkleinereFuerLokaleBilderkennung } from '../bild-verkleinern';
+import { verkleinereFuerLokaleBilderkennung, verkleinereFuerNeuversuch, type BildDaten } from '../bild-verkleinern';
 import { istTextDatei } from '../upload-dateiarten';
 import { istFestgefahren, kuerzeSchleife } from '../ocr-schleife';
 
@@ -21,14 +21,19 @@ export interface OCRResult {
 /**
  * Festgefahrene Seiten einmal neu lesen, den Rest der Wiederholung kuerzen und
  * melden, was kaputt bleibt (`lib/ocr-schleife`, 01.12.2026).
+ *
+ * Der Neuversuch bekommt das Bild in der kleineren Seitengroesse von frueher
+ * (17.12.2026, `verkleinereFuerNeuversuch`): Gross fuhr sich dieselbe Seite in
+ * 7 von 20 Neuversuchen wieder fest, klein in keinem.
  */
 async function mitSchleifenPruefung(
     seiten: string[],
-    nochmal: (index: number) => Promise<string>
+    bilder: BildDaten[],
+    nochmal: (bild: BildDaten) => Promise<string>
 ): Promise<Pick<OCRResult, 'text' | 'seitenTexte' | 'unvollstaendigeSeiten'>> {
     const gelesen = [...seiten];
     for (let i = 0; i < gelesen.length; i++) {
-        if (istFestgefahren(gelesen[i])) gelesen[i] = await nochmal(i);
+        if (istFestgefahren(gelesen[i])) gelesen[i] = await nochmal(await verkleinereFuerNeuversuch(bilder[i]));
     }
     const kaputt = gelesen.map((t, i) => (istFestgefahren(t) ? i : -1)).filter(i => i >= 0);
     const seitenTexte = gelesen.map(kuerzeSchleife);
@@ -64,8 +69,8 @@ export async function erkenneBilder(
         quelle.map(q => q.base64), quelle[0]?.mimeType ?? bilder.mimeType, false, appMode, settings,
         bilder.isScanned, bilder.buffers.length, isComplex, signal
     );
-    const geprueft = await mitSchleifenPruefung(seitenTexte, i => performOCRRequest(
-        [quelle[i].base64], quelle[i].mimeType, false, appMode, fuerZweitenVersuch(settings),
+    const geprueft = await mitSchleifenPruefung(seitenTexte, quelle, bild => performOCRRequest(
+        [bild.base64], bild.mimeType, false, appMode, fuerZweitenVersuch(settings),
         bilder.isScanned, 1, isComplex, signal
     ));
     return {
@@ -97,9 +102,9 @@ export async function runExtractionStrategy(
 ): Promise<OCRResult> {
     const { isScan, needsPreview, appMode, settings, pageRange, sourceOverride, isComplex, signal, onSeite } = options;
 
-    // Lokales Ollama: Bilder auf Seitengroesse — sonst reicht der Grafikspeicher
-    // des Bild-Encoders nicht (siehe ../bild-verkleinern). PDF-Seiten haben diese
-    // Groesse bereits; Fotos, Scans und ihre geschwaerzten Abzuege nicht.
+    // Lokales Ollama: Bilder hoechstens so gross wie eine gerenderte PDF-Seite
+    // (siehe ../bild-verkleinern). PDF-Seiten haben diese Groesse bereits; Fotos
+    // und Scans koennen groesser sein.
     const lokal = settings?.provider === 'ollama';
 
     // --- CASE 0: Privacy / Source Override ---
@@ -160,9 +165,11 @@ export async function runExtractionStrategy(
             return seitenText;
         });
 
-        const geprueft = await mitSchleifenPruefung(textResults, i => performOCRRequest(
-            [gerendert[i]], 'image/jpeg', true, appMode, fuerZweitenVersuch(settings), true, 1, isComplex, signal
-        ));
+        const geprueft = await mitSchleifenPruefung(
+            textResults,
+            gerendert.map(base64 => ({ base64, mimeType: 'image/jpeg' })),
+            bild => performOCRRequest([bild.base64], bild.mimeType, true, appMode, fuerZweitenVersuch(settings), true, 1, isComplex, signal)
+        );
         return {
             ...geprueft,
             pageCount,
@@ -187,8 +194,8 @@ export async function runExtractionStrategy(
         isComplex,
         signal
     );
-    const geprueft = await mitSchleifenPruefung([text], () => performOCRRequest(
-        [bild.base64], bild.mimeType, true, appMode, fuerZweitenVersuch(settings), true, 1, isComplex, signal
+    const geprueft = await mitSchleifenPruefung([text], [bild], klein => performOCRRequest(
+        [klein.base64], klein.mimeType, true, appMode, fuerZweitenVersuch(settings), true, 1, isComplex, signal
     ));
     return {
         ...geprueft,

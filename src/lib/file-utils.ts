@@ -133,8 +133,18 @@ import { promisePool } from './ai/promise-pool';
  *
  * Wer diesen Wert erhöht, muss ihn gegen ein lokales Vision-Modell messen, nicht
  * nur gegen Mistral. Der Wächter dazu: tests/unit/render-scale-governance.test.ts
+ *
+ * 17.12.2026: von 2.0 auf 4.0 (A4 ≈ 2381 × 3368). Bei 2.0 war eine Zeile
+ * Handschrift so klein, dass das Modell kaum Bildpunkte je Buchstabe hatte.
+ * Gemessen auf derselben Hardware, 65 Seiten echter Schülerhandschrift: Wortfehler
+ * Qwen 4 12,4–13,3 % → 10,8–10,9 %, Qwen 3.8 12,1 % → 10,6 %; kein Speicherfehler
+ * mit Qwen 3.8, Qwen 4 und Gemma 4 (das Ollama von heute braucht weniger als das vom
+ * September). Lesen dauert rund 1,5-mal so lang, geschwärzte Seiten in der
+ * `.koreki`-Datei werden rund 3,5-mal so groß. Fährt sich eine Seite fest, liest
+ * der Neuversuch sie in der alten Größe (`verkleinereFuerNeuversuch`).
+ * Qwen 3.6 ist mit dieser Größe nicht neu gemessen.
  */
-export const SEITEN_RENDER_FAKTOR = 2.0;
+export const SEITEN_RENDER_FAKTOR = 4.0;
 
 /**
  * Converts PDF pages to JPEG images (Base64).
