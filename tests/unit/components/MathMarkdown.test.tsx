@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { MathMarkdown, formatSquashedTables } from '../../../src/components/ui/MathMarkdown';
+import { MathMarkdown, formatSquashedTables, preprocessMarkdown } from '../../../src/components/ui/MathMarkdown';
 
 // Mock needed libraries that might fail in JSDOM
 jest.mock('react-markdown', () => (props: any) => <div data-testid="markdown">{props.children}</div>);
@@ -118,5 +118,21 @@ describe('MathMarkdown Component (Layer 1)', () => {
         expect(ausgabe.innerHTML.match(/bg-destructive\/10/g)).toHaveLength(1);
         // Keine Tabelle aus der Code-Zeile mit vier Strichen.
         expect(ausgabe.textContent).not.toContain('| --- |');
+    });
+
+    /**
+     * Eine Schuelerantwort beginnt mit „# bezieht sich …“ (MQTT-Platzhalter). Als
+     * Markdown-Ueberschrift verschwand die Raute in der Leseansicht (17.12.2026).
+     */
+    describe('Raute am Zeilenanfang', () => {
+        it('bleibt als Zeichen stehen und wird keine Ueberschrift', () => {
+            expect(preprocessMarkdown('# bezieht sich auf alle Ebenen')).toBe('\\# bezieht sich auf alle Ebenen  ');
+            expect(preprocessMarkdown('Antwort\n## zwei')).toBe('Antwort  \n\\#\\# zwei  ');
+            expect(preprocessMarkdown('#')).toBe('\\#  ');
+        });
+
+        it('laesst eine Raute mitten im Wort oder im Text unberuehrt', () => {
+            expect(preprocessMarkdown('#1 und C# und zelle/#')).toBe('#1 und C# und zelle/#  ');
+        });
     });
 });

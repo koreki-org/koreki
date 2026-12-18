@@ -157,9 +157,15 @@ export function preprocessMarkdown(text: string): string {
     if (!text) return "";
 
     const lines = text.split('\n');
-    const processedLines = lines.map((line) => {
+    const processedLines = lines.map((roh) => {
+        // `#` am Zeilenanfang ist Inhalt, keine Ueberschrift (17.12.2026): Im
+        // MQTT-Unterricht beginnt eine Schuelerantwort mit „# bezieht sich …“, und
+        // die Leseansicht verschluckte das Zeichen. Ueberschriften sind hier ohnehin
+        // nicht gestaltet (keine `h1`–`h6` in `components`), sie sahen also aus wie
+        // Fliesstext ohne Raute. Darum gilt die Raute ueberall woertlich.
+        const line = roh.replace(/^(\s{0,3})(#{1,6})(?=\s|$)/, (_, einzug: string, rauten: string) => einzug + rauten.replace(/#/g, '\\#'));
         const trimmed = line.trim();
-        
+
         // 1. Convert "• " to "- " for native markdown lists
         if (trimmed.startsWith('•')) {
             const leadingSpaces = line.match(/^\s*/)?.[0] || "";
@@ -175,10 +181,9 @@ export function preprocessMarkdown(text: string): string {
 
         const isTable = trimmed.startsWith('|') && trimmed.endsWith('|');
         const isEmpty = trimmed === "";
-        const isHeader = trimmed.startsWith('#');
         const isListItem = trimmed.startsWith('-') || trimmed.startsWith('*') || /^\d+\./.test(trimmed);
 
-        if (!isTable && !isEmpty && !isHeader && !isListItem) {
+        if (!isTable && !isEmpty && !isListItem) {
             // Append two spaces to force markdown line break
             return line + "  ";
         }
