@@ -1,4 +1,4 @@
-import { geaenderteAufgaben, geaendertNachGesamtfeedback, mitGesamtfeedback, mitNeuenAufgaben, veraltetHinweis } from '../../src/lib/gesamtfeedback';
+import { anpassungsAuftrag, geaenderteAufgaben, geaendertNachGesamtfeedback, mitGesamtfeedback, mitNeuenAufgaben, veraltetHinweis } from '../../src/lib/gesamtfeedback';
 import type { Task } from '../../src/lib/logic';
 import type { Analysis } from '../../src/lib/excel/types';
 
@@ -55,5 +55,19 @@ describe('Gesamtfeedback', () => {
         expect(veraltetHinweis({ geaendertNachGesamtfeedback: ['Aufgabe 2'] })).toBe('Vor deinen Änderungen an Aufgabe 2 geschrieben.');
         expect(veraltetHinweis({ geaendertNachGesamtfeedback: ['Aufgabe 1', 'Aufgabe 2', 'Aufgabe 3'] }))
             .toBe('Vor deinen Änderungen an Aufgabe 1, Aufgabe 2 und Aufgabe 3 geschrieben.');
+    });
+
+    it('schickt zum Anpassen nur Tatsachen der Lehrkraft, keine Schuelerantworten', () => {
+        const alt: Analysis = {
+            ...ergebnis,
+            tasks: [{ ...aufgaben[0], content: 'Antwort des Schuelers' }, { ...aufgaben[1], pointsObtained: 3, kiPunkte: 1 }]
+        };
+        const auftrag = anpassungsAuftrag(alt);
+        expect(auftrag.gesamtfeedback).toBe('Solide Arbeit.');
+        expect(auftrag.aufgaben).toEqual([
+            { name: 'Aufgabe 1', punkte: 2, maxPunkte: 4, feedback: '[r] Gut.', geaendert: false },
+            { name: 'Aufgabe 2', punkte: 3, maxPunkte: 3, kiPunkte: 1, feedback: '[f] Einheit fehlt.', geaendert: true }
+        ]);
+        expect(JSON.stringify(auftrag)).not.toContain('Antwort des Schuelers');
     });
 });

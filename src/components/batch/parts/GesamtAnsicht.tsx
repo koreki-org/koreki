@@ -1,11 +1,11 @@
 import React from 'react';
-import { History } from 'lucide-react';
-import { BatchFile } from '../../../types';
+import { History, Loader2, Sparkles } from 'lucide-react';
+import { AppSettings, BatchFile } from '../../../types';
 import { Button } from '../../ui/Button';
 import { EditableMathArea } from '../../ui/EditableMathArea';
 import { cn } from '@/lib/utils';
-import { useBatchStore } from '@/hooks/store/useBatchStore';
-import { mitGesamtfeedback, veraltetHinweis } from '@/lib/gesamtfeedback';
+import { useGesamtfeedbackAnpassen } from '@/hooks/useGesamtfeedbackAnpassen';
+import { veraltetHinweis } from '@/lib/gesamtfeedback';
 import { punkteAlsZahl } from '@/lib/kulanz';
 import { KiVorschlag, KULANZ_FARBE } from './KulanzSchalter';
 
@@ -18,16 +18,26 @@ import { KiVorschlag, KULANZ_FARBE } from './KulanzSchalter';
  * (Andreas, 21.12.2026, Entwurf B). Warum es den Reiter gibt: `lib/gesamtfeedback.ts`.
  */
 
+const KNOPF = 'h-7 px-2 text-xs text-primary hover:text-primary';
+/** Im Satz, damit es beim Umbrechen nicht allein in einer Zeile steht. */
+const SYMBOL = 'mr-1.5 inline align-text-bottom';
+
 const deutsch = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 2 });
 
-export const GesamtAnsicht: React.FC<{ item: BatchFile; idx: number }> = ({ item, idx }) => {
-    const setBatchFiles = useBatchStore(s => s.setBatchFiles);
+interface GesamtAnsichtProps {
+    item: BatchFile;
+    idx: number;
+    settings?: AppSettings;
+    appMode: 'PURE' | 'STANDARD' | 'TRIAL' | undefined;
+    /** Nur im gehosteten Dienst kostet das Anpassen sichtbar einen Credit. */
+    isSaaSService: boolean;
+}
+
+export const GesamtAnsicht: React.FC<GesamtAnsichtProps> = ({ item, idx, settings, appMode, isSaaSService }) => {
+    const { laeuft, angepasst, setze, anpassen, rueckgaengig } = useGesamtfeedbackAnpassen(idx, settings, appMode);
     const aufgaben = item.result?.tasks ?? [];
     const hinweis = veraltetHinweis(item.result);
-
-    const setze = (text: string) => setBatchFiles(prev => prev.map((f, i) =>
-        i === idx && f.result ? { ...f, result: mitGesamtfeedback(f.result, text) } : f
-    ));
+    const text = item.result?.overallFeedback ?? '';
 
     const summe = aufgaben.reduce((s, t) => s + punkteAlsZahl(t.pointsObtained), 0);
     const max = aufgaben.reduce((s, t) => s + punkteAlsZahl(t.maxPoints), 0);
@@ -56,21 +66,24 @@ export const GesamtAnsicht: React.FC<{ item: BatchFile; idx: number }> = ({ item
             </div>
             <EditableMathArea
                 leftAction={<span className="text-xs font-bold text-foreground">Gesamtfeedback</span>}
-                value={item.result?.overallFeedback ?? ''}
+                value={text}
                 onChange={setze}
                 placeholder="Kein Gesamtfeedback. Was du hier schreibst, steht oben im Feedback für die Schülerin oder den Schüler."
-                nachsatz={hinweis && (
+                nachsatz={angepasst ? (
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                        <History size={13} className="shrink-0" />
-                        <span>{hinweis} Passt der Text noch?</span>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setze(item.result?.overallFeedback ?? '')}
-                            className="h-7 px-2 text-xs text-primary hover:text-primary"
-                        >
-                            Passt so
-                        </Button>
+                        <span><Sparkles size={13} className={SYMBOL} />Von der KI angepasst. Lies den Text noch einmal.</span>
+                        <Button variant="ghost" size="sm" onClick={rueckgaengig} className={KNOPF}>Rückgängig</Button>
+                    </div>
+                ) : hinweis && (
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                        <span><History size={13} className={SYMBOL} />{hinweis} Passt der Text noch?</span>
+                        <Button variant="ghost" size="sm" onClick={() => setze(text)} disabled={laeuft} className={KNOPF}>Passt so</Button>
+                        {text.trim() && item.result && (
+                            <Button variant="ghost" size="sm" onClick={() => item.result && anpassen(item.result)} disabled={laeuft} className={cn(KNOPF, 'gap-1.5')}>
+                                {laeuft ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
+                                {isSaaSService ? 'An Änderungen anpassen (1 C)' : 'An Änderungen anpassen'}
+                            </Button>
+                        )}
                     </div>
                 )}
             />

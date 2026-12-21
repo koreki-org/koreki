@@ -111,5 +111,7 @@ Nur für Aufgaben mit Rechengraph oder Rechenaufgaben ohne Bewertungskriterien (
 | `core/default/anonymize/system.md` | Kern | Schülerantwort für den Erfahrungsschatz anonymisieren, im Ton einer Schülerantwort |
 | `second-opinion/system.md` | Kern | Zweitmeinung zu einer einzelnen Bewertung im Gespräch mit der Lehrkraft |
 | `second-opinion/user.md` | Kern | Auftrag dazu |
+| `gesamtfeedback/system.md` | Kern | Gesamtfeedback einer Arbeit an die Änderungen der Lehrkraft anpassen |
+| `gesamtfeedback/user.md` | Kern | Auftrag dazu |
 | `student-simulator/system.md` | Kern | Testantworten in verschiedenen Schülertypen erzeugen |
 | `student-simulator/user.md` | Kern | Auftrag dazu |

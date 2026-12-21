@@ -106,6 +106,10 @@ const DUPLICATION_BASELINE: Record<string, number> = {
     'lib/validation.ts <-> pages/api/generate-graph.ts': 6,
     'lib/validation.ts <-> pages/api/refine-graph.ts': 6,
     'pages/api/user/grading-memories.ts <-> pages/api/user/grading-memories/append.ts': 6,
+    // 21.12.2026: AVV-Riegel und Monatsdeckel vor dem Anbieter-Aufruf. Bewusst in
+    // jeder Route ausgeschrieben: security-audit und compliance-gate verlangen die
+    // Aufrufe woertlich in der Route; ein gemeinsamer Helfer fiel dort durch.
+    'pages/api/gesamtfeedback.ts <-> pages/api/second-opinion.ts': 6,
 };
 
 /**

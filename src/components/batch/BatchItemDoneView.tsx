@@ -121,7 +121,7 @@ export const BatchItemDoneView: React.FC<BatchItemDoneViewProps> = (props) => {
             <BatchDoneHeader {...props} onSetActiveGroupName={waehleAufgabe} zeigeGesamt={zeigeGesamt} onZeigeGesamt={() => setZeigeGesamt(true)} />
             <ZuordnungsHinweis text={hinweisUnvollstaendig(item.unvollstaendigeSeiten)} />
 
-            {zeigeGesamt ? <GesamtAnsicht item={item} idx={idx} /> : <>
+            {zeigeGesamt ? <GesamtAnsicht item={item} idx={idx} settings={settings} appMode={aktionen.appMode} isSaaSService={aktionen.isSaaSService} /> : <>
             <div className={cn(zeile, "mt-2")}>
                 <div className={linkeZelle}>
                     <BatchPanelKopf

@@ -51,7 +51,9 @@ Senkst du die Punkte wieder auf den Vorschlag oder darunter, verschwindet das H�
 
 Hinter den Aufgaben einer Arbeit steht der Reiter **Gesamt**. Rechts steht das Gesamtfeedback, das oben im PDF, auf den Slips und in der Excel-Liste erscheint. Links siehst du die Punkte je Aufgabe, mit dem Vorschlag der KI daneben, wo du abgewichen bist. Mit dem Stift bearbeitest du das Gesamtfeedback wie das Feedback einer Aufgabe.
 
-Das Gesamtfeedback schreibt die KI einmal beim Korrigieren. Es ändert sich nicht mit, wenn du danach Punkte oder Feedback einer Aufgabe änderst, auch nicht, wenn du eine **KI-Zweitmeinung** übernimmst. Dann trägt der Reiter **Gesamt** einen Punkt, und unter dem Text steht, nach welchen Aufgaben er geschrieben wurde. Lies ihn noch einmal: Passt er, klicke auf **Passt so**. Passt er nicht, ändere ihn. In beiden Fällen verschwindet der Hinweis.
+Das Gesamtfeedback schreibt die KI einmal beim Korrigieren. Es ändert sich nicht mit, wenn du danach Punkte oder Feedback einer Aufgabe änderst, auch nicht, wenn du eine **KI-Zweitmeinung** übernimmst. Dann trägt der Reiter **Gesamt** einen Punkt, und unter dem Text steht, nach welchen Aufgaben er geschrieben wurde. Lies ihn noch einmal: Passt er, klicke auf **Passt so**. Passt er nicht, ändere ihn selbst oder klicke auf **An Änderungen anpassen**. In jedem Fall verschwindet der Hinweis.
+
+**An Änderungen anpassen** schickt der KI das bisherige Gesamtfeedback mit deinen Punkten und deinem Feedback je Aufgabe. Die Antworten der Schülerin oder des Schülers gehen nicht mit. Die KI soll nur ändern, was nach deinen Änderungen nicht mehr stimmt, und den Rest stehen lassen. Lies den neuen Text trotzdem. Gefällt er dir nicht, holt **Rückgängig** den alten zurück, solange du den Reiter nicht verlässt. Im gehosteten Dienst kostet das Anpassen einen Credit.
 
 ## Was die Hinweise bedeuten
 

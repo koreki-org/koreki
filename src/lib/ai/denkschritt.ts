@@ -76,12 +76,16 @@ export const STRUKTUR_AKTIONEN: AIAction[] = [
  *
  * 5. uebrige Struktur-Aktionen — nie, siehe `STRUKTUR_AKTIONEN`.
  *
+ * 5b. `gesamtfeedback` — nie (21.12.2026). Es passt einen vorhandenen Text an
+ *    Entscheidungen der Lehrkraft an und waegt nichts ab. Ungemessen.
+ *
  * 6. alles andere (`correction`, `second-opinion`, `student-simulator`) — was im
  *    KI-Intelligenz-Modal steht. Ungesetzt heisst AN, siehe `denkschrittAktiv`.
  */
 export function denktBeiAktion(action: AIAction, enableThinking?: boolean | null): boolean {
     if (action === 'vision') return false;
     if (action === 'anonymize') return false;
+    if (action === 'gesamtfeedback') return false;
     if (action === 'calc-trace-extraction') return true;
     if (action === 'clean-and-analyze') return denkschrittAktiv(enableThinking);
     if (STRUKTUR_AKTIONEN.includes(action)) return false;

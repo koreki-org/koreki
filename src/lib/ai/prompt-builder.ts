@@ -79,7 +79,7 @@ export interface StructuredPrompt {
  * Feedback kam ohne Korrekturzeichen und in eigenem Ton zurueck, und sie
  * urteilte ohne die Kulanz-Regeln, nach denen korrigiert worden war.
  */
-function expertenAbschnitt(customPrompt?: string): string {
+export function expertenAbschnitt(customPrompt?: string): string {
     // MIGRATION: Ignore legacy huge default prompts if stuck in DB
     let cleanCustom = customPrompt?.trim();
     if (cleanCustom && cleanCustom.startsWith('Du bist ein erfahrener Lehrer')) {

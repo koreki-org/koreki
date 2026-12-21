@@ -115,7 +115,7 @@ export function parseCorrectionResult(
  * Orchestrates AI requests (Correction, Layout, Vision), choosing between direct Mistral API (PURE) or Koreki Backend (STANDARD).
  */
 export async function performAIRequest(
-    action: 'correction' | 'clean-and-analyze' | 'vision' | 'clean-and-map' | 'anonymize' | 'second-opinion' | 'generate-graph' | 'refine-graph' | 'variable-extraction' | 'generate-calc-trace',
+    action: 'correction' | 'clean-and-analyze' | 'vision' | 'clean-and-map' | 'anonymize' | 'second-opinion' | 'generate-graph' | 'refine-graph' | 'variable-extraction' | 'generate-calc-trace' | 'gesamtfeedback',
     payload: any, // ARCH: any required because payload structure varies by action (Correction vs Layout)
     appMode: 'PURE' | 'STANDARD' | 'TRIAL' | undefined,
     settings: AppSettings,
@@ -408,6 +408,7 @@ Gib AUSSCHLIESSLICH das korrigierte JSON-Objekt im bekannten Schema aus.`;
                 action === 'clean-and-map' ? '/api/clean-and-map' :
                     action === 'anonymize' ? '/api/user/grading-memories/anonymize' :
                         action === 'second-opinion' ? '/api/second-opinion' :
+                        action === 'gesamtfeedback' ? '/api/gesamtfeedback' :
                             action === 'generate-graph' ? '/api/generate-graph' :
                                 action === 'refine-graph' ? '/api/refine-graph' :
                                     action === 'generate-calc-trace' ? '/api/generate-calc-trace' :

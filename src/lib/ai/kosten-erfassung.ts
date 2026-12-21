@@ -34,6 +34,7 @@ const BEREICH: Record<AIAction | 'ocr', KostenBereich> = {
     'variable-extraction': 'korrektur',
     'calc-trace-extraction': 'korrektur',
     'second-opinion': 'korrektur',
+    'gesamtfeedback': 'korrektur',
     'clean-and-analyze': 'musterloesung',
     'generate-graph': 'musterloesung',
     'refine-graph': 'musterloesung',

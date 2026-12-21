@@ -203,6 +203,13 @@ const FAELLE: Record<string, () => StructuredPrompt | Promise<StructuredPrompt>>
         studentText: 'Man braucht wenig Kabel.', currentPoints: 1, currentFeedback: 'Ein Vorteil fehlt.',
         teacherDoubt: 'Ist „wenig Kabel“ nicht dasselbe wie einfacher Aufbau?', chatHistory: [],
     }, { customPrompt: EXPERTE, activeSkillIds: MINT_SKILLS }),
+    'gesamtfeedback': () => buildPromptForAction('gesamtfeedback', {
+        gesamtfeedback: 'Solide Arbeit. Die Formeln stimmen, bei Aufgabe 2 fehlt die Einheit.',
+        aufgaben: [
+            { name: 'Aufgabe 1', punkte: 3, maxPunkte: 3, feedback: '[r] Richtig gerechnet.', geaendert: false },
+            { name: 'Aufgabe 2', punkte: 2, maxPunkte: 2, kiPunkte: 1.5, feedback: '[r] Ansatz und Ergebnis stimmen.', geaendert: true }
+        ]
+    }),
     'graph-erzeugen': () => buildPromptForAction('generate-graph', { taskText: MUSTER.split('### Aufgabe 2')[0], discipline: 'math' }),
     'graph-verfeinern': () => buildPromptForAction('refine-graph', {
         taskText: MUSTER.split('### Aufgabe 2')[0],

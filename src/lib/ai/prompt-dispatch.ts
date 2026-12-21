@@ -13,6 +13,7 @@ import {
     buildCalcTraceExtractionPrompt,
     StructuredPrompt
 } from './prompt-builder';
+import { buildGesamtfeedbackPrompt, type GesamtfeedbackAufgabe } from './gesamtfeedback-prompt';
 import { buildGraphGenerationPrompt, buildGraphRefinementPrompt } from '../grading/graph-generator';
 import { buildCalcTraceGenerationPrompt } from '../grading/calc-trace-generator';
 
@@ -27,7 +28,7 @@ import { buildCalcTraceGenerationPrompt } from '../grading/calc-trace-generator'
  * `ocr` fehlt bewusst: das ist Mistrals eigener Endpunkt (/v1/ocr), kein
  * Chat-Aufruf, und laeuft dort an dieser Zuordnung vorbei.
  */
-export type AIAction = 'correction' | 'clean-and-analyze' | 'clean-and-map' | 'vision' | 'student-simulator' | 'anonymize' | 'second-opinion' | 'generate-graph' | 'refine-graph' | 'variable-extraction' | 'generate-calc-trace' | 'calc-trace-extraction';
+export type AIAction = 'correction' | 'clean-and-analyze' | 'clean-and-map' | 'vision' | 'student-simulator' | 'anonymize' | 'second-opinion' | 'generate-graph' | 'refine-graph' | 'variable-extraction' | 'generate-calc-trace' | 'calc-trace-extraction' | 'gesamtfeedback';
 
 /**
  * Welche Instruktion bekommt welche Aktion?
@@ -72,6 +73,10 @@ export interface PromptPayload {
     currentFeedback?: string;
     teacherDoubt?: string;
     chatHistory?: ChatMessage[];
+
+    // gesamtfeedback
+    gesamtfeedback?: string;
+    aufgaben?: GesamtfeedbackAufgabe[];
 
     // Graph und Rechenkette
     taskText?: string;
@@ -159,6 +164,12 @@ export function buildPromptForAction(
                 pflicht(payload.taskName), payload.sampleSolution,
                 payload.maxPoints, payload.studentText, payload.currentPoints,
                 payload.currentFeedback, payload.teacherDoubt, payload.chatHistory,
+                customPrompt, activeSkillIds, customSkills
+            );
+
+        case 'gesamtfeedback':
+            return buildGesamtfeedbackPrompt(
+                pflicht(payload.gesamtfeedback), payload.aufgaben ?? [],
                 customPrompt, activeSkillIds, customSkills
             );
 

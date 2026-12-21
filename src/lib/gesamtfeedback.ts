@@ -1,6 +1,8 @@
 import { calculatePercentageFromTasks, Task } from './logic';
 import type { Analysis } from './excel/types';
-import { punkteAlsZahl, weichtVomVorschlagAb } from './kulanz';
+import { kiVorschlag, punkteAlsZahl, weichtVomVorschlagAb } from './kulanz';
+import { stripPangBlock } from './pdf-utils';
+import type { GesamtfeedbackAufgabe } from './ai/gesamtfeedback-prompt';
 
 /**
  * Das Gesamtfeedback einer Arbeit — und ob es noch zu den Aufgaben passt.
@@ -76,4 +78,24 @@ export function veraltetHinweis(ergebnis: Analysis | null | undefined): string {
         ? namen[0]
         : `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}`;
     return `Vor deinen Änderungen an ${liste} geschrieben.`;
+}
+
+/**
+ * Der Auftrag fuer „An Änderungen anpassen“: bisheriger Text und die Aufgaben, wie
+ * die Lehrkraft sie stehen hat. Ohne Engine-Block im Feedback — der geht auch
+ * nicht an Schueler (`stripPangBlock`).
+ */
+export function anpassungsAuftrag(ergebnis: Analysis): { gesamtfeedback: string; aufgaben: GesamtfeedbackAufgabe[] } {
+    const geaendert = geaendertNachGesamtfeedback(ergebnis);
+    return {
+        gesamtfeedback: ergebnis.overallFeedback ?? '',
+        aufgaben: (ergebnis.tasks ?? []).map(t => ({
+            name: t.name ?? '',
+            punkte: punkteAlsZahl(t.pointsObtained),
+            maxPunkte: punkteAlsZahl(t.maxPoints),
+            ...(weichtVomVorschlagAb(t) ? { kiPunkte: kiVorschlag(t) } : {}),
+            feedback: stripPangBlock(t.feedback ?? ''),
+            geaendert: geaendert.includes(t.name ?? '')
+        }))
+    };
 }
