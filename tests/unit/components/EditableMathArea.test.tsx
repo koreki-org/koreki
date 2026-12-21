@@ -155,3 +155,26 @@ describe('EditableMathArea — Festgeschrieben (gesperrt)', () => {
         expect(screen.getByTestId('math-rendered')).toBeInTheDocument();
     });
 });
+
+/**
+ * Der Nachsatz (Kulanz-Zeile) steht unter dem Feedback, ist aber nicht Teil
+ * davon: Im Bearbeitungsmodus darf er nicht im Eingabefeld landen, sonst bliebe
+ * „+0,5 P aus Kulanz“ stehen, nachdem der Haken herausgenommen wurde.
+ */
+describe('EditableMathArea — Nachsatz', () => {
+    it('zeigt den Nachsatz unter dem Feedback', () => {
+        render(<EditableMathArea value="Ansatz stimmt." onChange={jest.fn()} nachsatz={<p>+0,5 P aus Kulanz</p>} />);
+        expect(screen.getByText('+0,5 P aus Kulanz')).toBeInTheDocument();
+    });
+
+    it('zeigt ihn auch ohne Feedback-Text', () => {
+        render(<EditableMathArea value="" onChange={jest.fn()} nachsatz={<p>+0,5 P aus Kulanz</p>} />);
+        expect(screen.getByText('+0,5 P aus Kulanz')).toBeInTheDocument();
+    });
+
+    it('bleibt beim Bearbeiten unter dem Eingabefeld und kommt nicht in den Text', () => {
+        render(<EditableMathArea value="Ansatz stimmt." onChange={jest.fn()} initialEditMode nachsatz={<p>+0,5 P aus Kulanz</p>} />);
+        expect(screen.getByText('+0,5 P aus Kulanz')).toBeInTheDocument();
+        expect(screen.getByRole('textbox')).toHaveValue('Ansatz stimmt.');
+    });
+});

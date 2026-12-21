@@ -2,7 +2,7 @@ import React from 'react';
 import { Checkbox } from '../../ui/Checkbox';
 import { Task } from '../../../types';
 import { cn } from '@/lib/utils';
-import { kannKulanz, kiVorschlag, weichtVomVorschlagAb } from '@/lib/kulanz';
+import { kannKulanz, kiVorschlag, kulanzZeile, weichtVomVorschlagAb } from '@/lib/kulanz';
 
 /**
  * Die Farbe der Kulanz — Haekchen UND Punktzahl tragen sie, damit man beim
@@ -23,6 +23,21 @@ export const KiVorschlag: React.FC<{ task: Task }> = ({ task }) => {
             KI: {kiVorschlag(task).toLocaleString('de-DE')} P
         </span>
     );
+};
+
+/**
+ * „+0,5 P aus Kulanz“ unter dem Feedback — derselbe Text wie in PDF, Slips,
+ * Excel und Moodle (`kulanzZeile`), nur hier in der Kulanz-Farbe.
+ *
+ * ANLASS (21.12.2026, Andreas): Die Zeile kam erst beim Export dazu, in der
+ * Pruefansicht stand sie nirgends — man sah nicht, was beim Schueler ankommt.
+ * Sie steht bewusst NICHT im Feedback-Text: Dort bliebe sie stehen, wenn der
+ * Haken wieder herausgenommen wird.
+ */
+export const KulanzZeile: React.FC<{ task: Task }> = ({ task }) => {
+    const zeile = kulanzZeile(task);
+    if (!zeile) return null;
+    return <p className={cn('text-sm', KULANZ_FARBE.zahl)}>{zeile}</p>;
 };
 
 interface KulanzSchalterProps {

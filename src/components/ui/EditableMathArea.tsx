@@ -32,6 +32,12 @@ interface EditableMathAreaProps {
     aiNotes?: string;
     /** Festgeschrieben: kein Stift, kein Bearbeitungsmodus, nur Lesen. */
     gesperrt?: boolean;
+    /**
+     * Steht unter dem Text, ist aber nicht Teil davon und nicht bearbeitbar —
+     * auch im Bearbeitungsmodus bleibt er unter dem Eingabefeld. Bisher einziger
+     * Fall: die Kulanz-Zeile (`KulanzZeile`).
+     */
+    nachsatz?: React.ReactNode;
 }
 
 /**
@@ -48,7 +54,8 @@ export const EditableMathArea: React.FC<EditableMathAreaProps> = ({
     label,
     leftAction,
     aiNotes,
-    gesperrt = false
+    gesperrt = false,
+    nachsatz
 }) => {
     const [istOffen, setIstOffen] = useState(initialEditMode);
     // Die Sperre schlaegt den Zustand — sonst bliebe ein Feld bearbeitbar, das
@@ -129,12 +136,17 @@ export const EditableMathArea: React.FC<EditableMathAreaProps> = ({
                     : 'border-border/50 hover:border-primary/20'
             )}>
                 {isEditing ? (
-                    <HighlightableTextArea 
-                        value={value}
-                        onChange={onChange}
-                        placeholder={placeholder || "Inhalt hier eingeben..."}
-                        className="min-h-[140px] border-none bg-transparent"
-                    />
+                    <>
+                        <HighlightableTextArea
+                            value={value}
+                            onChange={onChange}
+                            placeholder={placeholder || "Inhalt hier eingeben..."}
+                            className="min-h-[140px] border-none bg-transparent"
+                        />
+                        {/* `empty:hidden`: Ein Nachsatz-Baustein darf `null` liefern, ohne
+                            dass unter dem Eingabefeld ein leerer Abstand stehen bleibt. */}
+                        {nachsatz && <div className="px-4 pb-4 empty:hidden">{nachsatz}</div>}
+                    </>
                 ) : (
                     <div className="space-y-4 p-4">
                         {value.trim() || notizen ? (
@@ -156,6 +168,9 @@ export const EditableMathArea: React.FC<EditableMathAreaProps> = ({
                                         {placeholder || "Kein Inhalt vorhanden."}
                                     </span>
                                 ) : null}
+                                {/* Direkt unter der Rueckmeldung, vor dem Beleg: Er gehoert
+                                    zu dem, was der Schueler liest. */}
+                                {nachsatz}
                                 {technical ? (
                                     <Aufklapper
                                         titel={engine ? ENGINE_LABELS[engine] : 'Technische Detailanalyse einblenden'}
@@ -189,9 +204,12 @@ export const EditableMathArea: React.FC<EditableMathAreaProps> = ({
                                 ) : null}
                             </>
                         ) : (
-                            <span className="text-muted-foreground/50 italic text-xs">
-                                {placeholder || "Kein Inhalt vorhanden."}
-                            </span>
+                            <>
+                                <span className="text-muted-foreground/50 italic text-xs">
+                                    {placeholder || "Kein Inhalt vorhanden."}
+                                </span>
+                                {nachsatz}
+                            </>
                         )}
                     </div>
                 )}

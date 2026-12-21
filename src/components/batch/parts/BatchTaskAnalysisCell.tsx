@@ -8,7 +8,7 @@ import Dropdown from '@/components/ui/Dropdown';
 import { BatchFile, Task } from '../../../types';
 import { VertrauensChip } from './VertrauensChip';
 import { ZuordnungsHinweis } from './ZuordnungsHinweis';
-import { KulanzSchalter, KiVorschlag, KULANZ_FARBE } from './KulanzSchalter';
+import { KulanzSchalter, KiVorschlag, KulanzZeile, KULANZ_FARBE } from './KulanzSchalter';
 import { useTaskReviewActions } from '@/hooks/useTaskReviewActions';
 import { useSecondOpinion } from '@/hooks/useSecondOpinion';
 import { schuelerAntwort } from '@/lib/schueler-antwort';
@@ -100,6 +100,7 @@ export const BatchTaskAnalysisCell: React.FC<BatchTaskAnalysisCellProps> = ({
                     </div>
                 </>}
                 value={aiResult?.feedback || ''} aiNotes={aiResult?.correctionNotes}
+                nachsatz={aiResult && <KulanzZeile task={aiResult} />}
                 onChange={(newVal) => handleReviewFeedbackChange(idx, taskName, newVal)}
                 placeholder="Feedback ..."
                 className="w-full"

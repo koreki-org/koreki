@@ -223,7 +223,10 @@ export default function StudentFeedbackView() {
                                                 {status === 'Ff' && <Badge className="bg-warning/10 text-warning border-warning/20 font-bold px-2 py-0.5 whitespace-nowrap"><AlertCircle size={12} className="mr-1" /> Folgefehler</Badge>}
                                             </div>
                                         </div>
-                                        <p className="text-muted-foreground text-sm leading-relaxed">{cleanText}</p>
+                                        {/* `whitespace-pre-line`: Die Kulanz-Zeile steht nach einer Leerzeile
+                                            unter dem Feedback (`mitKulanzZeile`) — ohne den Umbruch klebte sie
+                                            hinten am letzten Satz. */}
+                                        <p className="text-muted-foreground text-sm/relaxed whitespace-pre-line">{cleanText}</p>
                                     </CardContent>
                                 </div>
                             </Card>

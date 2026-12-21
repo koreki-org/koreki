@@ -42,7 +42,7 @@ Sobald deine Punkte über dem Vorschlag liegen, erscheint daneben das Häkchen *
 Ist **Kulanz** angehakt:
 
 - Die Punkte erscheinen farbig, so siehst du beim Blättern, wo Kulanz drin ist.
-- Im Feedback für die Schülerin oder den Schüler steht unter der Aufgabe zum Beispiel „+0,5 P aus Kulanz“ — im PDF, auf den Slips und in der Excel-Liste. So hält niemand die Antwort für voll richtig.
+- Im Feedback für die Schülerin oder den Schüler steht unter der Aufgabe zum Beispiel „+0,5 P aus Kulanz“ — im PDF, auf den Slips und in der Excel-Liste. So hält niemand die Antwort für voll richtig. In der Prüfansicht siehst du diese Zeile grün unter dem Feedback. Sie gehört nicht zum Text, du kannst sie also nicht versehentlich löschen. Nimmst du den Haken heraus, verschwindet sie.
 - Im Protokoll steht die Kulanz als eigene Angabe, getrennt von einer Korrektur des Vorschlags.
 
 Senkst du die Punkte wieder auf den Vorschlag oder darunter, verschwindet das Häkchen, und die Kulanz entfällt. Gib Kulanz in gleichen Fällen allen gleich — Koreki merkt sich nicht, wo du sie schon gegeben hast.
