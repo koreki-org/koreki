@@ -75,7 +75,6 @@ export const CorrectionSchema = z.object({
 
 export const secondOpinionRequestSchema = z.object({
     taskName: z.string().min(1, 'Aufgabenname fehlt'),
-    taskInstructions: z.string().optional(),
     sampleSolution: z.string().optional(),
     maxPoints: z.number().nonnegative(),
     studentText: z.string().min(1, 'Schülertext fehlt'),

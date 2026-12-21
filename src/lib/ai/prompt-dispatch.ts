@@ -66,7 +66,6 @@ export interface PromptPayload {
 
     // second-opinion
     taskName?: string;
-    taskInstructions?: string;
     sampleSolution?: string;
     maxPoints?: number;
     currentPoints?: number;
@@ -157,7 +156,7 @@ export function buildPromptForAction(
 
         case 'second-opinion':
             return buildSecondOpinionPrompt(
-                pflicht(payload.taskName), payload.taskInstructions, payload.sampleSolution,
+                pflicht(payload.taskName), payload.sampleSolution,
                 payload.maxPoints, payload.studentText, payload.currentPoints,
                 payload.currentFeedback, payload.teacherDoubt, payload.chatHistory,
                 customPrompt, activeSkillIds, customSkills

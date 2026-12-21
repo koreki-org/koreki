@@ -1,6 +1,8 @@
 import React from 'react';
 import { AppSettings, Task } from '../types';
 import { performAIRequest } from '../lib/ai/ai-orchestrator';
+import { useDashboardStore } from './store/useDashboardStore';
+import { zweitmeinungsBezug } from '../lib/zweitmeinung-bezug';
 
 /**
  * Zustand der KI-Zweitmeinung.
@@ -48,6 +50,7 @@ export function useSecondOpinion({
 }: SecondOpinionParams) {
     const [showSecondOpinionDrawer, setShowSecondOpinionDrawer] = React.useState(false);
     const [activeDoubleCheckTask, setActiveDoubleCheckTask] = React.useState<ZweitmeinungsAufgabe | null>(null);
+    const rahmen = useDashboardStore(s => s.modelSolutionContext);
 
     const handleApplySecondOpinion = (points: number, feedback: string) => {
         if (!activeDoubleCheckTask) return;
@@ -72,6 +75,9 @@ export function useSecondOpinion({
          * der Aufgabe steht in `content`, so wie sie in der Einrichtung unter der
          * Aufgabe angezeigt wird. Eine eigene Aufgabenstellung gibt es am Layout
          * nicht; sie steht, wo vorhanden, im Musterloesungs-Abschnitt mit drin.
+         *
+         * Seit dem 21.12.2026 kommen gemeinsamer Rahmen, Stamm und Kriterien dazu
+         * — derselbe Massstab wie bei der Korrektur, siehe `zweitmeinung-bezug.ts`.
          */
         const eintrag: Task | undefined = sIdx !== -1 ? tasksLayout[sIdx] : undefined;
 
@@ -84,8 +90,7 @@ export function useSecondOpinion({
                 maxPoints: activeDoubleCheckTask.maxPoints,
                 currentFeedback: activeDoubleCheckTask.currentFeedback,
                 teacherDoubt: doubt,
-                taskInstructions: '',
-                sampleSolution: eintrag?.content || '',
+                sampleSolution: zweitmeinungsBezug(eintrag, rahmen),
                 chatHistory
             },
             appMode,

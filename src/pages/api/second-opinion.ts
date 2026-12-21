@@ -22,7 +22,6 @@ import { toErrorMessage } from '../../lib/error-message';
 
 const secondOpinionSchema = z.object({
     taskName: z.string().min(1, 'Aufgabenname ist erforderlich'),
-    taskInstructions: z.string().optional(),
     sampleSolution: z.string().optional(),
     maxPoints: z.number().nonnegative(),
     studentText: z.string().min(1, 'Schülerantwort ist erforderlich'),
@@ -49,7 +48,6 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
 
         const {
             taskName,
-            taskInstructions,
             sampleSolution,
             maxPoints,
             studentText,
@@ -105,7 +103,6 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
         let result: any;
         const payload = {
             taskName,
-            taskInstructions,
             sampleSolution,
             maxPoints,
             studentText,

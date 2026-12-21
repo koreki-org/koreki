@@ -28,6 +28,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { buildPromptForAction } from '@/lib/ai/prompt-dispatch';
 import { buildCorrectionPrompt } from '@/lib/ai/prompt-builder';
+import { zweitmeinungsBezug } from '@/lib/zweitmeinung-bezug';
 import { EXPERT_REGISTRY } from '@/prompts/expert-profiles';
 import { STANDARD_SKILL_PROFILES, DEFAULT_SKILL_PROFILE_ID } from '@/lib/ai/standard-skills-profiles';
 import type { GradingMemoryCase, Task, AppSettings } from '@/types';
@@ -193,8 +194,12 @@ const FAELLE: Record<string, () => StructuredPrompt | Promise<StructuredPrompt>>
     'bilderkennung': () => buildPromptForAction('vision', {}),
     'anonymisieren': () => buildPromptForAction('anonymize', { studentText: SCHUELER }),
     'zweitmeinung': () => buildPromptForAction('second-opinion', {
-        taskName: 'Aufgabe 2', taskInstructions: 'Nenne zwei Vorteile einer Reihenschaltung.',
-        sampleSolution: 'Einfacher Aufbau, gleicher Strom.', maxPoints: 2,
+        taskName: 'Aufgabe 2b',
+        sampleSolution: zweitmeinungsBezug({
+            name: 'Aufgabe 2b',
+            content: 'Nenne zwei Vorteile einer Reihenschaltung.\nLösung: Einfacher Aufbau, gleicher Strom.',
+            hauptaufgabe: { name: 'Aufgabe 2', stamm: 'Eine Lichterkette mit zehn Lämpchen hängt an 230 V.' },
+        }, 'Alle Bauteile gelten als ideal.'), maxPoints: 2,
         studentText: 'Man braucht wenig Kabel.', currentPoints: 1, currentFeedback: 'Ein Vorteil fehlt.',
         teacherDoubt: 'Ist „wenig Kabel“ nicht dasselbe wie einfacher Aufbau?', chatHistory: [],
     }, { customPrompt: EXPERTE, activeSkillIds: MINT_SKILLS }),

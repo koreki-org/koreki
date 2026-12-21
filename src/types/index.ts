@@ -384,7 +384,6 @@ export interface ChatMessage {
 
 export interface SecondOpinionRequestPayload {
     taskName: string;
-    taskInstructions?: string;
     sampleSolution?: string;
     maxPoints: number;
     studentText: string;

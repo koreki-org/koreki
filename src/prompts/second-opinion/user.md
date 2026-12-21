@@ -1,14 +1,10 @@
 ### KORREKTUR-KONTEXT:
 - Aufgabe: "{{taskName}}"
-- Aufgabenstellung/Frage:
-"""
-{{taskInstructions}}
-"""
-- Erwartete Musterlösung/Kriterien:
+- Maximale Punkte: {{maxPoints}} P
+- Musterlösung zu dieser Aufgabe (Aufgabenstellung, Erwartungshorizont, Kriterien):
 """
 {{sampleSolution}}
 """
-- Maximale Punkte: {{maxPoints}} P
 
 ### AKTUELLE BEWERTUNG (ZUR DISKUSSION):
 - Schülerantwort:

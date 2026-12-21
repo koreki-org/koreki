@@ -341,7 +341,6 @@ export interface ChatMessage {
  */
 export function buildSecondOpinionPrompt(
     taskName: string,
-    taskInstructions?: string,
     sampleSolution?: string,
     maxPoints?: number,
     studentText?: string,
@@ -353,7 +352,6 @@ export function buildSecondOpinionPrompt(
     activeSkillIds?: string[],
     customSkills?: EigeneSkills
 ): StructuredPrompt {
-    const safeTaskInstructions = taskInstructions?.trim() || 'Keine Angabe';
     const safeSampleSolution = sampleSolution?.trim() || 'Keine Angabe';
     const safeStudentText = studentText?.trim() || 'Keine Angabe';
     const safeCurrentFeedback = currentFeedback?.trim() || 'Keine Angabe';
@@ -374,7 +372,6 @@ export function buildSecondOpinionPrompt(
     // Interpolate variables into User Prompt Markdown
     const einsetzungen: [string, string][] = [
         ['{{taskName}}', taskName],
-        ['{{taskInstructions}}', safeTaskInstructions],
         ['{{sampleSolution}}', safeSampleSolution],
         ['{{maxPoints}}', String(safeMaxPoints)],
         ['{{studentText}}', safeStudentText],

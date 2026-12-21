@@ -39,7 +39,6 @@ const vollerPayload: PromptPayload = {
     tasksLayout: [{ name: 'A1', maxPoints: 5 }],
     selectedTasks: ['A1'],
     taskName: 'A1',
-    taskInstructions: 'Rechne',
     sampleSolution: '4',
     maxPoints: 5,
     currentPoints: 2,

@@ -85,16 +85,20 @@ EMPFOHLENES_FEEDBACK
 
 === USER ===
 ### KORREKTUR-KONTEXT:
-- Aufgabe: "Aufgabe 2"
-- Aufgabenstellung/Frage:
-"""
-Nenne zwei Vorteile einer Reihenschaltung.
-"""
-- Erwartete Musterlösung/Kriterien:
-"""
-Einfacher Aufbau, gleicher Strom.
-"""
+- Aufgabe: "Aufgabe 2b"
 - Maximale Punkte: 2 P
+- Musterlösung zu dieser Aufgabe (Aufgabenstellung, Erwartungshorizont, Kriterien):
+"""
+### Gemeinsamer Rahmen ###
+Alle Bauteile gelten als ideal.
+
+### Aufgabe 2 – Ausgangslage ###
+Eine Lichterkette mit zehn Lämpchen hängt an 230 V.
+
+### Aufgabe 2b ###
+Nenne zwei Vorteile einer Reihenschaltung.
+Lösung: Einfacher Aufbau, gleicher Strom.
+"""
 
 ### AKTUELLE BEWERTUNG (ZUR DISKUSSION):
 - Schülerantwort:
