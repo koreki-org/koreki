@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { BatchFile, Task, AppSettings } from '../../types';
-import { reindexBatchFiles, fuegeArbeitenHinzu, neueArbeit, calculatePercentageFromTasks, calculateGrade } from '../../lib/logic';
+import { reindexBatchFiles, fuegeArbeitenHinzu, neueArbeit, calculateGrade } from '../../lib/logic';
 import { alsZipArbeit } from '../../lib/zip-abgaben';
 import { uebernimmZip } from '../../lib/zip-pruefung';
 import { performAIRequest, performOCRRequest } from '../../lib/ai-logic';
@@ -18,6 +18,7 @@ import { istLesbaresDokument, istZipDatei, SCHUELERARBEIT_ENDUNGEN } from '@/lib
 import { listeWaehrendLaufGesperrt } from './lauf-sperre';
 import { mitGespeichertenScans } from '../../lib/sitzung-scans';
 import { setzeKostenZurueck } from '@/lib/ai/kosten-erfassung';
+import { mitNeuenAufgaben } from '@/lib/gesamtfeedback';
 
 export const useBatchActions = (
     state: any,
@@ -242,14 +243,9 @@ export const useBatchActions = (
 
             if (tasksForResults) {
                 if (updatedItem.status === 'done' && updatedItem.result) {
-                    // Update post-correction results
-                    const newPercentage = calculatePercentageFromTasks(tasksForResults);
-                    updatedItem.result = {
-                        ...updatedItem.result,
-                        tasks: tasksForResults,
-                        overallMatchPercentage: newPercentage
-                    };
-                    updatedItem.grade = calculateGrade(newPercentage);
+                    // Prozentwert neu, und das Gesamtfeedback merkt sich, was sich danach geaendert hat.
+                    updatedItem.result = mitNeuenAufgaben(updatedItem.result, tasksForResults);
+                    updatedItem.grade = calculateGrade(updatedItem.result.overallMatchPercentage);
                     
                     // CRITICAL WORKFLOW FIX:
                     // Also persist the manually edited texts in the pre-correction tasks array,

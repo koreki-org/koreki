@@ -47,6 +47,12 @@ Ist **Kulanz** angehakt:
 
 Senkst du die Punkte wieder auf den Vorschlag oder darunter, verschwindet das Häkchen, und die Kulanz entfällt. Gib Kulanz in gleichen Fällen allen gleich — Koreki merkt sich nicht, wo du sie schon gegeben hast.
 
+## Gesamtfeedback {#gesamtfeedback}
+
+Hinter den Aufgaben einer Arbeit steht der Reiter **Gesamt**. Rechts steht das Gesamtfeedback, das oben im PDF, auf den Slips und in der Excel-Liste erscheint. Links siehst du die Punkte je Aufgabe, mit dem Vorschlag der KI daneben, wo du abgewichen bist. Mit dem Stift bearbeitest du das Gesamtfeedback wie das Feedback einer Aufgabe.
+
+Das Gesamtfeedback schreibt die KI einmal beim Korrigieren. Es ändert sich nicht mit, wenn du danach Punkte oder Feedback einer Aufgabe änderst, auch nicht, wenn du eine **KI-Zweitmeinung** übernimmst. Dann trägt der Reiter **Gesamt** einen Punkt, und unter dem Text steht, nach welchen Aufgaben er geschrieben wurde. Lies ihn noch einmal: Passt er, klicke auf **Passt so**. Passt er nicht, ändere ihn. In beiden Fällen verschwindet der Hinweis.
+
 ## Was die Hinweise bedeuten
 
 - **„KI unsicher“** — die KI hat sich bei diesem Vorschlag selbst als unsicher eingeschätzt. Sieh hier besonders genau hin. Das heißt nicht, dass die übrigen Vorschläge stimmen: Prüfen musst du jede Arbeit. Neben den Aufgaben führt ein Knopf direkt zu den unsicheren.

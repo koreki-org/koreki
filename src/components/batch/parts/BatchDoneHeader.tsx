@@ -9,6 +9,7 @@ import { BatchFile, Task } from '../../../types';
 import { cn } from '@/lib/utils';
 import { brauchtPruefung } from '@/lib/vertrauen';
 import { ReiterNadel } from './ReiterNadel';
+import { GESAMT_REITER, geaendertNachGesamtfeedback } from '@/lib/gesamtfeedback';
 
 interface BatchDoneHeaderProps {
     item: BatchFile;
@@ -18,6 +19,9 @@ interface BatchDoneHeaderProps {
     groupNames: string[];
     activeGroupName: string;
     onSetActiveGroupName: (name: string) => void;
+    /** Der Reiter „Gesamt“ hinter den Aufgaben (s. `GesamtAnsicht`). */
+    zeigeGesamt: boolean;
+    onZeigeGesamt: () => void;
 }
 
 /**
@@ -31,7 +35,9 @@ export const BatchDoneHeader: React.FC<BatchDoneHeaderProps> = ({
     onToggleScan,
     groupNames,
     activeGroupName,
-    onSetActiveGroupName
+    onSetActiveGroupName,
+    zeigeGesamt,
+    onZeigeGesamt
 }) => {
     const lowConfidenceTasks = item.result?.tasks?.filter(t => brauchtPruefung(t.confidence)) || [];
 
@@ -60,7 +66,12 @@ export const BatchDoneHeader: React.FC<BatchDoneHeaderProps> = ({
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3 w-full">
             {/* LEFT SIDE: Task Navigation */}
             <div className="flex items-center gap-2 min-w-0 max-w-full">
-                <AufgabenReiter namen={groupNames} aktiv={activeGroupName} onWaehle={onSetActiveGroupName} />
+                <AufgabenReiter
+                    namen={[...groupNames, GESAMT_REITER]}
+                    aktiv={zeigeGesamt ? GESAMT_REITER : activeGroupName}
+                    onWaehle={(name) => name === GESAMT_REITER ? onZeigeGesamt() : onSetActiveGroupName(name)}
+                    hinweis={(name) => name === GESAMT_REITER && geaendertNachGesamtfeedback(item.result).length > 0}
+                />
                 <ReiterNadel anzahlReiter={groupNames.length} />
             </div>
 

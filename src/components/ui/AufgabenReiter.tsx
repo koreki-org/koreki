@@ -9,6 +9,9 @@ interface AufgabenReiterProps {
     onWaehle: (name: string) => void;
     /** Reiter, deren Aufgaben etwas zu pruefen haben, tragen eine Warnmarke. */
     warnung?: (name: string) => boolean;
+    /** Leiser als `warnung`: ein Punkt fuer „hier solltest du noch einmal hinsehen“
+     *  (bisher nur „Gesamt“, wenn das Gesamtfeedback vor Aenderungen entstand). */
+    hinweis?: (name: string) => boolean;
     className?: string;
 }
 
@@ -20,7 +23,7 @@ interface AufgabenReiterProps {
  * die Musterlösung sofort anders aus als die Arbeit daneben. Deshalb EIN
  * Baustein.
  */
-export const AufgabenReiter: React.FC<AufgabenReiterProps> = ({ namen, aktiv, onWaehle, warnung, className }) => (
+export const AufgabenReiter: React.FC<AufgabenReiterProps> = ({ namen, aktiv, onWaehle, warnung, hinweis, className }) => (
     <div className={cn("flex w-fit max-w-full gap-1 overflow-x-auto p-1 rounded-lg bg-foreground/5 no-scrollbar scrollbar-hide", className)}>
         {namen.map(name => (
             <Button
@@ -39,6 +42,7 @@ export const AufgabenReiter: React.FC<AufgabenReiterProps> = ({ namen, aktiv, on
             >
                 {name}
                 {warnung?.(name) && <AlertCircle size={12} className="text-destructive" />}
+                {hinweis?.(name) && <span aria-label="noch einmal ansehen" className="h-1.5 w-1.5 rounded-full bg-primary" />}
             </Button>
         ))}
     </div>

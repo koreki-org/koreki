@@ -14,29 +14,29 @@ import { Task } from './logic';
  * ersten Aendern der Punkte (`kiPunkte`), sonst waere er nach dem Aendern weg.
  */
 
-function zahl(wert: number | string | undefined): number {
+export function punkteAlsZahl(wert: number | string | undefined): number {
     const n = typeof wert === 'string' ? Number(wert.replace(',', '.')) : Number(wert ?? 0);
     return Number.isFinite(n) ? n : 0;
 }
 
 /** Was die KI vorgeschlagen hat. */
 export function kiVorschlag(task: Task): number {
-    return task.kiPunkte ?? zahl(task.pointsObtained);
+    return task.kiPunkte ?? punkteAlsZahl(task.pointsObtained);
 }
 
 /** Hat die Lehrkraft die Punkte geaendert? Dann steht „KI: x P“ daneben. */
 export function weichtVomVorschlagAb(task: Task): boolean {
-    return task.kiPunkte !== undefined && task.kiPunkte !== zahl(task.pointsObtained);
+    return task.kiPunkte !== undefined && task.kiPunkte !== punkteAlsZahl(task.pointsObtained);
 }
 
 /** Liegen die Punkte ueber dem Vorschlag? Nur dann laesst sich Kulanz einschalten. */
 export function kannKulanz(task: Task): boolean {
-    return zahl(task.pointsObtained) > kiVorschlag(task);
+    return punkteAlsZahl(task.pointsObtained) > kiVorschlag(task);
 }
 
 /** Die Kulanzpunkte dieser Aufgabe — 0, solange `kulanz` aus ist. */
 export function kulanzPunkte(task: Task): number {
-    return task.kulanz && kannKulanz(task) ? zahl(task.pointsObtained) - kiVorschlag(task) : 0;
+    return task.kulanz && kannKulanz(task) ? punkteAlsZahl(task.pointsObtained) - kiVorschlag(task) : 0;
 }
 
 /**
@@ -53,7 +53,7 @@ export function kulanzPunkte(task: Task): number {
  *   keine Kulanz.
  */
 export function mitNeuenPunkten(task: Task, punkte: number, kulanz?: boolean): Task {
-    const max = task.maxPoints === undefined || task.maxPoints === '' ? undefined : zahl(task.maxPoints);
+    const max = task.maxPoints === undefined || task.maxPoints === '' ? undefined : punkteAlsZahl(task.maxPoints);
     const begrenzt = Math.max(0, max === undefined ? punkte : Math.min(punkte, max));
     const ki = kiVorschlag(task);
     const neu: Task = { ...task, pointsObtained: begrenzt, kiPunkte: ki };

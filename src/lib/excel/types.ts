@@ -6,6 +6,9 @@ export interface Analysis {
     tasks?: Task[];
     confidence?: number;
     expertProfile?: string;
+    /** Aufgaben, deren Punkte oder Feedback die Lehrkraft geaendert hat, seit das
+     *  Gesamtfeedback geschrieben wurde — s. `lib/gesamtfeedback.ts`. */
+    geaendertNachGesamtfeedback?: string[];
 }
 
 export interface StudentResult {

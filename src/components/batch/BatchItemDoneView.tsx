@@ -15,6 +15,7 @@ import { BatchTaskAnalysisCell } from './parts/BatchTaskAnalysisCell';
 import { MoodleFesteAufgabe } from './parts/MoodleFesteAufgabe';
 import { SecondOpinionDrawer } from './parts/SecondOpinionDrawer';
 import { AnonymizeModal } from './parts/AnonymizeModal';
+import { GesamtAnsicht } from './parts/GesamtAnsicht';
 
 interface BatchItemDoneViewProps {
     item: BatchFile;
@@ -62,6 +63,10 @@ export const BatchItemDoneView: React.FC<BatchItemDoneViewProps> = (props) => {
     } = props;
 
     const [focusedPanel, setFocusedPanel] = React.useState<'left' | 'right' | null>(null);
+    // Nur hier, nicht beim Reiter der Aufgaben: Jede Arbeit beginnt bei den Aufgaben
+    // (die Ansicht wird je Arbeit neu aufgebaut), auch mit angehefteter Stecknadel.
+    const [zeigeGesamt, setZeigeGesamt] = React.useState(false);
+    const waehleAufgabe = (name: string) => { setZeigeGesamt(false); props.onSetActiveGroupName(name); };
 
     const aktionen = useTaskReviewActions({ settings });
     const zweitmeinung = useSecondOpinion({
@@ -113,9 +118,10 @@ export const BatchItemDoneView: React.FC<BatchItemDoneViewProps> = (props) => {
 
     return (
         <div>
-            <BatchDoneHeader {...props} />
+            <BatchDoneHeader {...props} onSetActiveGroupName={waehleAufgabe} zeigeGesamt={zeigeGesamt} onZeigeGesamt={() => setZeigeGesamt(true)} />
             <ZuordnungsHinweis text={hinweisUnvollstaendig(item.unvollstaendigeSeiten)} />
 
+            {zeigeGesamt ? <GesamtAnsicht item={item} idx={idx} /> : <>
             <div className={cn(zeile, "mt-2")}>
                 <div className={linkeZelle}>
                     <BatchPanelKopf
@@ -171,6 +177,7 @@ export const BatchItemDoneView: React.FC<BatchItemDoneViewProps> = (props) => {
                     ))}
                 </div>
             )}
+            </>}
 
             {aktionen.showAnonymizeDialog && typeof window !== 'undefined' && anonymizePayload && (
                 <AnonymizeModal
