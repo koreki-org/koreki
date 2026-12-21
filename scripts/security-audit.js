@@ -25,6 +25,27 @@ try {
             // damit erfuellt. Eine Ausnahme, die nichts mehr stilllegt, ist
             // nicht harmlos: Sie winkte die NAECHSTE Meldung im selben Paket
             // ungeprueft durch.
+
+            // AUFGENOMMEN AM 21.12.2026 (Andreas): mysql2, GHSA-f763-mv98-7rv9
+            // (high). Einschleusen von SQL, nur wenn eine MySQL-Datenbank im
+            // Modus NO_BACKSLASH_ESCAPES laeuft. Koreki nutzt PostgreSQL; mysql2
+            // kommt allein ueber das Prisma-Werkzeug mit, das die Version fest
+            // auf 3.24.4 setzt. Repariert ist 3.24.7+, Prisma 7.10.1 ist die
+            // neueste stabile Fassung, Prisma 8 erst Vorabversion.
+            // ABBAU: sobald eine stabile Prisma-Fassung mysql2 >= 3.24.7 mitbringt.
+            // Gebunden an PostgreSQL: tests/unit/mysql2-ausnahme-governance.test.ts.
+            'mysql2',
+
+            // AUFGENOMMEN AM 21.12.2026 (Andreas): parse5, GHSA-wp8c-jm64-5g84
+            // (high). Ein praeparierter HTML-Text kann das Lesen lahmlegen
+            // (Dienstverweigerung), kein Zugriff auf Daten. Steckt in jsdom
+            // (nur Tests) und in rehype-raw/rehype-katex (MathMarkdown, Anzeige
+            // im Browser der Lehrkraft) — schlimmstenfalls haengt der eigene
+            // Tab. Repariert ist erst parse5 8.1.1; jsdom 26 und die hast-Pakete
+            // verlangen ^7.
+            // ABBAU: sobald jsdom und hast-util-raw/-from-html parse5 >= 8.1.1
+            // zulassen (jsdom 31 tut es bereits).
+            'parse5',
         ];
 
         // Die Ausnahmeliste nennt URSACHEN, npm meldet WEITERLEITUNGEN.
