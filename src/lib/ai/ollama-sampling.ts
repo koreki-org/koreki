@@ -157,9 +157,13 @@ export const ZEICHEN_PRO_TOKEN = 2.8;
 /**
  * So viel Platz fuer Denktext plus Antwort braucht ein denkendes Modell
  * mindestens, bevor Koreki das Fenster auf 64k vergroessert. Gemessen am
- * 13.11.2026: 13 Teilaufgaben brauchten rund 17.000 Tokens; 20.000 laesst Luft.
+ * 13.11.2026: 13 Teilaufgaben brauchten rund 17.000 Tokens. Die Grenze stand
+ * deshalb auf 20.000 — bis am 22.12.2026 eine Arbeit mit 16 Teilaufgaben knapp
+ * darueber lag (20.097 bis 20.414 frei) und 6 von 13 Korrekturen abgeschnitten
+ * wurden. Hoeher als 24.000 darf sie kaum: Schon Korrekturen mit einer kleinen
+ * Aufgabe haben bis 24.000 Zeichen Prompt und bekaemen sonst alle 64k.
  */
-export const MINDEST_AUSGABE_BEIM_DENKEN = 20000;
+export const MINDEST_AUSGABE_BEIM_DENKEN = 24000;
 
 export function berechneSamplingParameter(e: SamplingEingabe): SamplingParameter {
     const { action, settings, promptOptions, promptCharCount, imageCount, hasResponseSchema } = e;

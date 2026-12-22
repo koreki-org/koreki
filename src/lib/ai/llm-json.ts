@@ -30,6 +30,9 @@
  * angewendet, wie noetig: valides JSON wird nie angefasst.
  */
 
+import { toErrorMessage } from '@/lib/error-message';
+import { ergaenzeSchluesselAnfang, repariereKlammern } from './llm-json-struktur';
+
 /**
  * Denkbloecke entfernen.
  *
@@ -478,21 +481,19 @@ export function parseLlmJson<T = unknown>(raw: string): T {
         s => repairJsonString(dropTrailingCommas(s))
     ];
 
+    const lesarten = kandidaten.flatMap(kandidat => stufen.map(aufbereiten => () => aufbereiten(kandidat)));
+    // Zuletzt Tippfehler in der Struktur, an der ganzen Antwort — siehe llm-json-struktur.ts.
+    lesarten.push(() => repariereKlammern(repairJsonString(dropTrailingCommas(ergaenzeSchluesselAnfang(roh)))));
     let letzterFehler = '';
-    for (const kandidat of kandidaten) {
-        for (const aufbereiten of stufen) {
-            try {
-                return JSON.parse(aufbereiten(kandidat)) as T;
-            } catch (e) {
-                letzterFehler = e instanceof Error ? e.message : String(e);
-            }
+    for (const lesart of lesarten) {
+        try {
+            return JSON.parse(lesart()) as T;
+        } catch (e) {
+            letzterFehler = toErrorMessage(e);
         }
     }
-
-    const anfang = raw.slice(0, 100);
-    const ende = raw.slice(-100);
     throw new LlmJsonParseError(
-        `JSON-Parse fehlgeschlagen (${letzterFehler}). \n\nAnfang: [${anfang}]\n\nEnde: [${ende}]\n\nLänge: ${raw.length}`,
+        `JSON-Parse fehlgeschlagen (${letzterFehler}). \n\nAnfang: [${raw.slice(0, 100)}]\n\nEnde: [${raw.slice(-100)}]\n\nLänge: ${raw.length}`,
         raw
     );
 }

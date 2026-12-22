@@ -325,8 +325,19 @@ describe('Kontextfenster', () => {
             expect(r.maxTokens).toBeGreaterThanOrEqual(MINDEST_AUSGABE_BEIM_DENKEN);
         });
 
+        // 22.12.2026: 16 Teilaufgaben, rund 35.000 Zeichen Prompt. Im 32k-Fenster blieben
+        // gut 20.000 Tokens — knapp ueber der damaligen Grenze, und 6 von 13 Antworten brachen ab.
+        it('vergroessert auch, wenn gut 20.000 Tokens frei blieben', () => {
+            for (const promptCharCount of [34590, 35470]) {
+                expect(rechne('correction', 'qwen3.8:27b-mtp-q4_K_M', { enableThinking: true }, { promptCharCount }).numCtx)
+                    .toBe(65536);
+            }
+        });
+
+        // 24.000 Zeichen: so lang ist der Korrektur-Prompt schon bei einer kleinen Aufgabe
+        // (tests/fixtures/prompt-abbild).
         it('laesst kurze Arbeiten bei 32k', () => {
-            expect(rechne('correction', 'qwen3.8:27b-mtp-q4_K_M', { enableThinking: true }, { promptCharCount: 20000 }).numCtx)
+            expect(rechne('correction', 'qwen3.8:27b-mtp-q4_K_M', { enableThinking: true }, { promptCharCount: 24000 }).numCtx)
                 .toBe(32768);
         });
 
