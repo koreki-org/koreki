@@ -1,5 +1,7 @@
 import type { Task } from '../../types';
 import { findeKiAufgabe } from './aufgabenname-zuordnung';
+import { HINWEIS_NICHT_ZUGEORDNET, hatVerlorenenText } from '../nicht-zugeordnet';
+import { istLeeresFeld } from '../leeres-feld-mit-punkten';
 import { stelleZitateHer } from './zitatzeichen-schutz';
 
 /**
@@ -21,7 +23,8 @@ export interface MappingResult {
 /**
  * Ordnet die Zuordnungs-Antwort der Aufgabenstruktur zu. Die Musterloesung gibt
  * die Aufgaben vor; was die KI unter einem anderen Namen geliefert hat, taucht
- * als Hinweis auf, statt still zu verschwinden.
+ * als Hinweis auf, statt still zu verschwinden. Passt gelieferter Text zu keiner
+ * Aufgabe, steht das an jeder leeren — siehe `nicht-zugeordnet`.
  *
  * `original`: der Schuelertext, falls seine Anfuehrungszeichen fuer das Modell
  * getauscht wurden — siehe `zitatzeichen-schutz`.
@@ -31,10 +34,13 @@ export function parseMappingResult<T extends MappingResult>(result: T, tasksLayo
 
     const aiTasks = result.tasks || [];
 
+    const verwendet = new Set<MappedTask>();
+
     // Dieselbe Namensrettung wie in der Korrektur — siehe `findeKiAufgabe`.
     result.tasks = tasksLayout.map((layoutTask: Task) => {
         const { aiTask, hinweis } = findeKiAufgabe(layoutTask, aiTasks, tasksLayout);
         if (!aiTask) return { name: layoutTask.name, content: '[unbeantwortet]' };
+        verwendet.add(aiTask);
         // Der Name kommt IMMER aus der Musterloesung — auch bei geretteten Treffern
         // ohne Hinweis. Sonst stuende "Aufgabe 3.1 (3 P)" in der Arbeit, und jede
         // spaetere Suche nach "Aufgabe 3.1" ginge ins Leere.
@@ -42,6 +48,10 @@ export function parseMappingResult<T extends MappingResult>(result: T, tasksLayo
         const gerettet = { ...aiTask, content, name: layoutTask.name };
         return hinweis ? { ...gerettet, zuordnungsHinweis: hinweis } : gerettet;
     });
+
+    if (hatVerlorenenText(aiTasks, verwendet)) {
+        result.tasks = result.tasks.map(t => istLeeresFeld(t.content) ? { ...t, zuordnungsHinweis: HINWEIS_NICHT_ZUGEORDNET } : t);
+    }
 
     return result;
 }

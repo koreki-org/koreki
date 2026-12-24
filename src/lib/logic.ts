@@ -92,7 +92,8 @@ export interface Task {
     /**
      * Die KI hat diese Aufgabe unter einem gekuerzten oder erweiterten Namen
      * geliefert; die Zuordnung war eindeutig, soll aber angesehen werden. Gesetzt
-     * von `findeKiAufgabe` in Zuordnung und Bewertung.
+     * von `findeKiAufgabe` in Zuordnung und Bewertung. Oder: Das Feld ist leer, und
+     * die KI hat Text geliefert, der zu keiner Aufgabe passte (`nicht-zugeordnet.ts`).
      *
      * Ein eigenes Feld, damit der Hinweis weder im Schuelertext (geht an die
      * Bewertung) noch im Feedback (geht an den Schueler) landet.

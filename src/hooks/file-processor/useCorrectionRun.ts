@@ -11,6 +11,7 @@ import { logger } from '@/lib/logger';
 import { splitTextByTasks } from '@/lib/task-utils';
 import { layoutFuerKorrektur } from '@/lib/rechengraph-schalter';
 import { baueSchuelertext } from '@/lib/schuelertext';
+import { mitVerlustHinweis } from '@/lib/nicht-zugeordnet';
 import { useBatchStore } from '@/hooks/store/useBatchStore';
 import { ensureActiveGradingMemorySynced } from '@/lib/grading-memory-sync';
 import { meldeHinweis } from '@/lib/notify';
@@ -140,10 +141,10 @@ export function useCorrectionRun({
                             fallbackContent = rawSplit[lIdx] || '';
                         }
                     }
-                    return {
+                    return mitVerlustHinweis({
                         ...task,
                         content: task.content || fallbackContent
-                    };
+                    }, activeTasks.find(t => t.name === task.name));
                 });
             }
 

@@ -101,6 +101,10 @@ Entferne die Markierungen erst, wenn du die Stellen angesehen hast. Bleibt eine 
 
 Selten verhakt sich die Bilderkennung auf einer Seite und schreibt dasselbe Wort hundertfach hintereinander, statt weiterzulesen. Was danach auf der Seite steht, fehlt dann. Koreki erkennt das und liest die Seite sofort ein zweites Mal. Klappt auch das nicht, steht an der Arbeit **„Seite … wurde vermutlich nicht vollständig gelesen“**. Sieh dir die Seite im Scan an und ergänze fehlende Antworten, oder starte die Bilderkennung für diese Arbeit neu.
 
+### Text keiner Aufgabe zugeordnet {#nicht-zugeordnet}
+
+Nach dem Lesen verteilt die KI den Text auf die Aufgaben. Selten liefert sie dabei Text, der zu keiner Aufgabe deiner Musterlösung passt. Koreki rät dann nicht, wohin er gehört. An jeder leeren Aufgabe dieser Arbeit steht stattdessen **„Die KI hat Text geliefert, den Koreki keiner Aufgabe zuordnen konnte …“**. Vergleiche mit dem Original und trage fehlende Antworten nach. Sobald in der Aufgabe etwas steht, verschwindet der Hinweis dort. Hat jemand die Aufgabe wirklich nicht bearbeitet, lässt du das Feld leer.
+
 ## 4. Korrigieren lassen {#korrigieren}
 
 ![Alle Arbeiten mit zwei Arbeiten, bereit zur Korrektur](/bilder/app-stapel.png){.app-bild}

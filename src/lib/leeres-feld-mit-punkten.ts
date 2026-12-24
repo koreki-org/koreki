@@ -15,6 +15,8 @@ import { mitMarkerDeckelung } from './vertrauen';
  */
 const LEER = /^\s*(\[unbeantwortet\])?\s*$/i;
 
+export const istLeeresFeld = (text: string | undefined): boolean => LEER.test(text ?? '');
+
 export const HINWEIS_LEERES_FELD =
     'Im Antwortfeld dieser Aufgabe steht nichts, die KI hat trotzdem Punkte vergeben. '
     + 'Vermutlich steht die Antwort im Feld einer anderen Aufgabe. Sieh im Scan nach und verschiebe den Text.';
@@ -23,7 +25,7 @@ export function leeresFeldMitPunkten(schuelertext: string | undefined, aufgabe: 
     if (!schuelertext || !(punkte > 0)) return false;
     const abschnitt = abschnittDerAufgabe(schuelertext, aufgabe);
     // Ohne Aufgaben-Koepfe ist nicht feststellbar, welches Feld leer war.
-    return abschnitt !== undefined && LEER.test(abschnitt);
+    return abschnitt !== undefined && istLeeresFeld(abschnitt);
 }
 
 interface Bewertung {

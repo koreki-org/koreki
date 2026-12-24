@@ -14,6 +14,7 @@ import { BatchFile, Task } from '../../types';
 import { hasOcrWarnings } from '../../lib/task-utils';
 import { seiteFuerReiter } from '../../lib/seite-fuer-aufgabe';
 import { hinweisUnvollstaendig } from '../../lib/ocr-schleife';
+import { mitNeuemText } from '../../lib/nicht-zugeordnet';
 import { cn } from '@/lib/utils';
 import { MoodleFesteAufgabe } from './parts/MoodleFesteAufgabe';
 
@@ -55,7 +56,7 @@ export const BatchItemPendingView: React.FC<BatchItemPendingViewProps> = ({
         const updatedTasks = [...(item.tasks || [])];
         const taskIdxInItem = updatedTasks.findIndex(t => t.name === task.name);
         if (taskIdxInItem !== -1) {
-            updatedTasks[taskIdxInItem] = { ...updatedTasks[taskIdxInItem], content: text };
+            updatedTasks[taskIdxInItem] = mitNeuemText(updatedTasks[taskIdxInItem], text);
         } else {
             updatedTasks.push({ name: task.name, content: text, maxPoints: task.maxPoints });
         }

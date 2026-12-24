@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { BatchFile, Task } from '../types';
 import { hasOcrWarnings, splitTextByTasks } from '../lib/task-utils';
+import { fehltVermutlichText } from '../lib/nicht-zugeordnet';
 import { brauchtPruefung } from '../lib/vertrauen';
 import { istVollstaendigGeschwaerzt, blaetterOhneSchwaerzung } from '../lib/privacy-utils';
 
@@ -49,7 +50,9 @@ export const useBatchItemDerivations = ({
         // However, if we HAVE markers, or if no edit was made AND the flag is true, we show the badge.
         const noStudentContent = (!item.fileText || item.fileText.trim() === '') && (!item.tasks || item.tasks.length === 0);
         // Festgefahrene Seite (`lib/ocr-schleife`): Dort fehlt vermutlich Text — das gehoert in die Liste.
-        return textHasMarkers || !!item.unvollstaendigeSeiten?.length || (item.hasLowConfidenceOcr && noStudentContent);
+        // Dasselbe gilt fuer Text, der keiner Aufgabe zugeordnet werden konnte (`lib/nicht-zugeordnet`).
+        const textVerloren = !!item.tasks?.some(fehltVermutlichText);
+        return textHasMarkers || textVerloren || !!item.unvollstaendigeSeiten?.length || (item.hasLowConfidenceOcr && noStudentContent);
     }, [item]);
 
     // Status derivations
