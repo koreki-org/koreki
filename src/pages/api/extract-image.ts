@@ -25,7 +25,9 @@ import { toErrorMessage } from '@/lib/error-message';
 
 const extractImageSchema = z.object({
     buffer: z.string().optional(),
-    buffers: z.array(z.string()).optional(),
+    // Ein Eintrag je Seite. Nur fuer Ollama darf eine Seite aus zwei Haelften
+    // bestehen (`lib/bild-zuschnitt`) — abgerechnet wird trotzdem je Eintrag.
+    buffers: z.array(z.union([z.string(), z.array(z.string()).length(2)])).optional(),
     mimeType: z.string().optional(),
     // Die Bilderkennung braucht ueber die gemeinsame Basis hinaus ihre eigenen
     // Vision-Abtastwerte, und `provider` darf hier fehlen (dann entscheidet der Server).
@@ -82,17 +84,21 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
         // der Server-Env; lokale Instanzen behalten ihre eigene Konfiguration.
         const settings = sanitizeClientAiSettings(clientSettings, req.url);
 
-        let dataBuffer: Buffer[];
+        let seiten: string[][];
 
-        if (buffersFromReq && Array.isArray(buffersFromReq)) {
-            dataBuffer = buffersFromReq.map((b: string) => Buffer.from(b, 'base64'));
+        if (buffersFromReq) {
+            seiten = buffersFromReq.map(b => (typeof b === 'string' ? [b] : b));
         } else if (buffer) {
-            dataBuffer = [Buffer.from(buffer, 'base64')];
+            seiten = [[buffer]];
         } else {
             // Das Zod-Schema schliesst diesen Fall bereits aus; die Pruefung macht
             // die Zusicherung fuer den Compiler sichtbar, statt sie mit `!` zu
             // behaupten.
             return res.status(400).json({ error: 'Bilddaten fehlen (buffer oder buffers erforderlich).' });
+        }
+
+        if (settings?.provider !== 'ollama' && seiten.some(bilder => bilder.length > 1)) {
+            return res.status(400).json({ error: 'Geteilte Seiten sind nur mit Ollama möglich.' });
         }
 
         const logtoId = requireUserId(req);
@@ -118,8 +124,8 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
             effectivePageCount = pageRange[1] - pageRange[0] + 1;
         }
 
-        if (dataBuffer.length > 1) {
-            effectivePageCount = dataBuffer.length;
+        if (seiten.length > 1) {
+            effectivePageCount = seiten.length;
         }
 
         // `isScan` waehlt das VERFAHREN, nicht den PREIS.
@@ -150,11 +156,11 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
             return res.status(429).json({ error: budgetError });
         }
 
-        const tryMistral = async (buffers: Buffer[]) => {
+        const tryMistral = async () => {
             const apiKey = settings?.mistralKey || process.env.MISTRAL_API_KEY;
             if (!apiKey) throw new AIConfigError('Mistral API-Key fehlt.');
 
-            const pageResults = await promisePool(buffers, 1, async (b) => {
+            const pageResults = await promisePool(seiten, 1, async ([b]) => {
                 // Bewusst festverdrahtet auf den dedizierten OCR-Endpunkt (/v1/ocr).
                 //
                 // Dieser Zweig IST die Schalterstellung "Hohe Genauigkeit aus" und damit
@@ -173,7 +179,7 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
                 const action = 'ocr';
                 const result = await executeMistralRequest(
                     action,
-                    { buffer: b.toString('base64'), mimeType },
+                    { buffer: b, mimeType },
                     apiKey,
                     { isScan, model: settings?.model }
                 );
@@ -184,13 +190,13 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
             return zusammenfassen(pageResults);
         };
 
-        const tryOpenAI = async (buffers: Buffer[]) => {
+        const tryOpenAI = async () => {
             const { baseUrl, apiKey, model } = requireOpenAiConnection(settings);
 
-            const pageResults = await promisePool(buffers, 1, async (b) => {
+            const pageResults = await promisePool(seiten, 1, async ([b]) => {
                 const result = await executeOpenAIRequest(
                     'vision',
-                    { buffer: b.toString('base64'), mimeType, fehlversuche: settings?.visionFehlversuche },
+                    { buffer: b, mimeType, fehlversuche: settings?.visionFehlversuche },
                     baseUrl,
                     apiKey,
                     { 
@@ -211,12 +217,12 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
         // Die Einstellungen kommen als Parameter herein, damit die Verengung aus
         // `settings?.provider === 'ollama'` am Aufrufort erhalten bleibt — sonst
         // sieht der Compiler hier wieder das optionale Feld.
-        const tryOllama = async (buffers: Buffer[], ollamaSettings: NonNullable<typeof settings>) => {
+        const tryOllama = async (ollamaSettings: NonNullable<typeof settings>) => {
 
-            const pageResults = await promisePool(buffers, 1, async (b) => {
+            const pageResults = await promisePool(seiten, 1, async (seitenBilder) => {
                 const result = await executeOllamaRequest(
                     'vision',
-                    { buffer: b.toString('base64'), mimeType, fehlversuche: settings?.visionFehlversuche },
+                    { seitenBilder, mimeType, fehlversuche: settings?.visionFehlversuche },
                     ollamaSettings
                 );
 
@@ -236,12 +242,12 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
         // Route to selected AI provider
         let resultData;
         if (settings?.provider === 'ollama') {
-            resultData = await tryOllama(dataBuffer, settings);
+            resultData = await tryOllama(settings);
         } else {
             const useOpenAI = settings?.provider === 'openai-compatible' || isComplex;
             resultData = useOpenAI 
-                ? await tryOpenAI(dataBuffer) 
-                : await tryMistral(dataBuffer);
+                ? await tryOpenAI() 
+                : await tryMistral();
         }
         
         // --- ATOMIC BILLING & TRACKING ---

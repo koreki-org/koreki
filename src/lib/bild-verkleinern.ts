@@ -49,20 +49,26 @@ export interface BildDaten {
     mimeType: string;
 }
 
-/**
- * Verkleinert ein Bild auf `maxKante`. Passt es schon, kommt es unverändert
- * zurück. Ohne Canvas (Server, Tests) ebenfalls unverändert — die Bilderkennung
- * wird im Browser bzw. in der Desktop-App vorbereitet.
- */
-async function verkleinere(bild: BildDaten, maxKante: number): Promise<BildDaten> {
-    if (typeof document === 'undefined' || typeof createImageBitmap === 'undefined') return bild;
+/** Öffnet ein Bild zum Zeichnen — `null` ohne Canvas (Server, Tests). Der Aufrufer schließt es. */
+export async function oeffneBitmap(bild: BildDaten): Promise<ImageBitmap | null> {
+    if (typeof document === 'undefined' || typeof createImageBitmap === 'undefined') return null;
 
     // Bewusst OHNE `fetch('data:…')`: Die Content-Security-Policy erlaubt in
     // `connect-src` keine data:-Adressen (src/middleware.ts). Der Abruf scheiterte
     // im Browser mit „Failed to fetch", bevor eine Anfrage den Server erreichte —
     // gemessen am 20.10.2026 im ersten Versuch dieser Datei.
     const bytes = Uint8Array.from(atob(bild.base64), zeichen => zeichen.charCodeAt(0));
-    const bitmap = await createImageBitmap(new Blob([bytes], { type: bild.mimeType }));
+    return createImageBitmap(new Blob([bytes], { type: bild.mimeType }));
+}
+
+/**
+ * Verkleinert ein Bild auf `maxKante`. Passt es schon, kommt es unverändert
+ * zurück. Ohne Canvas (Server, Tests) ebenfalls unverändert — die Bilderkennung
+ * wird im Browser bzw. in der Desktop-App vorbereitet.
+ */
+async function verkleinere(bild: BildDaten, maxKante: number): Promise<BildDaten> {
+    const bitmap = await oeffneBitmap(bild);
+    if (!bitmap) return bild;
     try {
         const ziel = zielGroesse(bitmap.width, bitmap.height, maxKante);
         if (!ziel) return bild;

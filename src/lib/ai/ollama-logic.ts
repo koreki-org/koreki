@@ -99,8 +99,8 @@ export async function executeOllamaRequest(
     let images: string[] | undefined = undefined;
 
     if (action === 'vision') {
-        promptObj = buildVisionPrompt();
-        images = payload.buffer ? [payload.buffer] : undefined; // Base64 buffer
+        images = payload.seitenBilder ?? (payload.buffer ? [payload.buffer] : undefined); // Base64
+        promptObj = buildVisionPrompt((images?.length ?? 0) > 1);
     } else {
         // Ollama holt customPrompt und Skills aus den Einstellungen, den
         // Erfahrungsschatz dagegen aus dem Payload — anders als Mistral und
@@ -123,7 +123,8 @@ export async function executeOllamaRequest(
             settings,
             promptOptions: promptObj.options,
             promptCharCount: promptObj.user.length + (promptObj.system?.length || 0),
-            imageCount: images?.length || 0,
+            // Zwei Haelften sind EINE Seite: zusammen hoechstens so viele Bildpunkte wie das ganze Bild.
+            imageCount: images?.length ? 1 : 0,
             hasResponseSchema: !!options?.responseSchema
         });
     const isSystemAction = art.isSystemAction;
@@ -198,7 +199,7 @@ export async function executeOllamaRequest(
         messages.push({
             role: 'user',
             content: promptObj.user,
-            images: payload.buffer ? [payload.buffer] : undefined
+            images
         });
     } else {
         messages.push({

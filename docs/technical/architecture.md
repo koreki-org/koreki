@@ -3,7 +3,7 @@ title: "Koreki - Architecture Document (V9)"
 description: "Technisches Architektur-Dokument: Koreki - Architecture Document"
 author: "@principal_architect"
 date: "2026-04-06"
-last_updated: "2026-04-14"
+last_updated: "2026-12-29"
 status: "Approved"
 domain: "technical"
 security_classification: "Public"
@@ -43,6 +43,7 @@ koreki/
 │   │   ├── ollama-logic.ts     # Ollama Native Bridge (Desktop/Bypass)
 │   │   ├── ai-orchestrator.ts  # Logic Facade (Orchestrator Between Providers)
 │   │   └── ocr-orchestrator.ts # OCR/Vision Orchestration
+│   ├── bild-zuschnitt.ts     # Splits a scanned page into two halves (Ollama only)
 │   ├── grading/              # Deterministic Assessment Engines
 │   │   ├── CalcTrace.ts      # CalcTrace Engine (Calculation Chains)
 │   │   ├── GraphRunner.ts    # PANG Engine (Grading Graphs)

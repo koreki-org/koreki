@@ -2,6 +2,7 @@ import extractImageHandler from '../../src/pages/api/extract-image';
 import { executeMistralRequest } from '../../src/lib/ai/mistral-provider';
 import { executeOpenAIRequest } from '../../src/lib/ai/openai-provider';
 import { executeOllamaRequest } from '../../src/lib/ai/ollama-logic';
+import { performBillingAction } from '../../src/lib/billing';
 import { isLocalInstance } from '../../src/lib/env-context';
 import { MISTRAL_OCR_MODEL } from '../../src/lib/ai/constants';
 
@@ -153,6 +154,22 @@ describe('extract-image: Anbieter-Weiche der Bilderkennung (SaaS)', () => {
         await run({ ...body, settings: { ...body.settings, visionFehlversuche: 1 } });
 
         expect((aufruf as jest.Mock).mock.calls[0][1]).toMatchObject({ fehlversuche: 1 });
+    });
+
+    /** Geteilte Seiten (29.12.2026, `lib/bild-zuschnitt`). */
+    it('reicht beide Haelften einer Seite in einem Aufruf an Ollama und rechnet eine Seite ab', async () => {
+        await run({ ...baseBody(true, 'ollama'), buffers: [['oben', 'unten'], 'ganz'], pageCount: 2 });
+
+        expect((executeOllamaRequest as jest.Mock).mock.calls.map(c => c[1].seitenBilder)).toEqual([['oben', 'unten'], ['ganz']]);
+        expect((performBillingAction as jest.Mock).mock.calls[0][0].creditCost).toBe(2);
+    });
+
+    it.each([['mistral', [['oben', 'unten']]], ['ollama', [['1', '2', '3']]]])('weist unzulaessig geteilte Seiten ab (%s)', async (anbieter, buffers) => {
+        await run({ ...baseBody(false, anbieter), buffers });
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(executeMistralRequest).not.toHaveBeenCalled();
+        expect(executeOllamaRequest).not.toHaveBeenCalled();
     });
 
     it('laesst Ollama-Instanzen unberuehrt', async () => {

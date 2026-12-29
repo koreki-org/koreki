@@ -192,6 +192,7 @@ const FAELLE: Record<string, () => StructuredPrompt | Promise<StructuredPrompt>>
     'zuordnung': () => buildPromptForAction('clean-and-map', { studentText: SCHUELER, tasksLayout: layout({}) }, { model: 'qwen3.8' }),
     'zuordnung-gemma': () => buildPromptForAction('clean-and-map', { studentText: SCHUELER, tasksLayout: layout({}) }, { model: 'gemma4:31b' }),
     'bilderkennung': () => buildPromptForAction('vision', {}),
+    'bilderkennung-haelften': () => buildPromptForAction('vision', { seitenBilder: ['oben', 'unten'] }),
     'anonymisieren': () => buildPromptForAction('anonymize', { studentText: SCHUELER }),
     'zweitmeinung': () => buildPromptForAction('second-opinion', {
         taskName: 'Aufgabe 2b',

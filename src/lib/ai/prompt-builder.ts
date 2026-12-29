@@ -46,6 +46,7 @@ import analyzeMapUserDefault from '../../prompts/core/default/analyze-and-map/us
 
 import visionSystemDefault from '../../prompts/core/default/vision/system.md';
 import visionUserDefault from '../../prompts/core/default/vision/user.md';
+import visionHaelften from '../../prompts/core/default/vision/haelften.md';
 
 
 
@@ -270,11 +271,12 @@ export function buildCleanAndMapPrompt(studentText: string, tasksLayout?: Task[]
 
 /**
  * Builds the generic or specialized vision prompt.
+ * `geteilt`: Die Seite kommt in zwei Hälften statt als ein Bild (`lib/bild-zuschnitt`).
  */
-export function buildVisionPrompt(): StructuredPrompt {
+export function buildVisionPrompt(geteilt = false): StructuredPrompt {
     return {
         system: visionSystemDefault,
-        user: visionUserDefault,
+        user: geteilt ? `${visionUserDefault}\n\n${visionHaelften.trim()}` : visionUserDefault,
         options: { temperature: 0.0, topP: 1.0 } // Absolute Strictness / Greedy Mode
     };
 }

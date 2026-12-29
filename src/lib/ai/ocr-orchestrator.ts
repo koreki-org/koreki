@@ -7,6 +7,21 @@ import { istAbrechenbar } from './billing-gate';
 import { logger } from '../logger';
 import { apiClient } from '../api-client';
 import { DEFAULT_OPENAI_COMPATIBLE_MODEL } from './provider-connection';
+import { teileSeiteFuerOllama } from '../bild-zuschnitt';
+
+/**
+ * Die Bilder je Seite. Ollama bekommt jede Seite gerade gedreht und in zwei Haelften
+ * (`lib/bild-zuschnitt`), alle anderen Anbieter das ganze Bild. Der zweite Versuch
+ * einer festgefahrenen Seite liest sie auch bei Ollama ganz: Er soll etwas ANDERES
+ * probieren als der erste.
+ */
+async function bilderJeSeite(buffers: string[], mimeType: string, settings: AppSettings): Promise<string[][]> {
+    if (settings?.provider !== 'ollama' || settings.visionFehlversuche) return buffers.map(b => [b]);
+    const seiten: string[][] = [];
+    // Nacheinander: Jede Seite belegt beim Zeichnen gut 30 MB.
+    for (const base64 of buffers) seiten.push((await teileSeiteFuerOllama({ base64, mimeType })).map(b => b.base64));
+    return seiten;
+}
 
 /**
  * Orchestrates OCR requests, choosing between direct Mistral API (PURE) or Koreki Backend (STANDARD).
@@ -35,6 +50,7 @@ export async function performOCRSeiten(
     signal?: AbortSignal
 ): Promise<string[]> {
     const buffers = Array.isArray(bufferOrBuffers) ? bufferOrBuffers : [bufferOrBuffers];
+    const seitenBilder = await bilderJeSeite(buffers, mimeType, settings);
 
     if (appMode === 'PURE') {
         const mistralKey = settings?.mistralKey;
@@ -53,7 +69,7 @@ export async function performOCRSeiten(
             if (settings?.provider === 'ollama') {
                 const data = await executeOllamaRequest(
                     'vision',
-                    { buffer: b64, mimeType, fehlversuche: settings?.visionFehlversuche },
+                    { seitenBilder: seitenBilder[idx], mimeType, fehlversuche: settings?.visionFehlversuche },
                     settings,
                     signal
                 );
@@ -125,7 +141,8 @@ export async function performOCRSeiten(
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                buffers,
+                // Ein Eintrag je Seite; eine geteilte Seite ist eine Liste ihrer Haelften.
+                buffers: seitenBilder.map(bilder => (bilder.length === 1 ? bilder[0] : bilder)),
                 mimeType,
                 settings,
                 isScan,

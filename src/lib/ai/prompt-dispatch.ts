@@ -95,6 +95,8 @@ export interface PromptPayload {
     // Bilderkennung
     /** Base64 des Seitenbildes. */
     buffer?: string;
+    /** Nur bei Ollama: eine Seite in mehreren Bildern, von oben nach unten (`lib/bild-zuschnitt`). Hat Vorrang vor `buffer`. */
+    seitenBilder?: string[];
     mimeType?: string;
 
     /** Nur bei Ollama: der Erfahrungsschatz kommt dort ueber den Payload. */
@@ -139,7 +141,7 @@ export function buildPromptForAction(
 
     switch (action) {
         case 'vision':
-            return buildVisionPrompt();
+            return buildVisionPrompt((payload.seitenBilder?.length ?? 0) > 1);
 
         case 'correction':
             return buildCorrectionPrompt(

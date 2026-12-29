@@ -45,6 +45,23 @@ describe('Ollama Provider - Layer 2 Integration Tests', () => {
         }));
     });
 
+    /** 29.12.2026: Eine Seite in zwei Haelften (`lib/bild-zuschnitt`) — eine Seite, ein Aufruf, ein Platzbedarf. */
+    it('schickt beide Haelften samt Hinweis in einem Aufruf und plant Platz fuer EINE Seite', async () => {
+        mockInvoke.mockResolvedValue('Text');
+        const settings = { ...mockSettings, visionMaxTokens: 4000 };
+
+        await executeOllamaRequest('vision', { buffer: 'ganz' }, settings as any);
+        const ganz = mockInvoke.mock.calls.at(-1)![1];
+        await executeOllamaRequest('vision', { seitenBilder: ['oben', 'unten'] }, settings as any);
+        const geteilt = mockInvoke.mock.calls.at(-1)![1];
+
+        expect(ganz.images).toEqual(['ganz']);
+        expect(geteilt.images).toEqual(['oben', 'unten']);
+        expect(ganz.prompt).not.toContain('zwei Bilder');
+        expect(geteilt.prompt).toContain('zwei Bilder');
+        expect(geteilt.numCtx).toBe(ganz.numCtx);
+    });
+
     /** 12.12.2026: Auch auf dem Desktop soll eine festgefahrene Seite ein zweites Mal gelesen werden. */
     it('meldet einen Schleifen-Abbruch beim Lesen als festgefahrene Seite, sonst als Fehler', async () => {
         const abbruch = 'Ollama HTTP Error 500: {"error":"prediction aborted, token repeat limit reached"}';
