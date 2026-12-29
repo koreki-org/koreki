@@ -97,8 +97,9 @@ export function visionTemperaturUntergrenze(anbieter: string | undefined, modell
 }
 
 /**
- * Die Fassungen, fuer die das Lesen ohne Untergrenze und ohne Wiederholungsbremse
- * gemessen ist — namentlich, nicht als Familie.
+ * Die Fassungen, fuer die das Lesen ohne Temperatur-Untergrenze gemessen ist —
+ * namentlich, nicht als Familie. Die Wiederholungsbremse haengt beim Lesen seit dem
+ * 29.12.2026 nicht mehr an dieser Liste, sie ist dort fuer jedes Modell aus.
  *
  * Bis zum 04.12.2026 galt die Regel fuer jedes Modell mit „qwen“ im Namen. Qwen 4
  * fiel damit ungemessen darunter und lief beim ersten Lesetest auf einer von 27

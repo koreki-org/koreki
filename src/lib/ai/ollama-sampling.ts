@@ -136,8 +136,8 @@ export interface SamplingParameter {
     think: boolean;
     /**
      * Beim Abschreiben ist Wiederholung normal; die Bremse draengt das Modell dort
-     * zu anderen Woertern. Qwen liest deshalb ohne sie (siehe
-     * `visionTemperaturUntergrenze`), andere Modelle brauchen sie gegen Schleifen.
+     * zu anderen Woertern. Das Lesen laeuft deshalb bei JEDEM Modell ohne sie
+     * (29.12.2026); Schleifen faengt der zweite Leseversuch auf (`fuerZweitenVersuch`).
      */
     repeatPenalty: number;
     art: ModellArt;
@@ -341,7 +341,8 @@ export function berechneSamplingParameter(e: SamplingEingabe): SamplingParameter
 
     // Lesen und Zuordnen schreiben beide ab. Mit Bremse liess `qwen4` in der Zuordnung
     // Antworten aus, die fast nur aus wiederkehrenden Ziffern bestanden (14.12.2026).
-    const ohneBremse = (isVision || action === 'clean-and-map') && liestOhneUntergrenze(e.model);
-    const repeatPenalty = ohneBremse ? 1.0 : (isVision ? 1.2 : 1.15);
+    // Die Zuordnung bleibt auf die gemessenen Fassungen beschraenkt.
+    const ohneBremse = isVision || (action === 'clean-and-map' && liestOhneUntergrenze(e.model));
+    const repeatPenalty = ohneBremse ? 1.0 : 1.15;
     return { temperature: targetTemp, topP: targetTopP, numCtx, maxTokens, think, repeatPenalty, art };
 }

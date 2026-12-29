@@ -66,16 +66,12 @@ describe('Bilderkennung auf Ollama', () => {
         expect(s.repeatPenalty).toBe(1.0);
     });
 
-    it('andere Modelle behalten Untergrenze und Bremse', () => {
-        const s = sampling('gemma4:12b');
-        expect(s.temperature).toBe(VISION_TEMPERATURE_MINIMUM);
-        expect(s.repeatPenalty).toBe(1.2);
-    });
-
-    it('ungemessenes Qwen behaelt Untergrenze und Bremse', () => {
-        const s = sampling('qwen4:latest');
-        expect(s.temperature).toBe(VISION_TEMPERATURE_MINIMUM);
-        expect(s.repeatPenalty).toBe(1.2);
+    /**
+     * 29.12.2026: Die Bremse hing am Modellnamen — `qwen4:latest` las mit 1.2, dasselbe Modell
+     * unter seinem vollen Namen mit 1.0. Beim Lesen ist sie jetzt fuer jedes Modell aus.
+     */
+    it.each(['gemma4:12b', 'qwen4:latest', 'eigenes-lesemodell:latest'])('%s behaelt die Untergrenze, liest aber ohne Bremse', modell => {
+        expect(sampling(modell)).toMatchObject({ temperature: VISION_TEMPERATURE_MINIMUM, repeatPenalty: 1.0 });
     });
 
     /** Bei 0 wirkt ein anderer Startwert nicht — deshalb steigt die Temperatur mit, die Bremse nie. */
@@ -83,7 +79,7 @@ describe('Bilderkennung auf Ollama', () => {
         for (const modell of ['qwen3.8:27b-mtp-q4_K_M', 'qwen4:35b-a3b-q4_K_M']) {
             expect(sampling(modell, 'vision', true)).toMatchObject({ temperature: 0.3, repeatPenalty: 1.0 });
         }
-        expect(sampling('gemma4:12b', 'vision', true)).toMatchObject({ temperature: VISION_TEMPERATURE_MINIMUM, repeatPenalty: 1.2 });
+        expect(sampling('gemma4:12b', 'vision', true)).toMatchObject({ temperature: VISION_TEMPERATURE_MINIMUM, repeatPenalty: 1.0 });
         expect(fuerZweitenVersuch({}).visionFehlversuche).toBe(1);
     });
 
