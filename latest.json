@@ -1,35 +1,35 @@
 {
-  "version": "0.23.1",
+  "version": "0.23.2",
   "notes": "",
-  "pub_date": "2026-12-22T08:10:13.000Z",
+  "pub_date": "2026-12-29T17:09:13.785Z",
   "platforms": {
-    "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSVHI4ZEp1cWthSmlhRHpGR0ZLL3Z1QmFBR2g4Ym1xUG9uazFnaTlMRDYyNmRMSW9FVzIxRWUzbkFiK3NpWWJnVFlTeitmK3lRc1ZDSWpNeWhramdVMWg5eXE4aFk1bHdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTI2OTcyCWZpbGU6a29yZWtpXzAuMjMuMV94NjRfZW4tVVMubXNpCXZlcnNpb246MC4yMy4xCmZCaE56azl1bk1ZdkNlS2hGWnFKanFsL01DU0dESzQybHFRa2VKTHBFdHVwcHV5RFJvN2RjYnQxZXJlR2tqbHlvTVlnaUMrZDNidGlFMlNFRHZOVkRBPT0K",
-      "url": "https://github.com/koreki-org/koreki/releases/download/v0.23.1/koreki_0.23.1_x64_en-US.msi"
-    },
-    "windows-x86_64-msi": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSVHI4ZEp1cWthSmlhRHpGR0ZLL3Z1QmFBR2g4Ym1xUG9uazFnaTlMRDYyNmRMSW9FVzIxRWUzbkFiK3NpWWJnVFlTeitmK3lRc1ZDSWpNeWhramdVMWg5eXE4aFk1bHdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTI2OTcyCWZpbGU6a29yZWtpXzAuMjMuMV94NjRfZW4tVVMubXNpCXZlcnNpb246MC4yMy4xCmZCaE56azl1bk1ZdkNlS2hGWnFKanFsL01DU0dESzQybHFRa2VKTHBFdHVwcHV5RFJvN2RjYnQxZXJlR2tqbHlvTVlnaUMrZDNidGlFMlNFRHZOVkRBPT0K",
-      "url": "https://github.com/koreki-org/koreki/releases/download/v0.23.1/koreki_0.23.1_x64_en-US.msi"
-    },
-    "windows-x86_64-nsis": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSVHI4ZEp1cWthSnV1YUVMOW5Zam9LZlFTSy8xdnk2RHd3eXZaRnNrWmxaVnA0bmdMM2tMZ3hQS1JuRmpuV0x4YU42Si9xb2hQMnVxVGFrY2pBZlRMcmsvZkp0OUR0dFFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTI2OTcyCWZpbGU6a29yZWtpXzAuMjMuMV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC4yMy4xCmdHRUhrYnBiWGVJeThMQldXTzNzUzlVNzgwcWtiRmczRnhpSk1WOVpJNnN2bElXcVRYZnR5NXBHQkoydFhoYUFFcjZoWGhUdk04eWRtOC9jWkQ2bENBPT0K",
-      "url": "https://github.com/koreki-org/koreki/releases/download/v0.23.1/koreki_0.23.1_x64-setup.exe"
-    },
     "linux-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSVHI4ZEp1cWthSnJHZDIxMzRyZ2pWN2ZLNTI4eEdxYXVHdkhmTm5VTTF4RFp6YWtkRU5SUDF3UitmZkY5MXlZditOaEF5b2xHenRZVEtSeUR4ekIrc1N6MTRTUm02SWdVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTI3MDAwCWZpbGU6a29yZWtpXzAuMjMuMV9hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjAuMjMuMQp6d2RqRkxjZXJIUHVhckU3VlZNbFRTcjFrQXFPR2x3bUZUbEJYL29hQUdLZi8zV0FWWDVCT2RRN3lLbmcvOEZZVERFMTZndjF5Wk90eUpXblR4aWhEdz09Cg==",
-      "url": "https://github.com/koreki-org/koreki/releases/download/v0.23.1/koreki_0.23.1_amd64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSVHI4ZEp1cWthSmxJRUZZNmZEWjRsUE9qMVBsdkpOblNCRHpaMDVRV0RQMTBwK25VNFNReDFmNWV1SGVRemIvRzRKSjlSVjJNeXFYcW82ZW9EaFVFcGt1YXM3aVY2QlFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTY0MTAwCWZpbGU6a29yZWtpXzAuMjMuMl9hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjAuMjMuMgphRkF5b24vYitiNE1vdi96VW1NTVk0dTJmcjl2eEZwWGhJVVcwR2lCY2VqZ2l1TzczZDdiSFhlZWZQcGJDaitORWpoUXVVZFYxKzh2S3FyNm92RFRDQT09Cg==",
+      "url": "https://github.com/koreki-org/koreki/releases/download/v0.23.2/koreki_0.23.2_amd64.AppImage"
     },
     "linux-x86_64-appimage": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSVHI4ZEp1cWthSnJHZDIxMzRyZ2pWN2ZLNTI4eEdxYXVHdkhmTm5VTTF4RFp6YWtkRU5SUDF3UitmZkY5MXlZditOaEF5b2xHenRZVEtSeUR4ekIrc1N6MTRTUm02SWdVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTI3MDAwCWZpbGU6a29yZWtpXzAuMjMuMV9hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjAuMjMuMQp6d2RqRkxjZXJIUHVhckU3VlZNbFRTcjFrQXFPR2x3bUZUbEJYL29hQUdLZi8zV0FWWDVCT2RRN3lLbmcvOEZZVERFMTZndjF5Wk90eUpXblR4aWhEdz09Cg==",
-      "url": "https://github.com/koreki-org/koreki/releases/download/v0.23.1/koreki_0.23.1_amd64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSVHI4ZEp1cWthSmxJRUZZNmZEWjRsUE9qMVBsdkpOblNCRHpaMDVRV0RQMTBwK25VNFNReDFmNWV1SGVRemIvRzRKSjlSVjJNeXFYcW82ZW9EaFVFcGt1YXM3aVY2QlFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTY0MTAwCWZpbGU6a29yZWtpXzAuMjMuMl9hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjAuMjMuMgphRkF5b24vYitiNE1vdi96VW1NTVk0dTJmcjl2eEZwWGhJVVcwR2lCY2VqZ2l1TzczZDdiSFhlZWZQcGJDaitORWpoUXVVZFYxKzh2S3FyNm92RFRDQT09Cg==",
+      "url": "https://github.com/koreki-org/koreki/releases/download/v0.23.2/koreki_0.23.2_amd64.AppImage"
     },
     "linux-x86_64-deb": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSVHI4ZEp1cWthSnVnckp2dmdVVUtHUVRyS2JlMDVpNWZ2S1grUmVIbXFRb3U5V1F3dGQ2d1hWSzJQQUlUTXZYcDM4ODlxQ2k0QVhNZGFUeXRIemRMQXJ3QzduNjlGQ0FjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTI2OTk5CWZpbGU6a29yZWtpXzAuMjMuMV9hbWQ2NC5kZWIJdmVyc2lvbjowLjIzLjEKRmdmMnJQY3pnREt4aFFmRVlkc0ordzU1NWt1WnFhSmZ2YVFVLzMrMkdyakhsRThweGd2b21LNUorTnp3bTFseElTeG9pL1B1dytuaWxlSS9oQ0k4QVE9PQo=",
-      "url": "https://github.com/koreki-org/koreki/releases/download/v0.23.1/koreki_0.23.1_amd64.deb"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSVHI4ZEp1cWthSnFmeFo3R3hEY2lHZjc0NE0vQ3ovTlJMOHZLSVZUUDIvaWduemJFVkJEYXU0L0JvV1MyMHRpdHgyNmU5QkpQbUlQQkkvMS9RTmx0bGJrNDJvUU4wMFFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTY0MTAwCWZpbGU6a29yZWtpXzAuMjMuMl9hbWQ2NC5kZWIJdmVyc2lvbjowLjIzLjIKOStvZGJwN2ZpaEdWMmlKZGpraWMwQ21BK0xoVktXVldZR2dIOUthNURsQzhDMWYrVjBnemtJRmhVS0E1dnpSeXNtUnNmcnNlYVByZUV1dktHcFFzRHc9PQo=",
+      "url": "https://github.com/koreki-org/koreki/releases/download/v0.23.2/koreki_0.23.2_amd64.deb"
     },
     "linux-x86_64-rpm": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSVHI4ZEp1cWthSmxkVms5WEtUaXRMM2Q1SWdpQ2hPVzAvVUMweWMyVVI3VVYrbFM5VG5HK2xCejlxWEs5UFlRdTYyZGJrUlBnYWpzNEtDWHArTXdSWXZDTFdiWjhiSGdZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTI2OTk5CWZpbGU6a29yZWtpLTAuMjMuMS0xLng4Nl82NC5ycG0JdmVyc2lvbjowLjIzLjEKQTZsYUJkdTZhZ2RENXdhM3E5OHNWL1dHemxBUHR2UHRRWFFUZEpyL1FDSjREZ2dmaGhTMmNUK2lZM0ZZQXZEK2pEd0hDQ0lUNnQzMDlUeFRxeGp0Qnc9PQo=",
-      "url": "https://github.com/koreki-org/koreki/releases/download/v0.23.1/koreki-0.23.1-1.x86_64.rpm"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSVHI4ZEp1cWthSm5kOWcvNGRJRWFrc2hnVjRKWU81cElGQkQ1bnc4TllzU1dselY3eVhkMGh1dnFkSU5GajJJaG1qTStWdjBZazBiVjJrTzBuTlMyOENsM1R4WHhsblFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTY0MTAwCWZpbGU6a29yZWtpLTAuMjMuMi0xLng4Nl82NC5ycG0JdmVyc2lvbjowLjIzLjIKNGJ2M3BFSlFQK0dCWUF3bk02alkyYThVVFNBUE1uMHIwMU9iYStzOVJhSzlna2s1a3NFMTREYTJLcE0rWXc0NFhJOVJlUEhzZUxrUGZRUHZzc0ZjQ2c9PQo=",
+      "url": "https://github.com/koreki-org/koreki/releases/download/v0.23.2/koreki-0.23.2-1.x86_64.rpm"
+    },
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSVHI4ZEp1cWthSnZDQXJlRFpuM2oydG9NdExobE4vWWxCNmQ2RzE4aVNBbGZFWTdNdXpzZ2ZmNzI3ckJTdlFzcFNvOCtCWC9lZktXbEIzalFBUTJOWEIvbW9XQk5MTEFRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTY0MTQ2CWZpbGU6a29yZWtpXzAuMjMuMl94NjRfZW4tVVMubXNpCXZlcnNpb246MC4yMy4yCmFPWTlOcGhBUkFpakY5MnVabTFyK3N4S094dXVJbXdnQk9STE41MGpMU1dBeHJPVmxjL1hqRE9SM3JRVVd2ZWdmYm5sb0tOd01RTXhnNkVEUlZ6ZEN3PT0K",
+      "url": "https://github.com/koreki-org/koreki/releases/download/v0.23.2/koreki_0.23.2_x64_en-US.msi"
+    },
+    "windows-x86_64-msi": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSVHI4ZEp1cWthSnZDQXJlRFpuM2oydG9NdExobE4vWWxCNmQ2RzE4aVNBbGZFWTdNdXpzZ2ZmNzI3ckJTdlFzcFNvOCtCWC9lZktXbEIzalFBUTJOWEIvbW9XQk5MTEFRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTY0MTQ2CWZpbGU6a29yZWtpXzAuMjMuMl94NjRfZW4tVVMubXNpCXZlcnNpb246MC4yMy4yCmFPWTlOcGhBUkFpakY5MnVabTFyK3N4S094dXVJbXdnQk9STE41MGpMU1dBeHJPVmxjL1hqRE9SM3JRVVd2ZWdmYm5sb0tOd01RTXhnNkVEUlZ6ZEN3PT0K",
+      "url": "https://github.com/koreki-org/koreki/releases/download/v0.23.2/koreki_0.23.2_x64_en-US.msi"
+    },
+    "windows-x86_64-nsis": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSVHI4ZEp1cWthSm93YXBGN2haTEdhSitTRVJ2U0JpbStHQnNhSTFkK0Zpc2RUZjFCTEJKQ0VMb3hmWGF2QTZQbHRCOFJmYmpMWERJdC9SdHZWZWNFZzB1SExmcUNGcGdJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTY0MTQ2CWZpbGU6a29yZWtpXzAuMjMuMl94NjQtc2V0dXAuZXhlCXZlcnNpb246MC4yMy4yClVkcW5CT2JhbTJmRjhhSlIzQW9uam45TktPUmdNdkM2RkZYSW85RDJ4b2ZNeCttRzBVTktpZ0Z5alhjRWFrTGltbEw4djFOVTlBVk5GcUVBLzkxU0R3PT0K",
+      "url": "https://github.com/koreki-org/koreki/releases/download/v0.23.2/koreki_0.23.2_x64-setup.exe"
     }
   }
 }
