@@ -14,7 +14,7 @@ Was das Modell am Ende wirklich bekommt, steht als Abbild unter `tests/fixtures/
 |---|---|---|
 | `core/default/vision/system.md` | Kern | Handschrift und Scans abschreiben, Unsicherheiten markieren |
 | `core/default/vision/user.md` | Kern | Auftrag für eine Seite |
-| `core/default/vision/haelften.md` | Kern | Nur bei Ollama: Die Seite kommt in zwei Hälften (`src/lib/bild-zuschnitt.ts`) |
+| `core/default/vision/haelften.md` | Kern | Nicht bei Mistral: Die Seite kommt in zwei Hälften (`src/lib/bild-zuschnitt.ts`) |
 
 ## 2. Musterlösung einlesen
 

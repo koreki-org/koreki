@@ -1,5 +1,5 @@
 /**
- * Seiten für die Bilderkennung auf Ollama vorbereiten: gerade drehen, große leere
+ * Seiten für die Bilderkennung vorbereiten: gerade drehen, große leere
  * Flächen herausnehmen, in zwei Hälften teilen.
  * ✂️
  *
@@ -8,6 +8,10 @@
  * an, egal wie groß Koreki sie rendert. Die Grenze gilt aber JE BILD: Zwei Hälften
  * in einem Aufruf bringen doppelt so viele Bildpunkte, und wo leere Fläche
  * wegfällt, bleibt mehr davon für die Schrift.
+ *
+ * Auch OpenAI-kompatible Anbieter bekommen Hälften, Mistral nicht: Dort war kein
+ * Vorteil messbar. Lehnt ein Anbieter zwei Bilder ab, liest Koreki die ganze Seite
+ * (`istAnfrageAbgelehnt` in `ai/vision-nachricht.ts`).
  *
  * OBERSTE REGEL: Es verschwindet nie etwas, das Tinte sein könnte. Ein übersehenes
  * Wort wäre schlimmer als eine unscharfe Seite. Deshalb
@@ -23,7 +27,7 @@ import { oeffneBitmap, type BildDaten } from './bild-verkleinern';
 import { logger } from './logger';
 import { toErrorMessage } from './error-message';
 
-/** Bis zu dieser Bildfläche schickt Ollama ein Bild unverkleinert weiter — Teilen brächte nichts. */
+/** Bis zu dieser Bildfläche bleibt ein Bild bei Ollama unverkleinert — Teilen brächte nichts. */
 export const FLAECHE_OHNE_VERLUST = 2_100_000;
 
 /** Breite der verkleinerten Fassung, auf der gerechnet wird. */
@@ -285,12 +289,12 @@ function teile(bitmap: ImageBitmap): BildDaten[] {
 }
 
 /**
- * Eine Seite als ein oder zwei Bilder für Ollama, von oben nach unten.
+ * Eine Seite als ein oder zwei Bilder, von oben nach unten.
  *
  * Unverändert bleiben kleine Bilder (Zeichnungen aus Moodle), Querformate und
  * alles, was ohne Zeichenfläche ankommt (Server, Tests).
  */
-export async function teileSeiteFuerOllama(bild: BildDaten): Promise<BildDaten[]> {
+export async function teileSeite(bild: BildDaten): Promise<BildDaten[]> {
     try {
         const bitmap = await oeffneBitmap(bild);
         if (!bitmap) return [bild];

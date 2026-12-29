@@ -7,19 +7,28 @@ import { istAbrechenbar } from './billing-gate';
 import { logger } from '../logger';
 import { apiClient } from '../api-client';
 import { DEFAULT_OPENAI_COMPATIBLE_MODEL } from './provider-connection';
-import { teileSeiteFuerOllama } from '../bild-zuschnitt';
+import { teileSeite } from '../bild-zuschnitt';
+import { istAnfrageAbgelehnt } from './vision-nachricht';
 
 /**
- * Die Bilder je Seite. Ollama bekommt jede Seite gerade gedreht und in zwei Haelften
- * (`lib/bild-zuschnitt`), alle anderen Anbieter das ganze Bild. Der zweite Versuch
- * einer festgefahrenen Seite liest sie auch bei Ollama ganz: Er soll etwas ANDERES
+ * Liest Mistral diese Seite? Im STANDARD-Betrieb entscheidet der Server: Mit
+ * `isComplex` geht die Bilderkennung dort an den OpenAI-kompatiblen Anbieter, auch wenn
+ * in den Einstellungen Mistral steht (`pages/api/extract-image`).
+ */
+const liestMistral = (settings: AppSettings, direkt: boolean, isComplex = true): boolean =>
+    settings?.provider !== 'ollama' && settings?.provider !== 'openai-compatible' && (direkt || !isComplex);
+
+/**
+ * Die Bilder je Seite: gerade gedreht und in zwei Haelften (`lib/bild-zuschnitt`), ausser
+ * bei Mistral. Dort brachte es nichts, und der OCR-Endpunkt nimmt nur ein Bild.
+ * Der zweite Versuch einer festgefahrenen Seite liest sie ganz: Er soll etwas ANDERES
  * probieren als der erste.
  */
-async function bilderJeSeite(buffers: string[], mimeType: string, settings: AppSettings): Promise<string[][]> {
-    if (settings?.provider !== 'ollama' || settings.visionFehlversuche) return buffers.map(b => [b]);
+async function bilderJeSeite(buffers: string[], mimeType: string, settings: AppSettings, ganz: boolean): Promise<string[][]> {
+    if (ganz || settings?.visionFehlversuche || !mimeType.startsWith('image/')) return buffers.map(b => [b]);
     const seiten: string[][] = [];
     // Nacheinander: Jede Seite belegt beim Zeichnen gut 30 MB.
-    for (const base64 of buffers) seiten.push((await teileSeiteFuerOllama({ base64, mimeType })).map(b => b.base64));
+    for (const base64 of buffers) seiten.push((await teileSeite({ base64, mimeType })).map(b => b.base64));
     return seiten;
 }
 
@@ -50,7 +59,7 @@ export async function performOCRSeiten(
     signal?: AbortSignal
 ): Promise<string[]> {
     const buffers = Array.isArray(bufferOrBuffers) ? bufferOrBuffers : [bufferOrBuffers];
-    const seitenBilder = await bilderJeSeite(buffers, mimeType, settings);
+    const seitenBilder = await bilderJeSeite(buffers, mimeType, settings, liestMistral(settings, appMode === 'PURE', isComplex));
 
     if (appMode === 'PURE') {
         const mistralKey = settings?.mistralKey;
@@ -62,14 +71,12 @@ export async function performOCRSeiten(
             if (!mistralKey) throw new Error("PURE_KEY_MISSING");
         }
 
-        const pageResults = await promisePool(buffers, 1, async (b64, idx) => {
-            if (idx > 0) {
-                await new Promise(r => setTimeout(r, 1000));
-            }
+        const liesSeite = async (bilder: string[]): Promise<string> => {
+            const payload = { seitenBilder: bilder, mimeType, fehlversuche: settings?.visionFehlversuche };
             if (settings?.provider === 'ollama') {
                 const data = await executeOllamaRequest(
                     'vision',
-                    { seitenBilder: seitenBilder[idx], mimeType, fehlversuche: settings?.visionFehlversuche },
+                    payload,
                     settings,
                     signal
                 );
@@ -80,7 +87,7 @@ export async function performOCRSeiten(
                 const model = settings.openaiModel || DEFAULT_OPENAI_COMPATIBLE_MODEL;
                 const data = await executeOpenAIRequest(
                     'vision',
-                    { buffer: b64, mimeType, fehlversuche: settings?.visionFehlversuche },
+                    payload,
                     baseUrl,
                     apiKey,
                     {
@@ -108,11 +115,24 @@ export async function performOCRSeiten(
 
                 const data = await executeMistralRequest(
                     finalAction,
-                    { buffer: b64, mimeType, fehlversuche: settings?.visionFehlversuche },
+                    { buffer: bilder[0], mimeType, fehlversuche: settings?.visionFehlversuche },
                     mistralKey,
                     { isScan, model: settings.model, signal }
                 );
                 return data.text;
+            }
+        };
+
+        const pageResults = await promisePool(seitenBilder, 1, async (bilder, idx) => {
+            if (idx > 0) {
+                await new Promise(r => setTimeout(r, 1000));
+            }
+            try {
+                return await liesSeite(bilder);
+            } catch (error) {
+                if (bilder.length === 1 || !istAnfrageAbgelehnt(error)) throw error;
+                logger.warn('[Bilderkennung] Anbieter lehnt geteilte Seite ab, lese sie ganz');
+                return liesSeite([buffers[idx]]);
             }
         });
 
@@ -137,12 +157,12 @@ export async function performOCRSeiten(
 
         return seiten;
     } else {
-        const res = await apiClient.fetch('/api/extract-image', {
+        const sende = (seiten: string[][]) => apiClient.fetch('/api/extract-image', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 // Ein Eintrag je Seite; eine geteilte Seite ist eine Liste ihrer Haelften.
-                buffers: seitenBilder.map(bilder => (bilder.length === 1 ? bilder[0] : bilder)),
+                buffers: seiten.map(bilder => (bilder.length === 1 ? bilder[0] : bilder)),
                 mimeType,
                 settings,
                 isScan,
@@ -151,7 +171,13 @@ export async function performOCRSeiten(
             }),
             signal
         });
-        const extractData = await res.json();
+        let res = await sende(seitenBilder);
+        let extractData = await res.json();
+        if (!res.ok && extractData.ganzeSeite && seitenBilder.some(bilder => bilder.length > 1)) {
+            logger.warn('[Bilderkennung] Anbieter lehnt geteilte Seiten ab, lese sie ganz');
+            res = await sende(buffers.map(b => [b]));
+            extractData = await res.json();
+        }
         if (!res.ok) throw new Error(extractData.error || 'Fehler bei der OCR-Bilderkennung');
         // Aeltere Server liefern nur den Gesamttext — dann eine einzige "Seite".
         return Array.isArray(extractData.seiten) ? extractData.seiten : [extractData.text];

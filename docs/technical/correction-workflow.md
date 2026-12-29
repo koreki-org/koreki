@@ -174,7 +174,7 @@ Koreki ist für Dokumentenstapel bis **100MB+** ausgelegt, ohne den Server zu fl
 
 ### A) Client-Side Page Chunking
 Große PDFs werden nicht als Ganzes übertragen. Die `extraction-logic.ts` nutzt `pdf.js` im Browser, um jede Seite einzeln zu rendern.
-- Jede Seite wird als separater, kleiner Bild-Chunk (ca. 2-5MB) an die Bridge gesendet. Bei Ollama besteht dieser Chunk aus zwei Hälften derselben Seite, siehe [OCR Integrity Standards §2](./ocr-integrity-standards.md).
+- Jede Seite wird als separater, kleiner Bild-Chunk (ca. 2-5MB) an die Bridge gesendet. Außer bei Mistral besteht dieser Chunk für die Bilderkennung aus zwei Hälften derselben Seite, siehe [OCR Integrity Standards §2](./ocr-integrity-standards.md).
 - **Vorteil**: Die Server-seitige Limitierung von `50MB` (Nginx/API) wird im Normalbetrieb nie erreicht, da die Last pro Seite und nicht pro Gesamtdokument skaliert.
 
 ### B) Sequential Processing & Resilience Layer

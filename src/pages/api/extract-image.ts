@@ -6,6 +6,7 @@ import { anbieterEinstellungenSchema } from '@/lib/ai/settings-schema';
 import { executeMistralRequest } from '@/lib/ai/mistral-provider';
 import { executeOpenAIRequest } from '@/lib/ai/openai-provider';
 import { executeOllamaRequest } from '@/lib/ai/ollama-logic';
+import { istAnfrageAbgelehnt } from '@/lib/ai/vision-nachricht';
 import { checkAiBudget, checkCompliance, checkCreditsAvailable, performBillingAction } from '@/lib/billing';
 import { sanitizeClientAiSettings } from '@/lib/ai/client-settings-gate';
 import { logger } from '@/lib/logger';
@@ -25,8 +26,8 @@ import { toErrorMessage } from '@/lib/error-message';
 
 const extractImageSchema = z.object({
     buffer: z.string().optional(),
-    // Ein Eintrag je Seite. Nur fuer Ollama darf eine Seite aus zwei Haelften
-    // bestehen (`lib/bild-zuschnitt`) — abgerechnet wird trotzdem je Eintrag.
+    // Ein Eintrag je Seite. Eine Seite darf aus zwei Haelften bestehen
+    // (`lib/bild-zuschnitt`) — abgerechnet wird trotzdem je Eintrag.
     buffers: z.array(z.union([z.string(), z.array(z.string()).length(2)])).optional(),
     mimeType: z.string().optional(),
     // Die Bilderkennung braucht ueber die gemeinsame Basis hinaus ihre eigenen
@@ -97,8 +98,10 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
             return res.status(400).json({ error: 'Bilddaten fehlen (buffer oder buffers erforderlich).' });
         }
 
-        if (settings?.provider !== 'ollama' && seiten.some(bilder => bilder.length > 1)) {
-            return res.status(400).json({ error: 'Geteilte Seiten sind nur mit Ollama möglich.' });
+        // Wohin die Bilder gehen. Mistral liest nur ganze Seiten.
+        const useOpenAI = settings?.provider === 'openai-compatible' || isComplex;
+        if (settings?.provider !== 'ollama' && !useOpenAI && seiten.some(bilder => bilder.length > 1)) {
+            return res.status(400).json({ error: 'Mistral liest nur ganze Seiten.', ganzeSeite: true });
         }
 
         const logtoId = requireUserId(req);
@@ -160,7 +163,7 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
             const apiKey = settings?.mistralKey || process.env.MISTRAL_API_KEY;
             if (!apiKey) throw new AIConfigError('Mistral API-Key fehlt.');
 
-            const pageResults = await promisePool(seiten, 1, async ([b]) => {
+            const pageResults = await promisePool(seiten, 1, async ([buffer]) => {
                 // Bewusst festverdrahtet auf den dedizierten OCR-Endpunkt (/v1/ocr).
                 //
                 // Dieser Zweig IST die Schalterstellung "Hohe Genauigkeit aus" und damit
@@ -179,7 +182,7 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
                 const action = 'ocr';
                 const result = await executeMistralRequest(
                     action,
-                    { buffer: b, mimeType },
+                    { buffer, mimeType },
                     apiKey,
                     { isScan, model: settings?.model }
                 );
@@ -193,10 +196,10 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
         const tryOpenAI = async () => {
             const { baseUrl, apiKey, model } = requireOpenAiConnection(settings);
 
-            const pageResults = await promisePool(seiten, 1, async ([b]) => {
+            const pageResults = await promisePool(seiten, 1, async (seitenBilder) => {
                 const result = await executeOpenAIRequest(
                     'vision',
-                    { buffer: b, mimeType, fehlversuche: settings?.visionFehlversuche },
+                    { seitenBilder, mimeType, fehlversuche: settings?.visionFehlversuche },
                     baseUrl,
                     apiKey,
                     { 
@@ -244,7 +247,6 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
         if (settings?.provider === 'ollama') {
             resultData = await tryOllama(settings);
         } else {
-            const useOpenAI = settings?.provider === 'openai-compatible' || isComplex;
             resultData = useOpenAI 
                 ? await tryOpenAI() 
                 : await tryMistral();
@@ -264,6 +266,7 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
     } catch (error) {
         logger.error('[API/extract-image] OCR Error', { endpoint: req.url, message: toErrorMessage(error) });
         const { status, message } = resolveAiHttpError(error, 'Fehler bei der Bilderkennung (OCR).');
-        res.status(status).json({ error: message });
+        // Nimmt der Anbieter nur ein Bild je Anfrage, schickt der Browser die Seite ganz.
+        res.status(status).json({ error: message, ...(istAnfrageAbgelehnt(error) ? { ganzeSeite: true } : {}) });
     }
 }, { isAi: true });

@@ -43,7 +43,7 @@ koreki/
 │   │   ├── ollama-logic.ts     # Ollama Native Bridge (Desktop/Bypass)
 │   │   ├── ai-orchestrator.ts  # Logic Facade (Orchestrator Between Providers)
 │   │   └── ocr-orchestrator.ts # OCR/Vision Orchestration
-│   ├── bild-zuschnitt.ts     # Splits a scanned page into two halves (Ollama only)
+│   ├── bild-zuschnitt.ts     # Splits a scanned page into two halves
 │   ├── grading/              # Deterministic Assessment Engines
 │   │   ├── CalcTrace.ts      # CalcTrace Engine (Calculation Chains)
 │   │   ├── GraphRunner.ts    # PANG Engine (Grading Graphs)

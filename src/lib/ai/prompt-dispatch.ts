@@ -95,7 +95,7 @@ export interface PromptPayload {
     // Bilderkennung
     /** Base64 des Seitenbildes. */
     buffer?: string;
-    /** Nur bei Ollama: eine Seite in mehreren Bildern, von oben nach unten (`lib/bild-zuschnitt`). Hat Vorrang vor `buffer`. */
+    /** Eine Seite in mehreren Bildern, von oben nach unten (`lib/bild-zuschnitt`). Hat Vorrang vor `buffer`. */
     seitenBilder?: string[];
     mimeType?: string;
 

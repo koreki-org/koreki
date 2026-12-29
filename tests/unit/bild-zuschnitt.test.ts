@@ -1,4 +1,4 @@
-import { behalteneStreifen, schieflage, schnittzeile, teileSeiteFuerOllama, tinteJeZeile, type GrauBild } from '../../src/lib/bild-zuschnitt';
+import { behalteneStreifen, schieflage, schnittzeile, teileSeite, tinteJeZeile, type GrauBild } from '../../src/lib/bild-zuschnitt';
 
 /**
  * Seiten für Ollama teilen (29.12.2026). Hintergrund im Kopf von
@@ -130,24 +130,24 @@ describe('Halbieren', () => {
     });
 });
 
-describe('teileSeiteFuerOllama', () => {
+describe('teileSeite', () => {
     const bild = { base64: 'QUJD', mimeType: 'image/png' };
     const setze = (bitmap: unknown) => Object.assign(globalThis, { createImageBitmap: bitmap });
     afterEach(() => { delete (globalThis as { createImageBitmap?: unknown }).createImageBitmap; });
 
     it('gibt das Bild ohne Zeichenfläche (Server, Tests) unverändert zurück', async () => {
-        await expect(teileSeiteFuerOllama(bild)).resolves.toEqual([bild]);
+        await expect(teileSeite(bild)).resolves.toEqual([bild]);
     });
 
     it.each([['kleine Zeichnung', 800, 600], ['Querformat', 3368, 2381]])('teilt nicht: %s', async (_, width, height) => {
         const close = jest.fn();
         setze(async () => ({ width, height, close }));
-        await expect(teileSeiteFuerOllama(bild)).resolves.toEqual([bild]);
+        await expect(teileSeite(bild)).resolves.toEqual([bild]);
         expect(close).toHaveBeenCalled();
     });
 
     it('liest die Seite ganz, wenn das Zeichnen scheitert', async () => {
         setze(async () => { throw new Error('kaputtes Bild'); });
-        await expect(teileSeiteFuerOllama(bild)).resolves.toEqual([bild]);
+        await expect(teileSeite(bild)).resolves.toEqual([bild]);
     });
 });

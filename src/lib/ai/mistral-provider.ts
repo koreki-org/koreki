@@ -9,7 +9,6 @@ import {
     buildCorrectionPrompt, 
     buildCleanAndAnalyzePrompt, 
     buildCleanAndMapPrompt, 
-    buildVisionPrompt,
     buildStudentSimulatorPrompt,
     buildAnonymizePrompt,
     buildSecondOpinionPrompt,
@@ -30,6 +29,7 @@ import { mistralDenktiefe } from './mistral-denkschalter';
 import type { ChatNachricht, ChatAnfrage, ChatAntwort, AntwortFormat, TokenVerbrauch, OcrAntwort } from './chat-types';
 import { pruefeWerkzeugAufruf } from './tool-validation';
 import { ueberDesktopProxy } from './desktop-proxy';
+import { baueVisionNachrichten } from './vision-nachricht';
 import { erfasseAufruf } from './kosten-erfassung';
 import { parseLlmJson } from './llm-json';
 import { istLaengenabbruch, vermerkeAbbruch } from './laengengrenze';
@@ -122,20 +122,7 @@ export async function executeMistralRequest(
 
     // Industrial Single-Pass: Build prompt once and extract options
     if (action === 'vision') {
-        promptObj = buildVisionPrompt();
-        messages = [
-            { role: 'system', content: promptObj.system },
-            {
-                role: 'user',
-                content: [
-                    { type: 'text', text: promptObj.user },
-                    {
-                        type: 'image_url',
-                        image_url: { url: `data:${payload.mimeType || 'image/jpeg'};base64,${payload.buffer}` }
-                    }
-                ]
-            }
-        ];
+        ({ promptObj, messages } = baueVisionNachrichten(payload));
     } else {
         promptObj = buildPromptForAction(action, payload, {
             model,

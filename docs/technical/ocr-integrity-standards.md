@@ -41,7 +41,7 @@ graph TD
 Koreki implementiert eine strikte architektonische Barriere im `mistral-provider.ts` Base-Layer. Dies stellt sicher, dass aktionsspezifische Fähigkeiten (z. B. `vision` oder `ocr`) immer das physisch notwendige KI-Modell (z. B. "Mistral Large" für Vision) erzwingen, selbst wenn der Nutzer global ein anderes Modell (z. B. "Mistral Small" für günstige Textkorrektur) eingestellt hat.
 Dies schützt die Orchestrator-Schicht vor ungültigen Modell-zu-Fähigkeit Mappings.
 
-### Seite in zwei Hälften (nur Ollama, seit 29.12.2026)
+### Seite in zwei Hälften (außer Mistral, seit 29.12.2026)
 Ollama begrenzt seit 0.40.25 die Auflösung **je Bild**. Damit Handschrift schärfer beim Modell ankommt, bereitet der Browser jede Seite vor (`src/lib/bild-zuschnitt.ts`):
 
 ```mermaid
@@ -53,9 +53,10 @@ graph LR
 ```
 
 * **Es darf keine Schrift verschwinden:** Seitlich wird nie geschnitten, beim Drehen wächst die Fläche mit. Ein Streifen entfällt nur, wenn er bis an die Blattkante leer ist; schon ein einzelner senkrechter Strich hält ihn. Karolinien zählen nicht als Schrift.
-* **Ganz bleiben:** kleine Bilder, Querformate, der zweite Versuch einer festgefahrenen Seite, alle anderen Anbieter und jede Seite, bei der die Zerlegung fehlschlägt.
+* **Ganz bleiben:** kleine Bilder, Querformate, PDF-Daten, der zweite Versuch einer festgefahrenen Seite und jede Seite, bei der die Zerlegung fehlschlägt. Lehnt ein Anbieter zwei Bilder ab, liest Koreki die Seite ebenfalls ganz.
+* **Mistral** liest immer ganze Seiten.
 * **Nur für das Modell:** Prüfansicht, Schwärzung und Export arbeiten weiter mit der ganzen Seite. Geteilt wird das bereits geschwärzte Bild.
-* **Grenzen:** Sehr blasse Schrift auf einer sonst leeren Fläche kann als leer gelten. Handyfotos und Seiten mit Zeichnungen sind nicht gemessen.
+* **Grenzen:** Sehr blasse Schrift auf einer sonst leeren Fläche kann als leer gelten. Handyfotos und Seiten mit Zeichnungen sind nicht gemessen, ebenso Mittwald mit geteilten Seiten.
 
 ### System Role Split
 Ein kritischer Teil der Architektur ist die Trennung der Nachrichten-Rollen. Flaggschiff-Modelle wie Mistral Large folgen Instruktionen signifikant besser, wenn diese in einer dedizierten `system`-Rolle gesendet werden.

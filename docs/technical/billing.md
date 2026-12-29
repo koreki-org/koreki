@@ -24,7 +24,7 @@ Credits dienen der einfachen Abstraktion für Endnutzer. Abrechnungsbasis ist di
 
 ### A) Workflow-Kosten
 
-Abgerechnet wird **je Aufruf**, nicht je erzeugtem Teilergebnis. Ein Korrekturlauf kostet `pageCount` Credits, also 1 Credit je Seite (`src/hooks/file-processor/useCorrectionRun.ts`, `src/pages/api/billing/pure-deduct.ts`). Eine vorgeschaltete Bilderkennung wird als eigener Aufruf abgerechnet. Liest Ollama eine Seite in zwei Hälften, bleibt das **eine** Seite (`src/pages/api/extract-image.ts`).
+Abgerechnet wird **je Aufruf**, nicht je erzeugtem Teilergebnis. Ein Korrekturlauf kostet `pageCount` Credits, also 1 Credit je Seite (`src/hooks/file-processor/useCorrectionRun.ts`, `src/pages/api/billing/pure-deduct.ts`). Eine vorgeschaltete Bilderkennung wird als eigener Aufruf abgerechnet. Eine Seite, die Koreki in zwei Hälften lesen lässt, bleibt **eine** Seite (`src/pages/api/extract-image.ts`).
 
 Die Voranzeige in der Oberfläche schätzt entsprechend: 1 Credit je Seite für digitale Abgaben, 2 für eingescannte, weil dort die Bilderkennung hinzukommt (`estimatedCredits` in `src/hooks/file-processor/useBatchActions.ts`).
 

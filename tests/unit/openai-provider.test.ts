@@ -123,6 +123,17 @@ describe('OpenAI Provider (Bridge) - Unit Tests', () => {
             expect(res.status).toBe('done');
         });
 
+        /** 29.12.2026: Eine Seite in zwei Haelften (`lib/bild-zuschnitt`) — ein Aufruf, mit Hinweis. */
+        it('schickt beide Haelften einer Seite in einem Aufruf', async () => {
+            mockFetchWithRetry.mockResolvedValueOnce({ ok: true, json: async () => ({ choices: [{ message: { content: 'Text' } }] }) });
+
+            await executeOpenAIRequest('vision', { seitenBilder: ['A', 'B'], mimeType: 'image/png' }, URL, API_KEY, { model: MODEL });
+
+            const [text, ...bilder] = JSON.parse(mockFetchWithRetry.mock.calls.at(-1)![1].body).messages[1].content;
+            expect(text.text).toContain('zwei Bilder');
+            expect(bilder.map((b: { image_url: { url: string } }) => b.image_url.url)).toEqual(['data:image/jpeg;base64,A', 'data:image/jpeg;base64,B']);
+        });
+
         it('should auto-repair truncated JSON caused by max_tokens limits', async () => {
             mockFetchWithRetry.mockResolvedValueOnce({
                 ok: true,

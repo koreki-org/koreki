@@ -3,7 +3,6 @@ import {
     buildCorrectionPrompt, 
     buildCleanAndAnalyzePrompt, 
     buildCleanAndMapPrompt, 
-    buildVisionPrompt,
     buildStudentSimulatorPrompt,
     buildAnonymizePrompt,
     buildSecondOpinionPrompt,
@@ -38,6 +37,7 @@ import { erfasseAufruf } from './kosten-erfassung';
 const istLeer = (wert: string | null | undefined): boolean =>
     wert === null || wert === undefined || wert === '';
 import { ueberDesktopProxy } from './desktop-proxy';
+import { baueVisionNachrichten } from './vision-nachricht';
 import type { GradingMemoryCase, CustomSkillDefinition } from '@/types';
 import type { PromptLibraryEntry } from './prompt-library';
 
@@ -90,20 +90,7 @@ export async function executeOpenAIRequest(
     let messages: ChatNachricht[] = [];
 
     if (action === 'vision') {
-        promptObj = buildVisionPrompt();
-        messages = [
-            { role: 'system', content: promptObj.system },
-            {
-                role: 'user',
-                content: [
-                    { type: 'text', text: promptObj.user },
-                    {
-                        type: 'image_url',
-                        image_url: { url: `data:${payload.mimeType || 'image/jpeg'};base64,${payload.buffer}` }
-                    }
-                ]
-            }
-        ];
+        ({ promptObj, messages } = baueVisionNachrichten(payload));
     } else {
         promptObj = buildPromptForAction(action, payload, {
             model: targetModel,

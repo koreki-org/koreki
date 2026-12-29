@@ -2,6 +2,7 @@ import extractImageHandler from '../../src/pages/api/extract-image';
 import { executeMistralRequest } from '../../src/lib/ai/mistral-provider';
 import { executeOpenAIRequest } from '../../src/lib/ai/openai-provider';
 import { executeOllamaRequest } from '../../src/lib/ai/ollama-logic';
+import { AIProviderError } from '../../src/lib/ai/provider-error';
 import { performBillingAction } from '../../src/lib/billing';
 import { isLocalInstance } from '../../src/lib/env-context';
 import { MISTRAL_OCR_MODEL } from '../../src/lib/ai/constants';
@@ -164,8 +165,31 @@ describe('extract-image: Anbieter-Weiche der Bilderkennung (SaaS)', () => {
         expect((performBillingAction as jest.Mock).mock.calls[0][0].creditCost).toBe(2);
     });
 
-    it.each([['mistral', [['oben', 'unten']]], ['ollama', [['1', '2', '3']]]])('weist unzulaessig geteilte Seiten ab (%s)', async (anbieter, buffers) => {
-        await run({ ...baseBody(false, anbieter), buffers });
+    it('reicht beide Haelften auch an den OpenAI-kompatiblen Anbieter', async () => {
+        await run({ ...baseBody(true, 'mistral'), buffers: [['oben', 'unten']] });
+
+        expect((executeOpenAIRequest as jest.Mock).mock.calls.map(c => c[1].seitenBilder)).toEqual([['oben', 'unten']]);
+        expect((performBillingAction as jest.Mock).mock.calls[0][0].creditCost).toBe(1);
+    });
+
+    it('verlangt die ganze Seite, wenn der Anbieter die Anfrage ablehnt, und rechnet nichts ab', async () => {
+        (executeOpenAIRequest as jest.Mock).mockRejectedValueOnce(new AIProviderError('KI', 400));
+        await run({ ...baseBody(true, 'mistral'), buffers: [['oben', 'unten']] });
+
+        expect((res.json as jest.Mock).mock.calls[0][0].ganzeSeite).toBe(true);
+        expect(performBillingAction).not.toHaveBeenCalled();
+    });
+
+    it('verlangt fuer Mistral OCR die ganze Seite', async () => {
+        await run({ ...baseBody(false, 'mistral'), buffers: [['oben', 'unten']] });
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect((res.json as jest.Mock).mock.calls[0][0].ganzeSeite).toBe(true);
+        expect(executeMistralRequest).not.toHaveBeenCalled();
+    });
+
+    it('weist eine Seite aus drei Teilen ab', async () => {
+        await run({ ...baseBody(false, 'ollama'), buffers: [['1', '2', '3']] });
 
         expect(res.status).toHaveBeenCalledWith(400);
         expect(executeMistralRequest).not.toHaveBeenCalled();
