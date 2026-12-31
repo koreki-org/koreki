@@ -31,6 +31,14 @@ import { mitFestenImErgebnis, ohneFeste } from '@/lib/moodle/moodle-feste-aufgab
  * einer Datei lagen.
  */
 
+/** Gemeinsame Vorbedingung jedes Korrekturlaufs; sagt der Lehrkraft, was fehlt. */
+export function darfKorrigieren(aiStatus: AiStatus | null | undefined, modelSolution: string): boolean {
+    if (aiStatus?.correctionBrakeActive) meldeHinweis(aiStatus.message || 'Die KI-Korrektur ist derzeit gesperrt.');
+    else if (!modelSolution) meldeHinweis("Bitte zuerst Musterlösung hochladen.");
+    else return true;
+    return false;
+}
+
 export interface UseCorrectionRunParams {
     setBatchFiles: React.Dispatch<React.SetStateAction<BatchFile[]>>;
     setCurrentProcessingIndex: React.Dispatch<React.SetStateAction<number>>;
@@ -172,7 +180,7 @@ export function useCorrectionRun({
             // abgeschlossen ist — automatisch, nicht auf Knopfdruck.
             if (data && Array.isArray(data.tasks)) {
                 useBatchStore.getState().protokollAnhaengen(
-                    erzeugeBewertungsEintraege(i + 1, data.tasks, settings, duration)
+                    erzeugeBewertungsEintraege(i + 1, data.tasks, settings, duration, currentFile.gelesenMit)
                 );
             }
             // Neue Ergebnisse, alte Bestaetigung ungueltig: die Lehrkraft hat
@@ -209,9 +217,8 @@ export function useCorrectionRun({
     const processBatch = useCallback(async (aiStatus: AiStatus | null) => {
         // INDUSTRIAL FIX: Get FRESH state to prevent closure staleness on auto-start
         const freshFiles = useBatchStore.getState().batchFiles;
-        
-        if (aiStatus?.correctionBrakeActive) return meldeHinweis(aiStatus.message || 'Die KI-Korrektur ist derzeit gesperrt.');
-        if (!modelSolution) return meldeHinweis("Bitte zuerst Musterlösung hochladen.");
+
+        if (!darfKorrigieren(aiStatus, modelSolution)) return;
         setIsLoadingBatch(true);
 
         const controller = new AbortController();
@@ -244,9 +251,8 @@ export function useCorrectionRun({
     }, [internalCorrectionPipeline, setIsLoadingBatch, setCurrentProcessingIndex, modelSolution]);
 
     const processSingleFile = useCallback(async (i: number, aiStatus?: AiStatus | null) => {
-        if (aiStatus?.correctionBrakeActive) return meldeHinweis(aiStatus.message || 'Die KI-Korrektur ist derzeit gesperrt.');
-        if (!modelSolution) return meldeHinweis("Bitte zuerst Musterlösung hochladen.");
-        
+        if (!darfKorrigieren(aiStatus, modelSolution)) return;
+
         setIsLoadingBatch(true);
         const controller = new AbortController();
         useBatchStore.getState().registerBatchController(controller);

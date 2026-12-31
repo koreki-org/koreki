@@ -1,12 +1,12 @@
 import { useCallback } from 'react';
-import type { BatchFile, Task, AppSettings, User } from '@/types';
-import { performAIRequest } from '@/lib/ai/ai-orchestrator';
+import type { BatchFile, AppSettings, User, AiStatus, GeleseneArbeit } from '@/types';
 import { alsAnfrageModus } from '@/lib/ai/app-mode';
-import { extractTextFromFile } from '@/lib/file-utils';
 import { erkenneArbeit } from '@/lib/ai/bilderkennung-arbeit';
-import { promisePool } from '@/lib/ai/promise-pool';
+import { eigenesLesemodell, wechseltModell } from '@/lib/ai/lesemodell';
+import { meldeHinweis } from '@/lib/notify';
+import { laufeStapel, type StapelSchritte } from './stapel-lauf';
+import { darfKorrigieren } from './useCorrectionRun';
 import { toErrorMessage, isAbortError, isRateLimitError } from '@/lib/error-message';
-import { logger } from '@/lib/logger';
 import { useBatchStore } from '@/hooks/store/useBatchStore';
 
 /**
@@ -42,10 +42,9 @@ export interface UseOcrActionsParams {
     setBatchFiles: React.Dispatch<React.SetStateAction<BatchFile[]>>;
     setCurrentProcessingIndex: React.Dispatch<React.SetStateAction<number>>;
     setIsLoadingBatch: React.Dispatch<React.SetStateAction<boolean>>;
-    setUserData: React.Dispatch<React.SetStateAction<User | null>>;
     userData: User | null;
     settings: AppSettings;
-    tasksLayout: Task[];
+    modelSolution: string;
     ocrStrategy?: string;
     /** Ordnet den erkannten Text den Aufgaben zu — geteilt mit der Erstverarbeitung. */
     internalProcessMapping: (
@@ -56,82 +55,83 @@ export interface UseOcrActionsParams {
         sourceMetadata?: Partial<BatchFile>,
         signal?: AbortSignal
     ) => Promise<void>;
+    /** Bewertet eine Arbeit — nur fuer den Ablauf „Automatisch“ (`useCorrectionRun`). */
+    internalCorrectionPipeline: (i: number, arbeiten?: BatchFile[], force?: boolean, signal?: AbortSignal) => Promise<void>;
 }
 
 export function useOcrActions({
     setBatchFiles,
     setCurrentProcessingIndex,
     setIsLoadingBatch,
-    setUserData,
     userData,
     settings,
-    tasksLayout,
+    modelSolution,
     ocrStrategy,
-    internalProcessMapping
+    internalProcessMapping,
+    internalCorrectionPipeline
 }: UseOcrActionsParams) {
-    const handleExtractOCR = useCallback(async (currentBatch: BatchFile[]) => {
+    const lies = useCallback(async (arbeit: BatchFile, signal: AbortSignal): Promise<GeleseneArbeit> => {
+        // Geschwaerzte Seiten vor der Datei; fehlt beides, eine klare Meldung (`bilderkennung-arbeit`).
+        const ocrRes = await erkenneArbeit(arbeit, {
+            appMode: alsAnfrageModus(userData?.appMode),
+            settings,
+            isComplex: ocrStrategy === 'handwriting',
+            signal
+        });
+        return {
+            text: ocrRes.text,
+            pageCount: ocrRes.pageCount || arbeit.pageCount || 1,
+            angaben: {
+                previewDataUrls: ocrRes.previewDataUrls || arbeit.previewDataUrls,
+                seitenTexte: ocrRes.seitenTexte,
+                unvollstaendigeSeiten: ocrRes.unvollstaendigeSeiten,
+                gelesenMit: eigenesLesemodell(settings)
+            }
+        };
+    }, [userData, settings, ocrStrategy]);
+
+    const ordneZu = useCallback((i: number, { text, pageCount, angaben }: GeleseneArbeit, signal: AbortSignal) =>
+        internalProcessMapping(i, text, pageCount, 2 /* Faktor der Bilderkennung */, { ...angaben, gelesen: undefined }, signal),
+    [internalProcessMapping]);
+
+    const starteStapel = useCallback(async (arbeiten: BatchFile[], korrigiere?: StapelSchritte['korrigiere']) => {
         setIsLoadingBatch(true);
         const controller = new AbortController();
         useBatchStore.getState().registerBatchController(controller);
-        const signal = controller.signal;
-        const { starteLauf, blattFertig, beendeLauf } = useBatchStore.getState();
-        starteLauf('texterkennung', currentBatch.filter(f => f.selected && !f.ocrDone).length);
+        const aendere = (i: number, felder: Partial<BatchFile>) =>
+            setBatchFiles((prev: BatchFile[]) => prev.map((f, n) => (n === i ? { ...f, ...felder } : f)));
 
         try {
-            for (let i = 0; i < currentBatch.length; i++) {
-                if (signal.aborted) break;
-                if (currentBatch[i].selected && !currentBatch[i].ocrDone) {
-                    setCurrentProcessingIndex(i);
-                    const start = performance.now();
-                    try {
-                        // Geschwaerzte Seiten vor der Datei; fehlt beides, eine klare Meldung (`bilderkennung-arbeit`).
-                        const ocrRes = await erkenneArbeit(currentBatch[i], {
-                            appMode: alsAnfrageModus(userData?.appMode),
-                            settings,
-                            isComplex: ocrStrategy === 'handwriting',
-                            signal
-                        });
-
-                        if (signal.aborted) break;
-
-                        // 🏗️ Step 2: Unified Mapping & State Update
-                        await internalProcessMapping(
-                            i, 
-                            ocrRes.text, 
-                            ocrRes.pageCount || currentBatch[i].pageCount || 1, 
-                            2, // Multiplier for OCR
-                            { previewDataUrls: ocrRes.previewDataUrls || currentBatch[i].previewDataUrls, seitenTexte: ocrRes.seitenTexte, unvollstaendigeSeiten: ocrRes.unvollstaendigeSeiten },
-                            signal
-                        );
-                        if (signal.aborted) break;
-                        blattFertig(performance.now() - start);
-                    } catch (err) {
-                        if (isAbortError(err) || signal.aborted) {
-                            console.log("OCR aborted by user");
-                            break;
-                        }
-                        setBatchFiles((prev: BatchFile[]) => {
-                            const next = [...prev];
-                            next[i] = { ...next[i], status: 'error', error: alsBlattFehler(err) };
-                            return next;
-                        });
-                        blattFertig();
-                    }
-                }
+            const wartend = await laufeStapel(arbeiten, {
+                lies,
+                merke: (i, gelesen) => aendere(i, { gelesen }),
+                ordneZu,
+                melde: (i, err) => aendere(i, { status: 'error', error: alsBlattFehler(err) }),
+                zeige: setCurrentProcessingIndex,
+                korrigiere
+            }, { erstAlleLesen: wechseltModell(settings), signal: controller.signal });
+            if (wartend > 0) {
+                meldeHinweis(`${wartend === 1 ? 'Eine Arbeit wartet' : `${wartend} Arbeiten warten`} auf dich: Dort fehlt vermutlich Text. Öffne sie, ergänze ihn und starte die Korrektur noch einmal.`);
             }
         } finally {
             setIsLoadingBatch(false);
             setCurrentProcessingIndex(-1);
-            beendeLauf();
+            useBatchStore.getState().beendeLauf();
             useBatchStore.getState().clearBatchController();
         }
-    }, [userData, settings, tasksLayout, setUserData, setBatchFiles, setCurrentProcessingIndex, setIsLoadingBatch, ocrStrategy, internalProcessMapping]);
+    }, [lies, ordneZu, settings, setBatchFiles, setCurrentProcessingIndex, setIsLoadingBatch]);
 
-    /**
-     * INDUSTRIAL CORRECTION ENGINE (Single Item)
-     * 🏗️ Handles the correction of a single student file.
-     */
+    const handleExtractOCR = useCallback((currentBatch: BatchFile[]) => starteStapel(currentBatch), [starteStapel]);
 
+    /** Ablauf „Automatisch“: lesen, zuordnen und korrigieren in einem Durchgang. */
+    const processAutomatisch = useCallback(async (aiStatus: AiStatus | null) => {
+        if (!darfKorrigieren(aiStatus, modelSolution)) return;
+        if (aiStatus?.ocrBrakeActive) return meldeHinweis(aiStatus.message || 'Die Bilderkennung ist derzeit gesperrt.');
+        // Frisch aus dem Speicher: Nach „Erneut korrigieren“ ist der Stand im Abschluss veraltet.
+        await starteStapel(useBatchStore.getState().batchFiles, (i, signal) => internalCorrectionPipeline(i, undefined, false, signal));
+    }, [starteStapel, internalCorrectionPipeline, modelSolution]);
+
+    /** Eine einzelne Arbeit (neu) erkennen. */
     const processSingleOCR = useCallback(async (i: number) => {
         const freshFiles = useBatchStore.getState().batchFiles;
         const currentFile = freshFiles[i];
@@ -153,6 +153,7 @@ export function useOcrActions({
                 next[i] = { 
                     ...next[i], 
                     ocrDone: false,
+                    gelesen: undefined,
                     status: 'pending',
                     result: null,
                     grade: undefined,
@@ -161,24 +162,9 @@ export function useOcrActions({
                 return next;
             });
 
-            const ocrRes = await erkenneArbeit(currentFile, {
-                appMode: alsAnfrageModus(userData?.appMode),
-                settings,
-                isComplex: ocrStrategy === 'handwriting',
-                signal
-            });
-
+            const gelesen = await lies(currentFile, signal);
             if (signal.aborted) return;
-
-            // 🏗️ Step 2: Unified Mapping & State Update
-            await internalProcessMapping(
-                i, 
-                ocrRes.text, 
-                ocrRes.pageCount || currentFile.pageCount || 1, 
-                2, // Multiplier for OCR
-                { previewDataUrls: ocrRes.previewDataUrls || currentFile.previewDataUrls, seitenTexte: ocrRes.seitenTexte, unvollstaendigeSeiten: ocrRes.unvollstaendigeSeiten },
-                signal
-            );
+            await ordneZu(i, gelesen, signal);
         } catch (err) {
             if (isAbortError(err) || signal.aborted) {
                 console.log(`OCR of file ${i} aborted by user`);
@@ -200,7 +186,7 @@ export function useOcrActions({
             useBatchStore.getState().beendeLauf();
             useBatchStore.getState().clearBatchController();
         }
-    }, [userData, settings, tasksLayout, setUserData, setBatchFiles, setCurrentProcessingIndex, setIsLoadingBatch, ocrStrategy, internalProcessMapping]);
+    }, [lies, ordneZu, setBatchFiles, setCurrentProcessingIndex, setIsLoadingBatch]);
 
-    return { handleExtractOCR, processSingleOCR };
+    return { handleExtractOCR, processAutomatisch, processSingleOCR };
 }

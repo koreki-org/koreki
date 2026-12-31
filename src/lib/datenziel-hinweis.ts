@@ -1,4 +1,5 @@
 import { rechenzentrumFuer, voreinstellungDerVerbindung } from './ai/anbieter-voreinstellungen';
+import { eigenesLesemodell } from './ai/lesemodell';
 import type { AppSettings } from '../types';
 
 /**
@@ -25,22 +26,27 @@ import type { AppSettings } from '../types';
 const VORSPANN = 'Ich bestätige, dass ich die oben hochgeladenen Dokumente anonymisiert habe.';
 
 /** Wohin eine Adresse zeigt; eine leere Adresse ist der Server-Vorgabewert Mittwald. */
-function empfaengerSatz(openaiUrl: string | undefined, openaiModel: string | undefined): string | undefined {
+function empfaengerSatz(openaiUrl: string | undefined, openaiModel: string | undefined, lesemodell: string | undefined): string | undefined {
     const anbieter = voreinstellungDerVerbindung(openaiUrl);
     if (!anbieter) return undefined;
     const satz = `Mir ist bekannt, dass die Daten zur Verarbeitung an die KI-Schnittstelle übertragen werden, die ${anbieter.empfaenger} betreibt.`;
     const rechenzentrum = rechenzentrumFuer(anbieter, openaiModel);
+    // Ein eigenes Lesemodell kann woanders laufen als das der Korrektur — dann beide nennen.
+    const beimLesen = lesemodell && rechenzentrumFuer(anbieter, lesemodell);
+    if (beimLesen && beimLesen !== rechenzentrum) {
+        return [satz, rechenzentrum && `Korrektur: ${rechenzentrum}`, `Bilderkennung: ${beimLesen}`].filter(Boolean).join(' ');
+    }
     return rechenzentrum ? `${satz} ${rechenzentrum}` : satz;
 }
 
-export function datenzielBestaetigung(settings?: Pick<AppSettings, 'provider' | 'openaiUrl' | 'openaiModel'>): string {
+export function datenzielBestaetigung(settings?: Pick<AppSettings, 'provider' | 'openaiUrl' | 'openaiModel' | 'openaiLesemodell'>): string {
     if (settings?.provider === 'ollama') {
         return `${VORSPANN} Da Sie eine lokale KI-Instanz (Ollama) nutzen, verbleiben Ihre Daten vollständig innerhalb Ihrer Infrastruktur.`;
     }
     if (settings?.provider === 'mistral') {
         return `${VORSPANN} Mir ist bekannt, dass die Daten zur Verarbeitung an die europäische KI-Schnittstelle von Mistral AI (Paris, Frankreich) übertragen werden.`;
     }
-    const empfaenger = settings?.provider === 'openai-compatible' ? empfaengerSatz(settings.openaiUrl, settings.openaiModel) : undefined;
+    const empfaenger = settings?.provider === 'openai-compatible' ? empfaengerSatz(settings.openaiUrl, settings.openaiModel, eigenesLesemodell(settings)) : undefined;
     if (empfaenger) return `${VORSPANN} ${empfaenger}`;
     return `${VORSPANN} Mir ist bekannt, dass die Daten an eine KI-Schnittstelle innerhalb der Europäischen Union übertragen werden.`;
 }

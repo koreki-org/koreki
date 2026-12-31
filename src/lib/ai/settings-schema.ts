@@ -23,9 +23,11 @@ export const anbieterEinstellungenSchema = z.object({
     openaiUrl: z.string().optional(),
     openaiKey: z.string().optional(),
     openaiModel: z.string().optional(),
+    openaiLesemodell: z.string().optional(),
     model: z.string().optional(),
     ollamaUrl: z.string().optional(),
     ollamaModel: z.string().optional(),
+    ollamaLesemodell: z.string().optional(),
     ollamaNumCtx: z.number().optional(),
     /**
      * Der Denkschritt aus dem KI-Intelligenz-Modal. Steht hier, weil `denktBeiAktion`

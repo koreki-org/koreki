@@ -136,11 +136,11 @@ export const UnifiedAiConfig: React.FC<UnifiedAiConfigProps> = ({ settings, onSa
                 )}
 
                 {settings.provider === 'ollama' && (
-                    <OllamaConfig settings={settings} onSave={updateSettings} />
+                    <OllamaConfig settings={settings} onSave={updateSettings} mitLesemodell={mode === 'ADMIN'} />
                 )}
 
                 {settings.provider === 'openai-compatible' && (
-                    <OpenAICompatibleConfig settings={settings} onSave={updateSettings} appMode={appMode} />
+                    <OpenAICompatibleConfig settings={settings} onSave={updateSettings} appMode={appMode} mitLesemodell={mode === 'ADMIN'} />
                 )}
             </div>
         </div>

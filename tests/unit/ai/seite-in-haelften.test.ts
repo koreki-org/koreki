@@ -60,6 +60,13 @@ describe('Seite in Hälften', () => {
         expect((executeOpenAIRequest as jest.Mock).mock.calls.map(c => c[1].seitenBilder)).toEqual([['S1-oben', 'S1-unten']]);
     });
 
+    it('nimmt auf dem direkten Weg das eigene Lesemodell', async () => {
+        await lies('PURE', { provider: 'ollama', ollamaModel: 'korrektur', ollamaLesemodell: 'leser' });
+        expect((executeOllamaRequest as jest.Mock).mock.calls[0][2].ollamaModel).toBe('leser');
+        await lies('PURE', { provider: 'openai-compatible', openaiKey: 'k', openaiUrl: 'http://localhost', openaiModel: 'korrektur', openaiLesemodell: 'leser' });
+        expect((executeOpenAIRequest as jest.Mock).mock.calls[0][4].model).toBe('leser');
+    });
+
     it.each([true, false])('schickt Mistral direkt die ganze Seite (isComplex %s)', async isComplex => {
         await lies('PURE', { provider: 'mistral', mistralKey: 'k' }, ['S1'], isComplex);
         expect(teileSeite).not.toHaveBeenCalled();

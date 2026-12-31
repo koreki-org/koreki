@@ -91,7 +91,7 @@ const BatchProcessor: React.FC<BatchProcessorProps> = ({
         onResetResults
     );
 
-    const { expandedIdx, setExpandedIdx, showScan, setShowScan, showConfirm, setShowConfirm, mobileViewMode, setMobileViewMode, activeGroupName, setActiveGroupName, ocrStrategy, setOcrStrategy, showAnalytics, setShowAnalytics, showDigitalSlips, setShowDigitalSlips } = state;
+    const { expandedIdx, setExpandedIdx, zeigtScan, schalteScan, showConfirm, setShowConfirm, mobileViewMode, setMobileViewMode, activeGroupName, setActiveGroupName, ocrStrategy, setOcrStrategy, showAnalytics, setShowAnalytics, showDigitalSlips, setShowDigitalSlips } = state;
     const { totalPendingCredits, totalPossibleCredits, ocrCreditsRequired, pendingCount, totalCount, hasFinishedFiles, unredactedScansCount } = metrics;
     const { groupedTasks, groupNames, CONFIRM_TEXT } = logic;
     const { handleConfirmAction, handleReviewPointChange, handleReviewFeedbackChange, handleReviewPointAndFeedbackChange, getPreviewUrl } = handlers;
@@ -126,8 +126,8 @@ const BatchProcessor: React.FC<BatchProcessorProps> = ({
             onRedact={onRedact}
             onUpdateText={onUpdateText}
             previewUrl={getPreviewUrl(idx, item)}
-            showScan={showScan[idx] || false}
-            onToggleScan={(i) => setShowScan(prev => ({ ...prev, [i]: !prev[i] }))}
+            showScan={zeigtScan(idx, item)}
+            onToggleScan={schalteScan}
             mobileViewMode={mobileViewMode}
             onSetMobileViewMode={setMobileViewMode}
             tasksLayout={tasksLayout}

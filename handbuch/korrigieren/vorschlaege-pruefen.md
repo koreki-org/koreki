@@ -10,7 +10,7 @@ Jede Arbeit beginnt bei der ersten Aufgabe. Willst du lieber aufgabenweise prüf
 
 ## So gehst du vor
 
-1. **Zuerst den gelesenen Text prüfen.** Stimmt er mit dem Original überein? Fehlt eine Skizze, eine Randnotiz, eine Seite? Solche Teile bewertest du von Hand.
+1. **Zuerst den gelesenen Text prüfen.** Stimmt er mit dem Original überein? Fehlt eine Skizze, eine Randnotiz, eine Seite? Solche Teile bewertest du von Hand. Im Ablauf [Automatisch](/korrigieren/ablauf#automatisch) hat den Text vorher noch niemand gesehen. Vergleiche dort jede Aufgabe mit der Handschrift links.
 2. **Punkte an der Arbeit prüfen, nicht am Feedbacktext.** Punkte und Feedback stammen aus demselben Durchlauf. Ein überzeugender Text bestätigt die Punkte nicht.
 3. **Deine Einschätzung gilt.** Ändere die Punkte direkt in Koreki, damit Export und Feedback stimmen.
 4. **Feedback vor der Weitergabe lesen.** Streich alles, was du nicht selbst unterschreiben würdest.

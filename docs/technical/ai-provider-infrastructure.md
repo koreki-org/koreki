@@ -40,6 +40,18 @@ Die Konfigurationsoberfläche passt sich dynamisch dem Deployment-Tier an:
 
 ---
 
+### Eigenes Modell für die Bilderkennung (seit 31.12.2026)
+`ollamaLesemodell` und `openaiLesemodell` wählen ein zweites Modell desselben Anbieters, das nur die Bilder abschreibt. Leer heißt: dasselbe Modell wie für die Korrektur. Die eine Stelle dafür ist `src/lib/ai/lesemodell.ts`; `einstellungenZumLesen` setzt das Modell für den Bild-Aufruf um, im Browser (`ocr-orchestrator.ts`) wie auf dem Server (`api/extract-image.ts`, nach dem Gate).
+
+* **Nur derselbe Anbieter:** Ein zweiter hieße zwei Zugänge, zwei Empfänger und zwei Bestätigungen.
+* **Zuordnung bleibt beim Korrekturmodell:** Sie ist Textarbeit.
+* **Gate:** Wo die Schule das Modell vorgibt, gilt das auch hier (`MODELL_FELDER` in `client-settings-gate.ts`).
+* **Vorrang:** Ein fest hinterlegtes Lesemodell (DeepSeek bei DeutschlandGPT liest mit Qwen 3.8) bleibt; solche Modelle stehen nicht zur Auswahl.
+* **Nachvollziehbar:** Das Lesemodell steht im KI-Protokoll der Arbeit.
+* **Offen:** Ob zwei Modelle zugleich in den Grafikspeicher passen, entscheidet Ollama. Passen sie nicht, lädt es einmal je Stapel um.
+
+---
+
 ## 3. Community Mode & Multi-User Isolation 👥🛡️
 
 In der **Community Edition** kann die KI-Infrastruktur auf zwei Ebenen konfiguriert werden:

@@ -6,7 +6,9 @@ import { schaetzeRestzeit, formatiereRestzeit, type LaufArt } from '@/lib/restze
 
 const BEZEICHNUNG: Record<LaufArt, string> = {
     texterkennung: 'Texterkennung',
+    zuordnung: 'Zuordnung zu den Aufgaben',
     korrektur: 'Korrektur',
+    automatisch: 'Bilderkennung und Korrektur',
 };
 
 /**

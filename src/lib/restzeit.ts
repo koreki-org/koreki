@@ -14,7 +14,11 @@
  * vom 23.10.2026).
  */
 
-export type LaufArt = 'texterkennung' | 'korrektur';
+/**
+ * `zuordnung`: der zweite Durchgang, wenn ein eigenes Modell zuerst alle Arbeiten liest.
+ * `automatisch`: lesen und korrigieren in einem Durchgang.
+ */
+export type LaufArt = 'texterkennung' | 'zuordnung' | 'korrektur' | 'automatisch';
 
 export interface LaufFortschritt {
     art: LaufArt;

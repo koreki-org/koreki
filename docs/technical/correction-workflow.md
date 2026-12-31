@@ -185,6 +185,21 @@ Um 429-Fehler (Rate Limits) bei der Mistral API (insb. im Free/Basic Tier) zu ve
 
 ---
 
+### C) Ablauf bei Scans: „Automatisch“ und „Schritt für Schritt“ (seit 31.12.2026)
+
+Eine persönliche Einstellung (`useAblaufStore`, `localStorage`), nicht Teil von `AppSettings`: Sie ändert nicht, was die KI tut, sondern wann die Lehrkraft prüft. Voreingestellt ist „Automatisch“. Beide Abläufe nutzen denselben Stapellauf `laufeStapel` (`src/hooks/file-processor/stapel-lauf.ts`); „Automatisch“ hängt nur die Korrektur an.
+
+| Lage | Reihenfolge |
+| :--- | :--- |
+| ein Modell | je Arbeit: lesen → zuordnen → (korrigieren) |
+| eigenes Lesemodell auf Ollama (`wechseltModell`) | erst alle lesen, dann je Arbeit zuordnen → (korrigieren) — ein Modellwechsel je Stapel statt zwei je Arbeit |
+
+- **Nichts geht verloren:** Gelesenes, aber noch nicht Zugeordnetes liegt als `gelesen` an der Arbeit. Nach einem Abbruch wird es nicht neu gelesen. Eine neue Schwärzung verwirft es.
+- **Problemfälle warten:** Ist eine Seite unvollständig oder passt Text zu keiner Aufgabe (`wartetAufLehrkraft`), korrigiert „Automatisch“ die Arbeit nicht. Angehalten wird nur frisch Gelesenes; ein zweites „Korrigieren“ bewertet sie, nachdem die Rückfrage darauf hingewiesen hat.
+- **Prüfansicht:** In „Automatisch“ öffnet sie mit dem Scan, darunter der erkannte Text der Aufgabe.
+
+---
+
 ## 5. Besonderheit im PURE-Modus (Zero-Data-Footprint)
 
 Im **PURE-Modus** (Eigener API-Key) erreicht das System das höchste Datenschutzniveau:

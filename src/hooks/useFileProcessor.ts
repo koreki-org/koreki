@@ -7,6 +7,7 @@ import { useDashboardStore } from './store/useDashboardStore';
 import { useBatchStore } from './store/useBatchStore';
 
 // Sub-Hooks
+import { useIstAutomatisch } from './store/useAblaufStore';
 import { useBatchState } from './file-processor/useBatchState';
 import { useBatchActions } from './file-processor/useBatchActions';
 import { useProcessingPipeline } from './file-processor/useProcessingPipeline';
@@ -28,6 +29,7 @@ export const useFileProcessor = (
 ) => {
     // 1. Initial State
     const state = useBatchState();
+    const automatisch = useIstAutomatisch();
     
     // Explicitly destructure for local usage and clarity
     const {
@@ -199,6 +201,8 @@ export const useFileProcessor = (
         ...state,
         ...actions,
         ...pipeline,
+        // „Korrigieren“ — im Ablauf „Automatisch“ liest derselbe Lauf vorher die Scans.
+        processBatch: automatisch ? pipeline.processAutomatisch : processBatch,
         // „Vorschau vervollständigen“: nur, wo wirklich eine Datei fehlt — mit geschwaerzten Scans gespeicherte haben ihre Bilder.
         fehlenDateien: batchFiles.length > 0 && batchFiles.some(fehltVorschauDatei),
         processSingleFile: pipeline.processSingleFile,

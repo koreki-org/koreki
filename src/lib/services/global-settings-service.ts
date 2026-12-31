@@ -9,10 +9,12 @@ export interface GlobalAiSettings {
     provider?: string;
     ollamaUrl?: string;
     ollamaModel?: string;
+    ollamaLesemodell?: string;
     customOllamaModel?: string;
     ollamaNumCtx?: number;
     openaiUrl?: string;
     openaiModel?: string;
+    openaiLesemodell?: string;
     temperature?: number;
     topP?: number;
     maxTokens?: number;

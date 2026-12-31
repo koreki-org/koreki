@@ -8,6 +8,7 @@ import packageJson from '../../package.json';
 
 // Sub-Components
 import { PrivacySection, AIProviderSection, AccountSection, DangerZoneSection } from './settings/SettingsSections';
+import { AblaufSection } from './settings/AblaufSection';
 import { NeueVersionSection } from './settings/NeueVersionSection';
 import { MoodleSection } from './settings/MoodleSection';
 
@@ -89,7 +90,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
                 {/* Header - Fixed */}
                 <div className="flex justify-start items-center p-8 pb-4">
-                    <h2 id={TITLE_ID} className="text-2xl font-bold tracking-tight text-foreground">{isUserAdmin ? 'Einstellungen' : 'Konto'}</h2>
+                    <h2 id={TITLE_ID} className="text-2xl font-bold tracking-tight text-foreground">Einstellungen</h2>
                 </div>
 
                 {/* Content - Scrollable */}
@@ -99,8 +100,11 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 <NeueVersionSection aktuelleVersion={packageJson.version} />
 
 
+                {/* Fuer jede Lehrkraft, auch an der Schulinstanz: Wie sie arbeitet, waehlt sie selbst. */}
+                {!isAdminView && <AblaufSection />}
+
                 {/* Systemeinstellungen bleiben Admins vorbehalten. Fuer alle anderen enthaelt
-                    der Dialog ausschliesslich die Konto-Loeschung: sie muss ohne Admin
+                    der Dialog neben Ablauf und Moodle nur die Konto-Loeschung: sie muss ohne Admin
                     erreichbar sein (DSGVO Art. 17, Recht auf Loeschung), und genau dafuer
                     ist das Zahnrad im AppHeader fuer jeden Nutzer sichtbar. Diese Auswahl
                     ist Darstellung, keine Absicherung — die Rolle prueft der Server

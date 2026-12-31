@@ -1,3 +1,6 @@
+import type { AppSettings } from '@/types';
+import { resolveOllamaModel } from '@/lib/ai/ollama-logic';
+
 /**
  * Die vorgeschlagenen Ollama-Modelle — EINE Liste.
  *
@@ -31,3 +34,17 @@ export const VORSCHLAG_IDS: string[] = OLLAMA_VORSCHLAEGE.map(v => v.id);
  *  wenn noch kein Modell gewaehlt wurde. Eine Stelle, damit beide nicht
  *  auseinanderlaufen. */
 export const EMPFOHLENES_OLLAMA_MODELL: string = OLLAMA_VORSCHLAEGE[0].id;
+
+type Modellfelder = Pick<AppSettings, 'ollamaModel' | 'ollamaLesemodell'>;
+
+/** Vorschlaege, die auf dem Server unter einem anderen Tag liegen: die Felder mit dem vorhandenen Tag. */
+export function installierteFassung(gewaehlt: Modellfelder, installiert: string[]): Modellfelder {
+    const ersetzt: Modellfelder = {};
+    for (const feld of ['ollamaModel', 'ollamaLesemodell'] as const) {
+        const modell = gewaehlt[feld];
+        if (!modell || !VORSCHLAG_IDS.includes(modell) || installiert.length === 0 || installiert.includes(modell)) continue;
+        const vorhanden = resolveOllamaModel(modell, installiert);
+        if (vorhanden !== modell) ersetzt[feld] = vorhanden;
+    }
+    return ersetzt;
+}

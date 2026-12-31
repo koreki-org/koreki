@@ -4,15 +4,18 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { AppSettings } from '@/types';
 import { pingOllama, fetchOllamaModels, resolveOllamaModel } from '@/lib/ai/ollama-logic';
-import { OLLAMA_VORSCHLAEGE, VORSCHLAG_IDS } from './ollama-vorschlaege';
+import { OLLAMA_VORSCHLAEGE, VORSCHLAG_IDS, installierteFassung } from './ollama-vorschlaege';
+import { LesemodellWahl } from './LesemodellWahl';
 import { istGepruefteKonfiguration, EXPERIMENTELL_KENNZEICHEN } from '@/lib/ai/gepruefte-konfiguration';
 
 interface OllamaConfigProps {
     settings: Partial<AppSettings>;
     onSave: (updates: Partial<AppSettings>) => void;
+    /** Bei der Ersteinrichtung nicht: Dort genuegt EIN Modell. */
+    mitLesemodell?: boolean;
 }
 
-export const OllamaConfig: React.FC<OllamaConfigProps> = ({ settings, onSave }) => {
+export const OllamaConfig: React.FC<OllamaConfigProps> = ({ settings, onSave, mitLesemodell }) => {
     const [isChecking, setIsChecking] = useState(false);
     const [checkStatus, setCheckStatus] = useState<'ok' | 'error' | 'idle'>('idle');
     const [availableModels, setAvailableModels] = useState<string[]>([]);
@@ -53,13 +56,8 @@ export const OllamaConfig: React.FC<OllamaConfigProps> = ({ settings, onSave }) 
                 setAvailableModels(models);
 
                 // Auto-resolve preset if it is not explicitly installed but has a matching local mapped tag
-                const isPreset = VORSCHLAG_IDS.includes(settings.ollamaModel || '');
-                if (isPreset && settings.ollamaModel && models.length > 0 && !models.includes(settings.ollamaModel)) {
-                    const resolved = resolveOllamaModel(settings.ollamaModel, models);
-                    if (resolved !== settings.ollamaModel) {
-                        onSave({ ollamaModel: resolved });
-                    }
-                }
+                const ersetzt = installierteFassung({ ollamaModel: settings.ollamaModel, ollamaLesemodell: settings.ollamaLesemodell }, models);
+                if (Object.keys(ersetzt).length > 0) onSave(ersetzt);
             }
         } catch (e) {
             setCheckStatus('error');
@@ -67,7 +65,7 @@ export const OllamaConfig: React.FC<OllamaConfigProps> = ({ settings, onSave }) 
         } finally {
             if (!silent) setIsChecking(false);
         }
-    }, [settings.ollamaUrl, settings.ollamaModel, onSave]);
+    }, [settings.ollamaUrl, settings.ollamaModel, settings.ollamaLesemodell, onSave]);
 
     // Auto-Discovery on Mount
     useEffect(() => {
@@ -282,6 +280,19 @@ export const OllamaConfig: React.FC<OllamaConfigProps> = ({ settings, onSave }) 
                     )}
                 </div>
             </div>
+
+            {mitLesemodell && (
+                <LesemodellWahl
+                    wert={settings.ollamaLesemodell}
+                    onWahl={ollamaLesemodell => onSave({ ollamaLesemodell })}
+                    // Meldet Ollama nichts, stehen die Vorschlaege von oben da — nie eine leere Auswahl (31.12.2026).
+                    modelle={availableModels.length > 0
+                        ? availableModels.map(m => ({ kennung: m, name: m }))
+                        : OLLAMA_VORSCHLAEGE.map(v => ({ kennung: v.id, name: v.name }))}
+                    unvollstaendig={checkStatus === 'error' ? 'Ollama antwortet gerade nicht. Steht die Verbindung, findest du hier alle deine Modelle.' : undefined}
+                    hinweis="Koreki liest zuerst alle Arbeiten und korrigiert sie danach. So lädt Ollama das andere Modell nur einmal."
+                />
+            )}
         </div>
     );
 };

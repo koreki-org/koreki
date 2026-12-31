@@ -137,6 +137,16 @@ describe('sanitizeClientAiSettings', () => {
             expect(result.openaiModel).toBe('modell-der-schule');
         });
 
+        it('das gilt auch fuer das Modell der Bilderkennung', () => {
+            const vomClient = { ...clientSettings, ollamaLesemodell: 'eigener-leser', openaiLesemodell: 'eigener-leser' };
+            mockAdminSettings.getSettingsSync.mockReturnValue({ ollamaLesemodell: 'leser-der-schule', openaiLesemodell: '' });
+
+            const result = sanitizeClientAiSettings(vomClient) as Record<string, unknown>;
+
+            expect(result.ollamaLesemodell).toBe('leser-der-schule');
+            expect(result.openaiLesemodell).toBeUndefined();
+        });
+
         it('verwirft das Modell des Clients auch, wenn der Administrator keines hinterlegt hat', () => {
             const result = sanitizeClientAiSettings({ ...clientSettings, ollamaModel: 'eigenes-modell' }) as Record<string, unknown>;
 

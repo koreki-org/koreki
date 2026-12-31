@@ -45,6 +45,14 @@ Unter Windows speichert Koreki Desktop den Schlüssel verschlüsselt im Windows-
 Verantwortlich für die Schülerdaten ist deine Schule. Kläre deshalb mit ihr, ob du einen Anbieter nutzen darfst, auch wenn du den Zugang selbst bezahlst. Dazu gehören ein Vertrag zur Auftragsverarbeitung, ein Eintrag im Verarbeitungsverzeichnis und die Information von Eltern und Schülern dazu. Die Schritte und Vorlagen stehen unter [Datenschutz für Schulen](https://koreki.org/security#schulen). Wie du Namen auf dem Blatt vermeidest, steht unter [Namen auf dem Blatt](/datenschutz/namen).
 :::
 
+## Eigenes Modell für die Bilderkennung {#lesemodell}
+
+Normalerweise liest und bewertet dasselbe Modell. Willst du für die Handschrift ein anderes nehmen, wähle es in den Einstellungen unter **Modell für die Bilderkennung**. **Wie für die Korrektur** stellt den Normalfall wieder her.
+
+- Beide Modelle laufen beim selben Anbieter. Bei Mistral und Mittwald gibt es die Auswahl nicht.
+- Bei Ollama liest Koreki erst alle Arbeiten und korrigiert sie danach. So muss dein Rechner das andere Modell nur einmal laden. Trotzdem dauert der Stapel etwas länger, und die ersten Vorschläge kommen später.
+- Die Auswahl ist als **Experimentell** gekennzeichnet: Wie gut ein solches Paar arbeitet, ist nicht gemessen. Lies die ersten Arbeiten vollständig gegen.
+
 ## Welcher Weg passt?
 
 | | Eigener Rechner | Anbieter in der EU |

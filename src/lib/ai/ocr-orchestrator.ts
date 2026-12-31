@@ -9,6 +9,7 @@ import { apiClient } from '../api-client';
 import { DEFAULT_OPENAI_COMPATIBLE_MODEL } from './provider-connection';
 import { teileSeite } from '../bild-zuschnitt';
 import { istAnfrageAbgelehnt } from './vision-nachricht';
+import { einstellungenZumLesen } from './lesemodell';
 
 /**
  * Liest Mistral diese Seite? Im STANDARD-Betrieb entscheidet der Server: Mit
@@ -62,6 +63,8 @@ export async function performOCRSeiten(
     const seitenBilder = await bilderJeSeite(buffers, mimeType, settings, liestMistral(settings, appMode === 'PURE', isComplex));
 
     if (appMode === 'PURE') {
+        // Im STANDARD-Weg macht das die Route, nachdem sie die Wahl des Administrators eingesetzt hat.
+        const leseEinstellungen = einstellungenZumLesen(settings);
         const mistralKey = settings?.mistralKey;
         const openaiKey = settings?.openaiKey;
 
@@ -77,14 +80,14 @@ export async function performOCRSeiten(
                 const data = await executeOllamaRequest(
                     'vision',
                     payload,
-                    settings,
+                    leseEinstellungen,
                     signal
                 );
                 return data.text;
             } else if (settings?.provider === 'openai-compatible') {
                 const baseUrl = settings.openaiUrl || '';
                 const apiKey = settings.openaiKey || '';
-                const model = settings.openaiModel || DEFAULT_OPENAI_COMPATIBLE_MODEL;
+                const model = leseEinstellungen.openaiModel || DEFAULT_OPENAI_COMPATIBLE_MODEL;
                 const data = await executeOpenAIRequest(
                     'vision',
                     payload,

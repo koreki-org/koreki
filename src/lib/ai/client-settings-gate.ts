@@ -95,7 +95,8 @@ export function sanitizeClientAiSettings<T>(settings: T, endpoint?: string): T {
  * an Modell schickt, faellt weg, und es gilt das des Administrators. Ohne
  * Eintrag dort greift wie ueberall die Server-Env.
  */
-const VOM_ADMIN_GEWAEHLT = ['provider', 'ollamaModel', 'customOllamaModel', 'openaiModel'] as const;
+const MODELL_FELDER = ['ollamaModel', 'ollamaLesemodell', 'customOllamaModel', 'openaiModel', 'openaiLesemodell'] as const;
+const VOM_ADMIN_GEWAEHLT = ['provider', ...MODELL_FELDER] as const;
 
 function applyAdminProviderEndpoint(settings: Record<string, unknown>): Record<string, unknown> {
     if (!isLocalInstance()) return settings;
@@ -109,7 +110,7 @@ function applyAdminProviderEndpoint(settings: Record<string, unknown>): Record<s
     // Das Modell des Browsers zaehlt nicht — auch dann nicht, wenn der
     // Administrator keines hinterlegt hat. Den Anbieter behaelt er nur, wenn
     // der Administrator keinen nennt (ohne Anbieter liefe die Anfrage ins Leere).
-    for (const feld of ['ollamaModel', 'customOllamaModel', 'openaiModel'] as const) delete withAdminEndpoint[feld];
+    for (const feld of MODELL_FELDER) delete withAdminEndpoint[feld];
     for (const feld of VOM_ADMIN_GEWAEHLT) {
         if (admin[feld]) withAdminEndpoint[feld] = admin[feld];
     }

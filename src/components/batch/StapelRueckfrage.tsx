@@ -4,6 +4,7 @@ import { BatchFile } from '../../types';
 import { istVollstaendigGeschwaerzt } from '../../lib/privacy-utils';
 import { Button } from '../ui/Button';
 import ConfirmationModal from '../ConfirmationModal';
+import { laufAnkuendigung } from '../../lib/lauf-ankuendigung';
 
 /**
  * Die Rueckfrage vor einem Stapellauf: Datenschutz-Bestaetigung bzw. "Bewertungen
@@ -42,12 +43,20 @@ export const StapelRueckfrage: React.FC<StapelRueckfrageProps> = ({
     // Nachträgliches Schwärzen entwertet eine bereits gelaufene Bilderkennung.
     const redactionDiscardsOcr = batchFiles.some(f => f.documentType === 'scanned' && !f.isRedacted && f.ocrDone && f.selected !== false);
 
+    const ankuendigung = showConfirm === 'process' ? laufAnkuendigung(batchFiles) : null;
+
     return (
         <ConfirmationModal
             isOpen={showConfirm !== null}
             title={showConfirm === 'reset' ? "Bewertungen verwerfen und neu korrigieren" : "Datenschutz-Bestätigung"}
             message={
                 <>
+                    {ankuendigung && (
+                        <div className="mb-4" data-testid="lauf-ankuendigung">
+                            <p className="font-bold">{ankuendigung.lauf}</p>
+                            {ankuendigung.wartend && <p className="mt-1 text-warning">{ankuendigung.wartend}</p>}
+                        </div>
+                    )}
                     {showConfirm === 'reset' && bewerteteArbeiten > 0 && (
                         <div className="mb-4 p-4 bg-destructive/5 border border-destructive/20 rounded-xl text-destructive text-sm flex items-start gap-3">
                             <AlertTriangle size={18} className="mt-0.5 shrink-0" />

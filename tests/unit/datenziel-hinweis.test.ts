@@ -38,6 +38,15 @@ describe('datenzielBestaetigung', () => {
         expect(text).not.toMatch(/Open Telekom Cloud|OpenAI Ireland/);
     });
 
+    it('nennt beide Rechenzentren, wenn ein anderes Modell die Handschrift liest', () => {
+        const dgpt = { provider: 'openai-compatible' as const, openaiUrl: 'https://api.deutschlandgpt.de/v2' };
+        const zwei = datenzielBestaetigung({ ...dgpt, openaiModel: 'qwen3.8-27b', openaiLesemodell: 'gpt-6.2-sol' });
+        expect(zwei).toMatch(/Korrektur: .*Open Telekom Cloud/);
+        expect(zwei).toMatch(/Bilderkennung: .*OpenAI Ireland/);
+        // Laufen beide am selben Ort, genuegt der eine Satz.
+        expect(datenzielBestaetigung({ ...dgpt, openaiModel: 'deepseek-v4.1-flash', openaiLesemodell: 'qwen3.8-27b' })).not.toMatch(/Bilderkennung:/);
+    });
+
     it('nennt Mittwald bei leerer Adresse, weil der Server dann Mittwald nimmt', () => {
         expect(datenzielBestaetigung({ provider: 'openai-compatible', openaiUrl: '' })).toMatch(/Mittwald/);
         expect(datenzielBestaetigung({ provider: 'openai-compatible' })).toMatch(/Mittwald/);

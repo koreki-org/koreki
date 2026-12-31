@@ -17,8 +17,8 @@ import { toErrorMessage } from '@/lib/error-message';
  * die der Client tatsaechlich bestaetigt (siehe useBatchStatus.ts).
  */
 const privacyLogSchema = z.object({
-    action: z.enum(['OCR Start', 'Correction Batch Start']),
-    confirmedText: z.string().min(1, 'Bestätigungstext fehlt').max(200, 'Bestätigungstext zu lang')
+    action: z.enum(['OCR Start', 'Correction Batch Start', 'OCR and Correction Batch Start']),
+    confirmedText: z.string().min(1, 'Bestätigungstext fehlt').max(1000, 'Bestätigungstext zu lang')
 });
 
 export default withSecurity(async (req: AuthenticatedRequest, res: NextApiResponse) => {

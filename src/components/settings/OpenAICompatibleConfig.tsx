@@ -7,15 +7,18 @@ import { anbieterPanelModus } from './anbieter-panel-modus';
 import { askConfirmation } from '@/lib/confirm-dialog';
 import { DEFAULT_OPENAI_COMPATIBLE_MODEL } from '@/lib/ai/provider-connection';
 import { ANBIETER_VOREINSTELLUNGEN, STANDARD_VOREINSTELLUNG, gewaehlteVoreinstellung, modellFuer } from '@/lib/ai/anbieter-voreinstellungen';
+import { LesemodellWahl } from './LesemodellWahl';
 import { AnbieterVoreinstellungWahl, type Auswahl } from './AnbieterVoreinstellungWahl';
 
 interface OpenAICompatibleConfigProps {
     settings: Partial<AppSettings>;
     onSave: (updates: Partial<AppSettings>) => void;
     appMode?: string;
+    /** Bei der Ersteinrichtung nicht: Dort genuegt EIN Modell. */
+    mitLesemodell?: boolean;
 }
 
-export const OpenAICompatibleConfig: React.FC<OpenAICompatibleConfigProps> = ({ settings, onSave, appMode }) => {
+export const OpenAICompatibleConfig: React.FC<OpenAICompatibleConfigProps> = ({ settings, onSave, appMode, mitLesemodell }) => {
     const [isSaving, setIsSaving] = React.useState(false);
     const [saveStatus, setSaveStatus] = React.useState<'idle' | 'success' | 'error'>('idle');
     const [localKey, setLocalKey] = React.useState(settings.openaiKey || '');
@@ -23,6 +26,8 @@ export const OpenAICompatibleConfig: React.FC<OpenAICompatibleConfigProps> = ({ 
     // eine bestehende bleibt, wie sie ist (`gewaehlteVoreinstellung`).
     const [auswahl, setAuswahl] = React.useState<Auswahl>(() => gewaehlteVoreinstellung(settings.openaiUrl, settings.openaiKey));
     const voreinstellung = ANBIETER_VOREINSTELLUNGEN.find(a => a.id === auswahl);
+    // Ohne die Modelle, die selbst ein anderes lesen lassen (DeepSeek): Die Wahl haette keine Wirkung.
+    const lesemodelle = voreinstellung?.modelle?.filter(m => !m.lesemodell);
 
     const { isDesktop, isCommunity, isSaaS, isPure, istEigenverwaltet } = anbieterPanelModus(appMode);
 
@@ -30,10 +35,11 @@ export const OpenAICompatibleConfig: React.FC<OpenAICompatibleConfigProps> = ({ 
         setAuswahl(neu);
         const v = ANBIETER_VOREINSTELLUNGEN.find(a => a.id === neu);
         if (v) {
-            onSave({ openaiUrl: v.adresse, openaiModel: v.modell });
+            // Das Lesemodell gehoert zum alten Anbieter — der neue kennt die Kennung nicht.
+            onSave({ openaiUrl: v.adresse, openaiModel: v.modell, openaiLesemodell: '' });
         } else if (gewaehlteVoreinstellung(settings.openaiUrl, settings.openaiKey) !== 'eigene') {
             // Von einem fertigen Anbieter auf „Eigene Adresse“: dessen Werte nicht stehen lassen.
-            onSave({ openaiUrl: '', openaiModel: '' });
+            onSave({ openaiUrl: '', openaiModel: '', openaiLesemodell: '' });
         }
     };
 
@@ -49,7 +55,7 @@ export const OpenAICompatibleConfig: React.FC<OpenAICompatibleConfigProps> = ({ 
             }
             setLocalKey('');
             setAuswahl(STANDARD_VOREINSTELLUNG);
-            onSave({ openaiKey: '', openaiUrl: '', openaiModel: '' });
+            onSave({ openaiKey: '', openaiUrl: '', openaiModel: '', openaiLesemodell: '' });
         }
     };
 
@@ -170,6 +176,16 @@ export const OpenAICompatibleConfig: React.FC<OpenAICompatibleConfigProps> = ({ 
                                 className="rounded-xl border-2 focus:border-primary/50 transition-all"
                             />
                         </div>
+                        )}
+
+                        {/* Mittwald hat nur ein Modell im Angebot — dort gibt es nichts zu waehlen. */}
+                        {mitLesemodell && (auswahl === 'eigene' || lesemodelle) && (
+                            <LesemodellWahl
+                                wert={settings.openaiLesemodell}
+                                onWahl={openaiLesemodell => onSave({ openaiLesemodell })}
+                                modelle={lesemodelle}
+                                hinweis="Dieses Modell liest nur die Handschrift. Die Korrektur macht weiter das Modell oben."
+                            />
                         )}
 
                         {/*

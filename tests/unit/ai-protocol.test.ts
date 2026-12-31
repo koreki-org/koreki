@@ -25,6 +25,14 @@ import type { AppSettings } from '@/types';
 const settings: AppSettings = { provider: 'mistral', model: 'mistral-medium-latest' };
 
 describe('Protokoll der KI-Laeufe', () => {
+    it('nennt das Lesemodell nur, wenn ein anderes Modell gelesen hat', () => {
+        const tasks: PunktStand[] = [{ name: 'Aufgabe 1', pointsObtained: 3, maxPoints: 4 }];
+        const mit = erzeugeBewertungsEintraege(1, tasks, settings, 1000, 'leser');
+        expect(mit[0].lesemodell).toBe('leser');
+        expect(alsProtokolltext(mit)).toContain('gelesen: leser');
+        expect(erzeugeBewertungsEintraege(1, tasks, settings, 1000)[0]).not.toHaveProperty('lesemodell');
+    });
+
     it('schreibt einen Eintrag je bewerteter Aufgabe', () => {
         const tasks: PunktStand[] = [
             { name: 'Aufgabe 1', pointsObtained: 3, maxPoints: 4 },

@@ -21,7 +21,7 @@ interface QuickStartModalProps {
 const SCHRITTE: { titel: string; text: string }[] = [
     { titel: 'Musterlösung laden', text: 'Koreki erkennt daraus Aufgaben und Punkte. Prüfe die Liste.' },
     { titel: 'Schülerarbeiten hinzufügen', text: 'Eine Datei je Person, als PDF, Bild, Text oder Moodle-Export.' },
-    { titel: 'Scans lesen lassen', text: 'Bei Scans zuerst Namen schwärzen, dann die Bilderkennung starten.' },
+    { titel: 'Scans lesen lassen', text: 'Bei Scans zuerst Namen schwärzen. Gelesen wird beim Korrigieren, oder vorab im Ablauf „Schritt für Schritt“.' },
     { titel: 'Korrigieren lassen', text: 'Koreki schlägt für jede Aufgabe Punkte und ein Feedback vor.' },
     { titel: 'Prüfen und exportieren', text: 'Du gehst die Vorschläge durch, änderst, was nicht passt, und exportierst.' },
 ];

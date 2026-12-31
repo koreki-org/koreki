@@ -12,6 +12,7 @@ import { SpeichernMenue } from './parts/SpeichernMenue';
 import { MoodleEintragen } from './parts/MoodleEintragen';
 import { AppSettings } from '../../types';
 import { useBatchStore } from '@/hooks/store/useBatchStore';
+import { useIstAutomatisch } from '@/hooks/store/useAblaufStore';
 import type { ScanArt } from '@/lib/sitzung-scans';
 
 interface BatchHeaderProps {
@@ -55,6 +56,10 @@ export const BatchHeader: React.FC<BatchHeaderProps> = ({
     onExportSL,
     onExportKoreki
 }) => {
+    // „Automatisch“: Es gibt nur noch „Korrigieren“ — gelesen wird im selben Lauf.
+    const automatisch = useIstAutomatisch();
+    const erstErkennen = ocrCreditsRequired > 0 && !automatisch;
+    const korrekturCredits = totalPendingCredits + (automatisch ? ocrCreditsRequired : 0);
     const lockStrategy = loading || isStrategyLocked;
     const isReCorrectionMode = pendingCount === 0 && hasFinishedFiles;
     const activeBatchController = useBatchStore((state) => state.activeBatchController);
@@ -68,7 +73,8 @@ export const BatchHeader: React.FC<BatchHeaderProps> = ({
     // abbrechen“ da, obwohl nichts korrigiert wurde.
     const abbruchText = musterLaeuft ? 'Analyse abbrechen'
         : laufArt === 'korrektur' ? 'Korrektur abbrechen'
-        : laufArt === 'texterkennung' || ocrCreditsRequired > 0 ? 'Erkennung abbrechen'
+        : laufArt === 'automatisch' ? 'Lauf abbrechen'
+        : laufArt === 'texterkennung' || laufArt === 'zuordnung' || ocrCreditsRequired > 0 ? 'Erkennung abbrechen'
         : 'Laden abbrechen';
     // Geschuetztes Leerzeichen: "(2 Credits)" bricht nie zwischen Zahl und Wort um.
     const kosten = (n: number) => zeigtCredits(isPureMode) ? ` (${n} Credits)` : '';
@@ -169,7 +175,7 @@ export const BatchHeader: React.FC<BatchHeaderProps> = ({
                     </Button>
                 ) : (
                     <>
-                        {ocrCreditsRequired > 0 && (
+                        {erstErkennen && (
                             <Button
                                 variant="secondary"
                                 onClick={() => onShowConfirm('ocr')}
@@ -191,7 +197,7 @@ export const BatchHeader: React.FC<BatchHeaderProps> = ({
                           * laeuft, sonst steht ein halber Lauf in der Datei.
                           */}
                         {/* Erst wenn korrigiert werden kann — vorher wartet die Bilderkennung, und der Haken wirkt nur auf die Korrektur. */}
-                        {ocrCreditsRequired === 0 && <RechengraphHaken disabled={loading} />}
+                        {!erstErkennen && <RechengraphHaken disabled={loading} />}
                         <MoodleEintragen disabled={loading} />
                         {(onExportKoreki || onExportSL) && (
                             <SpeichernMenue disabled={loading} onSpeichern={(scans) => (hasFinishedFiles ? onExportKoreki : onExportSL)?.(scans)} />
@@ -199,14 +205,14 @@ export const BatchHeader: React.FC<BatchHeaderProps> = ({
                         <Button
                             data-testid="korrigieren"
                             onClick={() => isReCorrectionMode ? onShowConfirm('reset') : onShowConfirm('process')}
-                            disabled={loading || (pendingCount === 0 && !hasFinishedFiles) || (pendingCount > 0 && credits < totalPendingCredits) || ocrCreditsRequired > 0 || !avvAccepted}
+                            disabled={loading || (pendingCount === 0 && !hasFinishedFiles) || (pendingCount > 0 && credits < korrekturCredits) || erstErkennen || !avvAccepted}
                             title={!avvAccepted ? "AVV-Zustimmung erforderlich" : ""}
                             className="w-full sm:w-auto"
                         >
-                            {loading && ocrCreditsRequired === 0 ? <Loader2 size={16} className="animate-spin mr-2" /> : null}
+                            {loading && !erstErkennen ? <Loader2 size={16} className="animate-spin mr-2" /> : null}
                             {isReCorrectionMode
                                 ? `Erneut korrigieren${kosten(totalPossibleCredits)}`
-                                : (pendingCount === 0 ? "Alle korrigiert" : `Korrigieren${kosten(totalPendingCredits)}`)
+                                : (pendingCount === 0 ? "Alle korrigiert" : `Korrigieren${kosten(korrekturCredits)}`)
                             }
                         </Button>
                     </>

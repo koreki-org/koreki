@@ -196,6 +196,18 @@ describe('extract-image: Anbieter-Weiche der Bilderkennung (SaaS)', () => {
         expect(executeOllamaRequest).not.toHaveBeenCalled();
     });
 
+    it('liest mit dem eigenen Lesemodell, wenn eines gewaehlt ist', async () => {
+        const mit = (provider: string, felder: Record<string, string>) => {
+            const body = baseBody(false, provider);
+            return { ...body, settings: { ...body.settings, ...felder } };
+        };
+        await run(mit('ollama', { ollamaModel: 'korrektur', ollamaLesemodell: 'leser' }));
+        expect((executeOllamaRequest as jest.Mock).mock.calls[0][2].ollamaModel).toBe('leser');
+
+        await run(mit('openai-compatible', { openaiLesemodell: 'leser' }));
+        expect((executeOpenAIRequest as jest.Mock).mock.calls[0][4].model).toBe('leser');
+    });
+
     it('laesst Ollama-Instanzen unberuehrt', async () => {
         await run(baseBody(true, 'ollama'));
 

@@ -5,6 +5,8 @@ import { BatchFile } from '../../../types';
 import { cn } from '@/lib/utils';
 import { zeigtCredits } from '@/lib/env-context';
 import { istVollstaendigGeschwaerzt } from '@/lib/privacy-utils';
+import { wartetAufLehrkraft } from '@/lib/wartet-auf-lehrkraft';
+import { useIstAutomatisch } from '@/hooks/store/useAblaufStore';
 
 interface BatchItemStatusSummaryProps {
     item: BatchFile;
@@ -39,6 +41,7 @@ interface BatchItemStatusSummaryProps {
 export const BatchItemStatusSummary: React.FC<BatchItemStatusSummaryProps> = ({
     item, isDone, onToggleType, idx, itemHasWarnings
 }) => {
+    const wartet = useIstAutomatisch() && wartetAufLehrkraft(item);
     return (
         <div className="flex items-center gap-2">
             {!item.ocrDone && (
@@ -74,8 +77,11 @@ export const BatchItemStatusSummary: React.FC<BatchItemStatusSummaryProps> = ({
                 </Badge>
             )}
             {itemHasWarnings && (
-                <Badge className="bg-warning/10 text-warning border border-warning/20 text-xs font-bold h-6 px-3 shadow-none gap-1.5 shrink-0 rounded-full">
-                    <AlertCircle size={12} /> OCR prüfen!
+                <Badge
+                    className="bg-warning/10 text-warning border border-warning/20 text-xs font-bold h-6 px-3 shadow-none gap-1.5 shrink-0 rounded-full"
+                    title={wartet ? 'Hier fehlt vermutlich Text. Öffne die Arbeit, ergänze ihn und starte dann die Korrektur.' : undefined}
+                >
+                    <AlertCircle size={12} /> {wartet ? 'Wartet auf dich' : 'OCR prüfen!'}
                 </Badge>
             )}
         </div>

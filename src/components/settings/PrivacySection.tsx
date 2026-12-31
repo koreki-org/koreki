@@ -19,6 +19,9 @@ export const PrivacySection: React.FC<PrivacySectionProps> = ({
     settings, 
     onSave 
 }) => {
+    // Lokal gibt es keinen Modus zu waehlen — ohne Testmodus-Hinweis bliebe nur eine leere Ueberschrift.
+    if (isLocalInstance() && appMode !== 'TRIAL') return null;
+
     return (
         <div className="mb-6 pb-4 border-b border-border">
             <h3 className="text-xs font-medium text-muted-foreground mb-4">Modus & Datenschutz</h3>

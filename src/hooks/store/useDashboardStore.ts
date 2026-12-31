@@ -86,6 +86,9 @@ export const useDashboardStore = create<DashboardStateStore>((set, get) => ({
             if (next.ollamaNumCtx !== undefined) localStorage.setItem('koreki_ollama_num_ctx', String(next.ollamaNumCtx));
             if (next.openaiUrl) localStorage.setItem('koreki_openai_url', next.openaiUrl);
             if (next.openaiModel) localStorage.setItem('koreki_openai_model', next.openaiModel);
+            // Leer ist hier ein gueltiger Wert („wie fuer die Korrektur“) und muss den alten ersetzen.
+            if (next.ollamaLesemodell !== undefined) localStorage.setItem('koreki_ollama_lesemodell', next.ollamaLesemodell);
+            if (next.openaiLesemodell !== undefined) localStorage.setItem('koreki_openai_lesemodell', next.openaiLesemodell);
             if (next.enableThinking !== undefined) localStorage.setItem('koreki_openai_thinking', String(next.enableThinking));
             if (next.temperature !== undefined) localStorage.setItem('koreki_openai_temperature', String(next.temperature));
             if (next.topP !== undefined) localStorage.setItem('koreki_openai_topp', String(next.topP));
@@ -151,6 +154,8 @@ export const useDashboardStore = create<DashboardStateStore>((set, get) => ({
                 document.cookie = `koreki_openai_url=${encodeURIComponent(openaiUrl)}; path=/; max-age=31536000; SameSite=Lax`;
             }
             const openaiModel = globalSettings?.openaiModel !== undefined ? globalSettings.openaiModel : (localStorage.getItem('koreki_openai_model') || undefined);
+            const ollamaLesemodell = globalSettings?.ollamaLesemodell ?? localStorage.getItem('koreki_ollama_lesemodell') ?? undefined;
+            const openaiLesemodell = globalSettings?.openaiLesemodell ?? localStorage.getItem('koreki_openai_lesemodell') ?? undefined;
             const enableThinking = globalSettings?.enableThinking !== undefined ? globalSettings.enableThinking : (localStorage.getItem('koreki_openai_thinking') !== 'false');
             
             const temperature = localStorage.getItem('koreki_openai_temperature') ? Number(localStorage.getItem('koreki_openai_temperature')) : undefined;
@@ -188,6 +193,8 @@ export const useDashboardStore = create<DashboardStateStore>((set, get) => ({
                     ollamaNumCtx: ollamaNumCtx,
                     openaiUrl: openaiUrl,
                     openaiModel: openaiModel,
+                    ollamaLesemodell,
+                    openaiLesemodell,
                     enableThinking: enableThinking,
                     temperature: temperature,
                     topP: topP,

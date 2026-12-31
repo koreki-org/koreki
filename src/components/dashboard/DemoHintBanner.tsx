@@ -2,6 +2,7 @@ import React from 'react';
 import { Sparkles, X } from 'lucide-react';
 import { Button } from '../ui/Button';
 import type { DemoArt } from '@/lib/demo/demoHandschrift';
+import { useIstAutomatisch } from '@/hooks/store/useAblaufStore';
 
 interface DemoHintBannerProps {
     isOpen: boolean;
@@ -16,6 +17,7 @@ interface DemoHintBannerProps {
  * dann unklar, dass es sich um Beispieldaten und nicht um ihre eigenen handelt.
  */
 export const DemoHintBanner: React.FC<DemoHintBannerProps> = ({ isOpen, art, onDismiss }) => {
+    const automatisch = useIstAutomatisch();
     if (!isOpen) return null;
 
     return (
@@ -23,7 +25,9 @@ export const DemoHintBanner: React.FC<DemoHintBannerProps> = ({ isOpen, art, onD
             <Sparkles size={18} className="shrink-0" />
             <span className="flex-1 text-xs sm:text-sm font-semibold">
                 Demo geladen: Beispielprojekt „Solaranlage für die Schule“ mit Musterlösung und zwei Beispiel-Arbeiten. Das sind keine echten Daten —{' '}
-                {art === 'handschrift'
+                {art === 'handschrift' && automatisch
+                    ? 'klicke auf „Korrigieren“ und vergleiche danach jeden Vorschlag mit der Handschrift.'
+                    : art === 'handschrift'
                     ? 'klicke auf „Bilderkennung“, vergleiche den erkannten Text mit dem Blatt und starte dann „Korrigieren“.'
                     : 'klicke einfach auf „Korrigieren“, um die KI-Korrektur live zu sehen.'}
             </span>

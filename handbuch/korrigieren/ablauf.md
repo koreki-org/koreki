@@ -1,6 +1,6 @@
 # Eine Korrektur Schritt für Schritt
 
-Eine Korrektur hat fünf Schritte: Musterlösung laden, Arbeiten hinzufügen, Scans lesen lassen, korrigieren lassen, prüfen und exportieren. Arbeitest du nur mit digitalem Text, entfällt der dritte Schritt.
+Eine Korrektur hat fünf Schritte: Musterlösung laden, Arbeiten hinzufügen, Scans lesen lassen, korrigieren lassen, prüfen und exportieren. Arbeitest du nur mit digitalem Text, entfällt der dritte Schritt. Bei Scans erledigt Koreki den dritten und vierten Schritt normalerweise [in einem Durchgang](#automatisch).
 
 ![Die Startansicht mit den Bereichen Musterlösung und Schülerarbeiten](/bilder/app-start.png){.app-bild}
 <p class="bildtext">Links kommt die Musterlösung hin, rechts die Arbeiten deiner Klasse.</p>
@@ -72,7 +72,22 @@ Koreki ersetzt die Dateinamen durch Nummern wie „Schüler #1", bevor etwas an 
 
 ## 3. Scans lesen lassen (Bilderkennung) {#bilderkennung}
 
-Ein Scan oder Foto ist für die KI zunächst nur ein Bild. Bevor Koreki korrigieren kann, macht die **Bilderkennung** daraus Text. Liegen Scans im Stapel, erscheint dafür neben **Korrigieren** der Knopf **Bilderkennung** — und Korrigieren geht erst, wenn alle Scans gelesen sind.
+Ein Scan oder Foto ist für die KI zunächst nur ein Bild. Bevor Koreki korrigieren kann, macht die **Bilderkennung** daraus Text. Dafür gibt es zwei Abläufe. Welcher gilt, wählst du in den Einstellungen (Zahnrad unten in der Seitenleiste) ganz oben unter **Ablauf bei Scans**:
+
+- **Automatisch** (voreingestellt) — Koreki liest und korrigiert in einem Durchgang. Du prüfst am Ende.
+- **Schritt für Schritt** — Koreki liest die Scans, du prüfst den erkannten Text, dann lässt du korrigieren. Das dauert länger, dafür steckt ein Lesefehler, den du findest, gar nicht erst im Vorschlag.
+
+### Automatisch {#automatisch}
+
+Schwärze zuerst die Namen, falls nötig: [Namen auf dem Blatt](/datenschutz/namen). Dann klickst du unter **Alle Arbeiten** auf **Korrigieren**. Koreki fragt einmal nach und sagt, was passiert, zum Beispiel „12 Arbeiten werden gelesen und korrigiert.“ Schon gelesene Arbeiten liest es nicht noch einmal.
+
+Den gelesenen Text hat dann vorher niemand gesehen. Deshalb steht beim Prüfen neben jedem Vorschlag die Handschrift und darunter klein, was Koreki gelesen hat. **Vergleiche jede Aufgabe, auch die mit voller Punktzahl.** Hat Koreki falsch gelesen, verbessere den Text und lass die Arbeit neu korrigieren, oder ändere die Punkte selbst.
+
+Fehlt in einer Arbeit vermutlich Text, korrigiert Koreki sie nicht. Sie trägt dann **Wartet auf dich**. Öffne sie, trag nach, was fehlt, und klicke noch einmal auf **Korrigieren**. Wörter mit **(?)** halten eine Arbeit nicht an.
+
+### Schritt für Schritt {#schritt-fuer-schritt}
+
+Liegen Scans im Stapel, erscheint neben **Korrigieren** der Knopf **Bilderkennung** — und Korrigieren geht erst, wenn alle Scans gelesen sind.
 
 1. **Namen schwärzen, falls nötig** — vor der Bilderkennung. Wer danach schwärzt, verwirft den erkannten Text, und die Bilderkennung muss erneut laufen. Siehe [Namen auf dem Blatt](/datenschutz/namen).
 2. Klicke auf **Bilderkennung**. Koreki fragt einmal nach und sagt dabei, wohin die Arbeiten gehen. Sind Blätter nicht geschwärzt, steht dort ein Hinweis mit dem Knopf **Jetzt schwärzen**. Danach liest Koreki alle Scans.
@@ -120,14 +135,14 @@ Bei Rechenaufgaben kann Koreki an der Musterlösung einen Rechengraphen bilden �
 
 Willst du eine Korrektur ohne Rechengraphen, musst du ihn nicht löschen:
 
-- **Rechengraphen verwenden** neben **Korrigieren** schaltet alle auf einmal ein oder aus. Der Haken erscheint, sobald korrigiert werden kann — warten noch Scans auf die Bilderkennung, ist er noch nicht da. Sind nur einige an, steht dort zum Beispiel „(3 von 5)“.
+- **Rechengraphen verwenden** neben **Korrigieren** schaltet alle auf einmal ein oder aus. Der Haken erscheint, sobald korrigiert werden kann — warten im Ablauf **Schritt für Schritt** noch Scans auf die Bilderkennung, ist er noch nicht da. Sind nur einige an, steht dort zum Beispiel „(3 von 5)“.
 - Für eine einzelne Aufgabe öffnest du ihren Rechengraphen über das Funken-Symbol und nimmst dort den Haken bei **Rechengraph verwenden** heraus. Das Funken-Symbol an der Aufgabe ist danach grau.
 
 Ausgeschaltete Rechengraphen bleiben gespeichert, auch in der `.koreki`-Datei. Die Einstellung gilt für die nächste Korrektur. Schon korrigierte Arbeiten ändern sich erst, wenn du sie erneut korrigierst.
 
 ## 5. Prüfen und exportieren {#exportieren}
 
-Öffne jede Arbeit und sieh dir die Vorschläge an. Links steht, was Koreki aus der Arbeit gelesen hat, rechts der Vorschlag mit Punkten und Feedback. Punkte und Texte kannst du direkt ändern. Worauf du dabei achtest, steht unter [Vorschläge prüfen](/korrigieren/vorschlaege-pruefen).
+Öffne jede Arbeit und sieh dir die Vorschläge an. Links steht, was Koreki aus der Arbeit gelesen hat, rechts der Vorschlag mit Punkten und Feedback. Im Ablauf **Automatisch** steht links bei Scans die Handschrift und darunter der gelesene Text. Punkte und Texte kannst du direkt ändern. Worauf du dabei achtest, steht unter [Vorschläge prüfen](/korrigieren/vorschlaege-pruefen).
 
 Wenn alles stimmt, exportierst du:
 

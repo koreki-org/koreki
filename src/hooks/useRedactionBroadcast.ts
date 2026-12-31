@@ -62,7 +62,7 @@ export const useRedactionBroadcast = (
                     redactedDataUrls,
                     redactionRects: rects,
                     isRedacted: true,
-                    ...(verwirftOcr ? { fileText: "", ocrDone: false } : {}),
+                    ...(verwirftOcr ? { fileText: "", ocrDone: false, gelesen: undefined } : {}),
                     documentType: 'scanned'
                 };
                 return next;
@@ -169,7 +169,7 @@ export const useRedactionBroadcast = (
                     redactedDataUrls: abzug,
                     redactionRects: merged,
                     isRedacted: true,
-                    ...(verwirftOcr ? { fileText: "", ocrDone: false } : {}),
+                    ...(verwirftOcr ? { fileText: "", ocrDone: false, gelesen: undefined } : {}),
                     documentType: 'scanned'
                 });
             }

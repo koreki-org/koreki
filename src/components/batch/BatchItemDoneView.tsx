@@ -4,6 +4,7 @@ import { BatchFile, Task, AppSettings } from '../../types';
 import { cn } from '@/lib/utils';
 import { useTaskReviewActions } from '@/hooks/useTaskReviewActions';
 import { useSecondOpinion } from '@/hooks/useSecondOpinion';
+import { useIstAutomatisch } from '@/hooks/store/useAblaufStore';
 import { BatchDoneHeader } from './parts/BatchDoneHeader';
 import { BatchPanelKopf } from './parts/BatchPanelKopf';
 import { BatchScanViewer, zeigtGeschwaerztenScan } from './parts/BatchScanViewer';
@@ -99,6 +100,19 @@ export const BatchItemDoneView: React.FC<BatchItemDoneViewProps> = (props) => {
         focusedPanel === 'left' && "md:hidden"
     );
 
+    /** Im Ablauf „Automatisch“ hat den Text noch niemand gesehen — er steht unter dem Scan. */
+    const automatisch = useIstAutomatisch();
+    const erkannterText = (task: Task) => (
+        <BatchSolutionTaskCell
+            item={item}
+            idx={idx}
+            task={task}
+            tasksLayout={tasksLayout}
+            studentSections={studentSections}
+            onUpdateText={onUpdateText}
+        />
+    );
+
     const einschaetzung = (task: Task) => (
         <BatchTaskAnalysisCell
             item={item}
@@ -147,8 +161,14 @@ export const BatchItemDoneView: React.FC<BatchItemDoneViewProps> = (props) => {
                 /* Im Scan-Modus gibt es links nichts zu paaren: Ein Scan ist nicht
                    nach Aufgaben zerlegt. Deshalb hier weiter zwei Spalten. */
                 <div className={zeile}>
-                    <div className={linkeZelle}>
+                    <div className={cn(linkeZelle, "space-y-3")}>
                         <BatchScanViewer item={item} previewUrl={previewUrl} zielSeite={zielSeite} />
+                        {automatisch && (
+                            <div className="space-y-2" data-testid="text-unter-scan">
+                                <p className="text-xs font-medium text-muted-foreground m-0 px-1">Das hat Koreki gelesen</p>
+                                {aufgaben.filter(t => !t.vonMoodle).map(task => <React.Fragment key={task.name}>{erkannterText(task)}</React.Fragment>)}
+                            </div>
+                        )}
                     </div>
                     <div className={cn(rechteZelle, "space-y-3")}>
                         {aufgaben.map(task => (
@@ -162,16 +182,7 @@ export const BatchItemDoneView: React.FC<BatchItemDoneViewProps> = (props) => {
                         <MoodleFesteAufgabe key={task.name} item={item} name={task.name} />
                     ) : (
                         <div key={task.name} className={zeile}>
-                            <div className={linkeZelle}>
-                                <BatchSolutionTaskCell
-                                    item={item}
-                                    idx={idx}
-                                    task={task}
-                                    tasksLayout={tasksLayout}
-                                    studentSections={studentSections}
-                                    onUpdateText={onUpdateText}
-                                />
-                            </div>
+                            <div className={linkeZelle}>{erkannterText(task)}</div>
                             <div className={rechteZelle}>{einschaetzung(task)}</div>
                         </div>
                     ))}

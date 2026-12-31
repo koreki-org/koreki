@@ -2,7 +2,7 @@ import { renderHook, act } from '@testing-library/react';
 import { useOcrActions } from '../../../src/hooks/file-processor/useOcrActions';
 import { runExtractionStrategy, erkenneBilder } from '../../../src/lib/ai/extraction-logic';
 import { useBatchStore } from '../../../src/hooks/store/useBatchStore';
-import type { BatchFile, User, AppSettings, Task } from '../../../src/types';
+import type { BatchFile, User, AppSettings } from '../../../src/types';
 
 jest.mock('../../../src/lib/ai/extraction-logic', () => ({ runExtractionStrategy: jest.fn(), erkenneBilder: jest.fn() }));
 
@@ -48,12 +48,12 @@ const baue = (p: { files?: BatchFile[]; userData?: User | null; ocrStrategy?: st
         setBatchFiles,
         setCurrentProcessingIndex: jest.fn(),
         setIsLoadingBatch: jest.fn(),
-        setUserData: jest.fn(),
         userData: p.userData ?? ({ appMode: 'STANDARD' } as User),
         settings: { provider: 'mistral' } as AppSettings,
-        tasksLayout: [] as Task[],
+        modelSolution: 'Musterlösung',
         ocrStrategy: p.ocrStrategy,
-        internalProcessMapping
+        internalProcessMapping,
+        internalCorrectionPipeline: jest.fn()
     }));
 
     return { result, setBatchFiles, internalProcessMapping, dateien };

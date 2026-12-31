@@ -6,6 +6,8 @@ import { reiterNachWechsel } from '../lib/aufgaben-reiter';
 import { mitNeuenPunkten } from '../lib/kulanz';
 import { useBatchState } from './file-processor/useBatchState';
 import { useBatchStore } from './store/useBatchStore';
+import { useIstAutomatisch } from './store/useAblaufStore';
+import { zeigtBildNebenText } from '../lib/bild-neben-text';
 import { isLocalInstance } from '../lib/env-context';
 import { apiClient } from '@/lib/api-client';
 import { istVollstaendigGeschwaerzt } from '@/lib/privacy-utils';
@@ -40,7 +42,11 @@ export const useBatchStatus = (
     // --- UI Visibility States ---
     const expandedIdx = useBatchStore(s => s.aufgeklappteArbeit);
     const setExpandedIdx = useBatchStore(s => s.setAufgeklappteArbeit);
-    const [showScan, setShowScan] = useState<Record<number, boolean>>({});
+    // Ohne eigene Wahl: im Ablauf „Automatisch“ die Handschrift, sonst der erkannte Text.
+    const automatisch = useIstAutomatisch();
+    const [scanGewaehlt, setScanGewaehlt] = useState<Record<number, boolean>>({});
+    const zeigtScan = (idx: number, item: BatchFile) => scanGewaehlt[idx] ?? (automatisch && zeigtBildNebenText(item));
+    const schalteScan = (idx: number) => setScanGewaehlt(prev => ({ ...prev, [idx]: !zeigtScan(idx, batchFiles[idx]) }));
     const [showConfirm, setShowConfirm] = useState<'ocr' | 'process' | 'reset' | null>(null);
     const [mobileViewMode, setMobileViewMode] = useState<'text' | 'image'>('image');
     const [activeGroupName, setActiveGroupName] = useState<string>("");
@@ -136,7 +142,8 @@ export const useBatchStatus = (
     }, [settings, showConfirm]);
 
     const handleConfirmAction = useCallback(async () => {
-        const action = showConfirm === 'ocr' ? 'OCR Start' : showConfirm === 'reset' ? 'Reset Results' : 'Correction Batch Start';
+        const action = showConfirm === 'ocr' ? 'OCR Start' : showConfirm === 'reset' ? 'Reset Results'
+            : metrics.hasPendingOcr ? 'OCR and Correction Batch Start' : 'Correction Batch Start';
 
         // --- INDUSTRIAL BYPASS: No central logging for local instances ---
         if (!isLocalInstance() && showConfirm !== 'reset') {
@@ -166,7 +173,7 @@ export const useBatchStatus = (
             }, 100);
         }
         setShowConfirm(null);
-    }, [showConfirm, onExtractOCR, onProcess, onResetResults, CONFIRM_TEXT]);
+    }, [showConfirm, onExtractOCR, onProcess, onResetResults, CONFIRM_TEXT, metrics.hasPendingOcr]);
 
     // --- Review Handlers ---
     // `kulanz` setzt den Kulanz-Schalter; ohne Angabe bleibt er (s. `mitNeuenPunkten`).
@@ -215,7 +222,7 @@ export const useBatchStatus = (
 
     return {
         state: { 
-            expandedIdx, setExpandedIdx, showScan, setShowScan, showConfirm, setShowConfirm, 
+            expandedIdx, setExpandedIdx, zeigtScan, schalteScan, showConfirm, setShowConfirm, 
             mobileViewMode, setMobileViewMode, activeGroupName, setActiveGroupName,
             ocrStrategy, setOcrStrategy, showAnalytics, setShowAnalytics,
             showDigitalSlips, setShowDigitalSlips

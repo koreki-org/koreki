@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { BatchFile, Task, AppSettings, User } from '../../types';
 import { performAIRequest } from '../../lib/ai-logic';
-import { resolveOCRSource, applyRedactionsToPreviews } from '../../lib/privacy-utils';
+import { applyRedactionsToPreviews } from '../../lib/privacy-utils';
 import { runExtractionStrategy } from '../../lib/ai/extraction-logic';
 import { extractTextFromFile, renderDocumentPages } from '../../lib/file-utils';
 import { logger } from '../../lib/logger';
@@ -280,14 +280,14 @@ export const useProcessingPipeline = (
         }
     }, [userData, settings, tasksLayout, setUserData, setBatchFiles, setCurrentProcessingIndex, setIsLoadingBatch, ocrStrategy, internalProcessMapping]);
 
-    const { handleExtractOCR, processSingleOCR } = useOcrActions({
-        setBatchFiles, setCurrentProcessingIndex, setIsLoadingBatch, setUserData,
-        userData, settings, tasksLayout, ocrStrategy, internalProcessMapping
-    });
-
     const { internalCorrectionPipeline, processBatch, processSingleFile } = useCorrectionRun({
         setBatchFiles, setCurrentProcessingIndex, setIsLoadingBatch, setUserData,
         userData, settings, modelSolution, tasksLayout, ocrStrategy, expertProfileName
+    });
+
+    const { handleExtractOCR, processAutomatisch, processSingleOCR } = useOcrActions({
+        setBatchFiles, setCurrentProcessingIndex, setIsLoadingBatch, userData, settings,
+        modelSolution, ocrStrategy, internalProcessMapping, internalCorrectionPipeline
     });
 
     const { cleanAndExtractLayout } = useLayoutExtraction({
@@ -295,5 +295,5 @@ export const useProcessingPipeline = (
         setIsLoadingModel: state.setIsLoadingModel
     });
 
-    return { startExtraction, handleExtractOCR, processBatch, processSingleFile, processSingleOCR, cleanAndExtractLayout };
+    return { startExtraction, handleExtractOCR, processBatch, processAutomatisch, processSingleFile, processSingleOCR, cleanAndExtractLayout };
 };

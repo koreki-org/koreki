@@ -7,6 +7,7 @@ import { executeMistralRequest } from '@/lib/ai/mistral-provider';
 import { executeOpenAIRequest } from '@/lib/ai/openai-provider';
 import { executeOllamaRequest } from '@/lib/ai/ollama-logic';
 import { istAnfrageAbgelehnt } from '@/lib/ai/vision-nachricht';
+import { einstellungenZumLesen } from '@/lib/ai/lesemodell';
 import { checkAiBudget, checkCompliance, checkCreditsAvailable, performBillingAction } from '@/lib/billing';
 import { sanitizeClientAiSettings } from '@/lib/ai/client-settings-gate';
 import { logger } from '@/lib/logger';
@@ -83,7 +84,10 @@ export default withSecurity(async (req: AuthenticatedRequest, res: NextApiRespon
 
         // Im SaaS stammen Anbieter-Endpunkt und -Schluessel ausschliesslich aus
         // der Server-Env; lokale Instanzen behalten ihre eigene Konfiguration.
-        const settings = sanitizeClientAiSettings(clientSettings, req.url);
+        // Danach das Lesemodell einsetzen — in dieser Reihenfolge, damit die Wahl des
+        // Administrators gilt und nicht die des Browsers.
+        const bereinigt = sanitizeClientAiSettings(clientSettings, req.url);
+        const settings = bereinigt && einstellungenZumLesen(bereinigt);
 
         let seiten: string[][];
 

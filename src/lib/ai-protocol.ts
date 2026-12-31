@@ -42,6 +42,8 @@ export interface ProtokollEintrag {
     kulanz?: number;
     anbieter: string;
     modell: string;
+    /** Nur bei 'bewertung': womit die Arbeit gelesen wurde, wenn es ein anderes Modell war. */
+    lesemodell?: string;
     appVersion: string;
     dauerMs?: number;
     fehler?: string;
@@ -121,7 +123,8 @@ export function erzeugeBewertungsEintraege(
     schuelerNr: number,
     tasks: PunktStand[],
     settings: AppSettings,
-    dauerMs: number
+    dauerMs: number,
+    lesemodell?: string
 ): ProtokollEintrag[] {
     const herkunft = ermittleHerkunft(settings);
     return tasks.map(task => ({
@@ -129,7 +132,8 @@ export function erzeugeBewertungsEintraege(
         aufgabe: task.name || '—',
         maxPunkte: alsZahl(task.maxPoints),
         punkte: alsZahl(task.pointsObtained),
-        dauerMs: Math.round(dauerMs)
+        dauerMs: Math.round(dauerMs),
+        ...(lesemodell && { lesemodell })
     }));
 }
 
@@ -252,6 +256,7 @@ function alsZeile(e: ProtokollEintrag): string {
     if (e.kulanz) teile.push(`(davon Kulanz: +${e.kulanz})`);
     // Entscheidungen der Lehrkraft tragen keinen Anbieter — die KI war nicht beteiligt.
     if (!['bestaetigt', 'geprueft', 'ungeprueft', 'moodle'].includes(e.ereignis)) teile.push(`${e.anbieter}/${e.modell}`);
+    if (e.lesemodell) teile.push(`gelesen: ${e.lesemodell}`);
     teile.push(`v${e.appVersion}`);
     if (typeof e.dauerMs === 'number') teile.push(`${e.dauerMs}ms`);
     if (e.fehler) teile.push(`Fehler: ${e.fehler}`);

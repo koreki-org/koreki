@@ -153,11 +153,14 @@ export interface AppSettings {
     mistralKey?: string;
     ollamaUrl?: string;
     ollamaModel?: string;
+    /** Eigenes Modell fuer die Bilderkennung; leer = das der Korrektur (`lib/ai/lesemodell`). */
+    ollamaLesemodell?: string;
     customOllamaModel?: string;
     ollamaNumCtx?: number;
     openaiUrl?: string;
     openaiKey?: string;
     openaiModel?: string;
+    openaiLesemodell?: string;
     enableThinking?: boolean;
     /**
      * Denktiefe fuer OpenAI-kompatible Anbieter: `none`, `low`, `medium`, `high`.
@@ -218,6 +221,13 @@ export interface MoodleKennung {
     eingetragen?: { am: string; abdruck: string };
 }
 
+/** Was die Bilderkennung an einer Arbeit ergeben hat, bevor es den Aufgaben zugeordnet ist. */
+export interface GeleseneArbeit {
+    text: string;
+    pageCount: number;
+    angaben: Pick<BatchFile, 'previewDataUrls' | 'seitenTexte' | 'unvollstaendigeSeiten' | 'gelesenMit'>;
+}
+
 export interface BatchFile {
     file?: File;
     files?: File[];
@@ -265,6 +275,14 @@ export interface BatchFile {
      * nach einem zweiten Versuch (`lib/ocr-schleife`). Dort fehlt vermutlich Text.
      */
     unvollstaendigeSeiten?: number[];
+    /**
+     * Gelesen, aber noch keiner Aufgabe zugeordnet (`stapel-lauf.ts`). Bricht ein Lauf
+     * dazwischen ab, setzt der naechste hier fort statt neu zu lesen. Neue Schwaerzung
+     * verwirft es wie den erkannten Text.
+     */
+    gelesen?: GeleseneArbeit;
+    /** Eigenes Lesemodell, mit dem diese Arbeit gelesen wurde — fuers Protokoll (Art. 12). */
+    gelesenMit?: string;
     /**
      * Text- und Quelltextdateien einer ZIP-Abgabe, woertlich. Werden an den
      * erkannten Text gehaengt statt durch die Bilderkennung zu gehen
