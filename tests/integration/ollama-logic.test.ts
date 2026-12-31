@@ -233,40 +233,13 @@ describe('Ollama Provider - Layer 2 Integration Tests', () => {
         }));
     });
 
-    it('should use default temperatures (Gemma -> 0.5, Qwen -> 0.3, Others -> 0.2, 31b -> 0.2) when no settings temperature is defined', async () => {
+    /** 31.12.2026: Vorher hing der Wert am Modellnamen — ein eigenes Modell ordnete anders zu als die vorgeschlagenen. */
+    it.each(['gemma4:latest', 'gemma4:31b', 'my-custom-31b-model', 'qwen2.5:7b', 'mistral:latest'])('nutzt fuer %s dieselbe Standard-Temperatur', async modell => {
         mockInvoke.mockResolvedValue('{"tasks": [{"name": "Aufgabe 1", "maxPoints": 10}]}');
 
-        const baseSettings = { ollamaUrl: 'http://localhost:11434' };
-        const payload = { promptText: 'Test' };
-
-        // Gemma -> 0.5
-        await executeOllamaRequest('clean-and-analyze', payload as any, { ...baseSettings, ollamaModel: 'gemma4:latest' } as any);
-        expect(mockInvoke).toHaveBeenLastCalledWith('execute_ollama_command', expect.objectContaining({
-            temperature: 0.5
-        }));
-
-        // 31b (dense) -> 0.2
-        await executeOllamaRequest('clean-and-analyze', payload as any, { ...baseSettings, ollamaModel: 'my-custom-31b-model' } as any);
-        expect(mockInvoke).toHaveBeenLastCalledWith('execute_ollama_command', expect.objectContaining({
-            temperature: 0.2
-        }));
-
-        // gemma4:31b (dense) -> 0.2 (even though it contains 'gemma')
-        await executeOllamaRequest('clean-and-analyze', payload as any, { ...baseSettings, ollamaModel: 'gemma4:31b' } as any);
-        expect(mockInvoke).toHaveBeenLastCalledWith('execute_ollama_command', expect.objectContaining({
-            temperature: 0.2
-        }));
-
-        // Qwen -> 0.3
-        await executeOllamaRequest('clean-and-analyze', payload as any, { ...baseSettings, ollamaModel: 'qwen2.5:7b' } as any);
+        await executeOllamaRequest('clean-and-analyze', { promptText: 'Test' } as any, { ollamaUrl: 'http://localhost:11434', ollamaModel: modell } as any);
         expect(mockInvoke).toHaveBeenLastCalledWith('execute_ollama_command', expect.objectContaining({
             temperature: 0.3
-        }));
-
-        // Others -> 0.2 for clean-and-analyze
-        await executeOllamaRequest('clean-and-analyze', payload as any, { ...baseSettings, ollamaModel: 'mistral:latest' } as any);
-        expect(mockInvoke).toHaveBeenLastCalledWith('execute_ollama_command', expect.objectContaining({
-            temperature: 0.2
         }));
     });
 
@@ -313,14 +286,14 @@ describe('Ollama Provider - Layer 2 Integration Tests', () => {
         // 1. clean-and-map
         await executeOllamaRequest('clean-and-map', payload as any, customSettings as any);
         expect(mockInvoke).toHaveBeenLastCalledWith('execute_ollama_command', expect.objectContaining({
-            temperature: 0.5, // Gemma default instead of settings.temperature (0.8)
+            temperature: 0.3, // Fester Wert instead of settings.temperature (0.8)
             topP: 0.9        // System default topP instead of settings.topP (0.2)
         }));
 
         // 2. clean-and-analyze
         await executeOllamaRequest('clean-and-analyze', payload as any, customSettings as any);
         expect(mockInvoke).toHaveBeenLastCalledWith('execute_ollama_command', expect.objectContaining({
-            temperature: 0.5, // Gemma default instead of settings.temperature (0.8)
+            temperature: 0.3, // Fester Wert instead of settings.temperature (0.8)
             topP: 0.9        // System default topP instead of settings.topP (0.2)
         }));
     });

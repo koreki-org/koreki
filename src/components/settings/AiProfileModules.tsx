@@ -45,7 +45,7 @@ interface EditorProps {
     visionPresencePenalty: number;
     setVisionPresencePenalty: (v: number) => void;
 
-    provider?: string; visionMinimum?: number;
+    provider?: string;
     ollamaNumCtx: number;
     setOllamaNumCtx: (v: number) => void;
 }
@@ -63,7 +63,7 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
     visionTopP, setVisionTopP,
     visionMaxTokens, setVisionMaxTokens,
     visionPresencePenalty, setVisionPresencePenalty,
-    provider, visionMinimum = 0,
+    provider,
     ollamaNumCtx,
     setOllamaNumCtx
 }) => {
@@ -253,15 +253,15 @@ export const AiProfileEditor: React.FC<EditorProps> = ({
                             <ParameterSlider disabled={isSystemSelected}
                                 label="Vision Temperatur"
                                 tooltipTitle="Vision Temperatur"
-                                tooltipContent="Steuert die Temperatur speziell für die Handschriften-Erkennung (OCR). Für Qwen 3.6, 3.8 und Qwen 4 ist 0 am besten. Andere lokale Modelle brauchen mindestens 0.4, sonst bleiben sie bei unklaren Schriftzeichen hängen."
+                                tooltipContent="Steuert die Temperatur speziell für die Handschriften-Erkennung (OCR). Empfohlen ist 0, bei jedem Modell. Bleibt ein Modell auf einer Seite hängen, liest Koreki sie von selbst noch einmal mit einem etwas höheren Wert."
                                 value={visionTemperature}
                                 onChange={setVisionTemperature}
-                                min={visionMinimum.toFixed(1)}
+                                min="0.0"
                                 max="2.0"
                                 step="0.1"
                                 decimals={1}
                                 description={describeTemperature(visionTemperature, 'vision')}
-                                defaultHint={visionMinimum.toFixed(1)}
+                                defaultHint="0.0"
                             />
 
                             <ParameterSlider disabled={isSystemSelected}

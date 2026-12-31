@@ -1,6 +1,6 @@
 import type { AppSettings } from '../../types';
 import type { AIAction } from './prompt-dispatch';
-import { FREETEXT_TEMPERATURE_MINIMUM, TEMPERATURE_MINIMUM, TOP_P_DEFAULT, liestOhneUntergrenze, visionTemperaturUntergrenze } from './temperature-guidance';
+import { FREETEXT_TEMPERATURE_MINIMUM, TEMPERATURE_MINIMUM, TOP_P_DEFAULT } from './temperature-guidance';
 import { denktBeiAktion, STRUKTUR_AKTIONEN } from './denkschritt';
 
 /**
@@ -54,8 +54,6 @@ export interface ModellArt {
     isVision: boolean;
     isSystemAction: boolean;
     isReasoningModel: boolean;
-    isGemmaOrMoE: boolean;
-    isQwen: boolean;
     /**
      * Haelt das Modell die JSON-Vorgabe (`format`) ein, waehrend es denkt?
      *
@@ -84,10 +82,6 @@ export interface ModellArt {
 /**
  * Ordnet Modellnamen und Aktion den Eigenarten zu, an denen die Parameter
  * unten haengen.
- *
- * Die Ausschluesse bei Gemma/MoE sind Absicht: die dichten 31b/32b-Varianten
- * tragen zwar dieselben Namensbestandteile, neigen aber nicht zur
- * Wiederholungsschleife und brauchen den Temperaturboden nicht.
  */
 export function bestimmeModellArt(action: AIAction, model: string): ModellArt {
     const m = model.toLowerCase();
@@ -95,12 +89,6 @@ export function bestimmeModellArt(action: AIAction, model: string): ModellArt {
         isVision: action === 'vision',
         isSystemAction: SYSTEM_AKTIONEN.includes(action),
         isReasoningModel: m.includes('r1') || m.includes('qwq') || m.includes('reasoning'),
-        isGemmaOrMoE:
-            (m.includes('gemma') || m.includes('26b') || m.includes('a4b') || m.includes('moe')) &&
-            !m.includes('31b') &&
-            !m.includes('32b') &&
-            !m.includes('dense'),
-        isQwen: m.includes('qwen'),
         vertraegtJsonVorgabeBeimDenken: !m.includes('qwen3.8')
     };
 }
@@ -168,7 +156,7 @@ export const MINDEST_AUSGABE_BEIM_DENKEN = 24000;
 export function berechneSamplingParameter(e: SamplingEingabe): SamplingParameter {
     const { action, settings, promptOptions, promptCharCount, imageCount, hasResponseSchema } = e;
     const art = bestimmeModellArt(action, e.model);
-    const { isVision, isSystemAction, isReasoningModel, isGemmaOrMoE, isQwen } = art;
+    const { isVision, isSystemAction, isReasoningModel } = art;
     const modelLower = e.model.toLowerCase();
 
 
@@ -216,7 +204,8 @@ export function berechneSamplingParameter(e: SamplingEingabe): SamplingParameter
         targetTemp = settings.visionTemperature ?? promptOptions?.temperature ?? 0.0;
         targetTopP = settings.visionTopP ?? promptOptions?.topP ?? 1.0;
     } else if (isSystemAction) {
-        const defaultTemp = isGemmaOrMoE ? 0.5 : (isQwen ? 0.3 : 0.2);
+        // Fuer jedes Modell gleich (31.12.2026). Vorher 0.5 bei Gemma, 0.3 bei Qwen, sonst 0.2.
+        const defaultTemp = 0.3;
         const defaultTopP = 0.9;
 
         if (action === 'clean-and-map' || action === 'clean-and-analyze'
@@ -238,7 +227,7 @@ export function berechneSamplingParameter(e: SamplingEingabe): SamplingParameter
             // Versehen, sondern am 04.09.2026 gemessen.
             //
             // Zuerst bekamen die deterministischen Aktionen dieselben Werte wie die
-            // Aufbereitung (0.3 / 0.9 bei Qwen). Die Rechenketten-Pruefung fiel danach
+            // Aufbereitung (0.3 / 0.9). Die Rechenketten-Pruefung fiel danach
             // im Demo-Szenario aus: "Schritt 1 der Extraktion hat keine Formel". Der
             // Schueler schreibt dort als erste Zeile `Ich nutze die Formel E = A · η · H`
             // — eine Formelzeile OHNE Zahlen. Bei 0.3 liess das Modell das Feld
@@ -272,9 +261,8 @@ export function berechneSamplingParameter(e: SamplingEingabe): SamplingParameter
 
     // ─── Stabilitaetsboden ───────────────────────────────────────────────────
     // Nicht die paedagogische Regel, sondern der Schutz vor Endlosschleifen.
-    if (isVision) {
-        targetTemp = Math.max(targetTemp, visionTemperaturUntergrenze('ollama', e.model));
-    } else {
+    // Beim Lesen gibt es keinen: Dort faengt der zweite Leseversuch eine Schleife auf.
+    if (!isVision) {
         // Freitext zuerst: Dort wiederholt Qwen bei <= 0.1 ganze Absaetze, bis der
         // Puffer voll ist. In strukturierter Ausgabe haelt das Schema dagegen — es
         // zwingt die Antwort zum Ende, eine Schleife kann gar nicht entstehen.
@@ -341,8 +329,8 @@ export function berechneSamplingParameter(e: SamplingEingabe): SamplingParameter
 
     // Lesen und Zuordnen schreiben beide ab. Mit Bremse liess `qwen4` in der Zuordnung
     // Antworten aus, die fast nur aus wiederkehrenden Ziffern bestanden (14.12.2026).
-    // Die Zuordnung bleibt auf die gemessenen Fassungen beschraenkt.
-    const ohneBremse = isVision || (action === 'clean-and-map' && liestOhneUntergrenze(e.model));
+    // Gilt fuer jedes Modell, auch fuer selbst eingetragene.
+    const ohneBremse = isVision || action === 'clean-and-map';
     const repeatPenalty = ohneBremse ? 1.0 : 1.15;
     return { temperature: targetTemp, topP: targetTopP, numCtx, maxTokens, think, repeatPenalty, art };
 }

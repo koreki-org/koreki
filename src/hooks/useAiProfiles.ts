@@ -1,5 +1,4 @@
-import { TEMPERATURE_MINIMUM, TOP_P_DEFAULT, visionTemperaturUntergrenze } from '@/lib/ai/temperature-guidance';
-import { aktivesModell } from '@/lib/ai/gepruefte-konfiguration';
+import { TEMPERATURE_MINIMUM, TOP_P_DEFAULT } from '@/lib/ai/temperature-guidance';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { GRUNDWERTE, standardVorlage, modellAnzeige, STANDARD_VORLAGE_ID } from '@/lib/ai/ki-vorlagen';
 import { AppSettings, AiProfile } from '@/types';
@@ -407,8 +406,7 @@ export const useAiProfiles = (
         // Untergrenze gegen Wiederholungsschleifen; nach oben bleibt alles frei.
         const lokal = settings.provider === 'ollama' || settings.provider === 'openai-compatible';
         if (lokal && temperature < TEMPERATURE_MINIMUM) setTemperature(TEMPERATURE_MINIMUM);
-        setVisionTemperature(v => Math.max(v, visionTemperaturUntergrenze(settings.provider, aktivesModell(settings))));
-    }, [settings, temperature, visionTemperature]);
+    }, [settings, temperature]);
 
     return {
         profiles,

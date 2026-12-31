@@ -7,7 +7,6 @@ import { downloadFile } from '@/lib/file-utils';
 // Sub-Components
 import { AiProfileSidebar } from './settings/AiProfileSidebar';
 import { AiProfileEditor } from './settings/AiProfileModules';
-import { visionTemperaturUntergrenze } from '@/lib/ai/temperature-guidance';
 import { aktivesModell } from '@/lib/ai/gepruefte-konfiguration';
 import { modellAnzeige, verbindungAnzeige, kiStatus, geprueftesModell, KI_STATUS_TEXT } from '@/lib/ai/ki-vorlagen';
 
@@ -203,7 +202,6 @@ export const AiParamsModal: React.FC<AiParamsModalProps> = ({
                             setVisionPresencePenalty={setVisionPresencePenalty}
                             
                             provider={settings.provider}
-                            visionMinimum={visionTemperaturUntergrenze(settings.provider, aktivesModell(settings))}
                             ollamaNumCtx={ollamaNumCtx}
                             setOllamaNumCtx={setOllamaNumCtx}
                         />

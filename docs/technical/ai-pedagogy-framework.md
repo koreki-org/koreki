@@ -3,7 +3,7 @@ title: "AI Pedagogy Framework (V13/VRE)"
 description: "Framework für faire, präzise und pädagogisch sinnvolle KI-Korrekturen via VRE Parameter-Steuerung"
 author: "@principal_architect"
 date: "2026-04-06"
-last_updated: "2026-10-24"
+last_updated: "2026-12-31"
 status: "Approved"
 domain: "technical"
 security_classification: "Public"
@@ -97,7 +97,7 @@ Bei der Texterkennung (Vision) und Layout-Analyse (Mapping) wird eine **Temperat
 
 > [!NOTE]
 > **Ausnahme für Lokale Ollama-Modelle (Inferenz-Stabilität):** 
-> Bei der lokalen Ausführung über Ollama ( z. B. mit `gemma4` oder `qwen`) wird bei `clean-and-map` und `clean-and-analyze` eine höhere Mindesttemperatur verwendet (Gemma/MoE: `0.5`, Qwen: `0.3`, Sonstige: `0.2`), da extrem niedrige Temperaturen bei lokalen Modellen im JSON-Modus zu Endlosschleifen oder Inferenz-Abstürzen führen können.
+> Bei der lokalen Ausführung über Ollama ( z. B. mit `gemma4` oder `qwen`) wird bei `clean-and-map` und `clean-and-analyze` für jedes Modell die feste Temperatur `0.3` verwendet, da extrem niedrige Temperaturen bei lokalen Modellen im JSON-Modus zu Endlosschleifen oder Inferenz-Abstürzen führen können.
 
 ### Phase 2: Die Bewertung (Grading)
 Bei der inhaltlichen Bewertung (Correction) wird seit dem 25.08.2026 eine **Temperature von 0.1** verwendet (`TEMPERATURE_MINIMUM`).

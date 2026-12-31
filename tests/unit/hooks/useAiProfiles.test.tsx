@@ -1,7 +1,7 @@
 import { renderHook, act } from '@testing-library/react';
 import { useAiProfiles, STANDARD_AI_PROFILE } from '../../../src/hooks/useAiProfiles';
 import { isDesktopTarget } from '../../../src/lib/env-context';
-import { TEMPERATURE_MINIMUM, TOP_P_DEFAULT, VISION_TEMPERATURE_MINIMUM } from '@/lib/ai/temperature-guidance';
+import { TEMPERATURE_MINIMUM, TOP_P_DEFAULT } from '@/lib/ai/temperature-guidance';
 
 // Mock env context
 jest.mock('../../../src/lib/env-context', () => ({
@@ -64,20 +64,19 @@ describe('useAiProfiles Hook 🧪🛡️', () => {
 
         const { result: resultOllama } = renderHook(() => useAiProfiles(mockSettings, mockOnSave, mockOnClose));
         expect(resultOllama.current.temperature).toBe(TEMPERATURE_MINIMUM);
-        // Vision liegt hoeher: Zu kalt bleiben lokale Modelle beim Lesen einer Seite haengen.
-        expect(resultOllama.current.visionTemperature).toBe(VISION_TEMPERATURE_MINIMUM);
+        // Beim Lesen gibt es keine Untergrenze, bei keinem Modell (31.12.2026).
+        expect(resultOllama.current.visionTemperature).toBe(0);
 
         // Reset and test with openai-compatible
         mockSettings.provider = 'openai-compatible';
         const { result: resultOpenAI } = renderHook(() => useAiProfiles(mockSettings, mockOnSave, mockOnClose));
         expect(resultOpenAI.current.temperature).toBe(TEMPERATURE_MINIMUM);
-        expect(resultOpenAI.current.visionTemperature).toBe(VISION_TEMPERATURE_MINIMUM);
+        expect(resultOpenAI.current.visionTemperature).toBe(0);
     });
 
-    /** 30.10.2026: Qwen liest ohne Untergrenze besser — gemessen, siehe temperature-guidance.ts. */
-    it('laesst die Vision-Temperatur bei Qwen auf 0', () => {
+    it.each(['qwen3.8:27b-mtp-q4_K_M', 'eigenes-lesemodell:latest'])('laesst die Vision-Temperatur bei %s auf 0', modell => {
         mockSettings.provider = 'ollama';
-        mockSettings.ollamaModel = 'qwen3.8:27b-mtp-q4_K_M';
+        mockSettings.ollamaModel = modell;
         mockSettings.temperature = 0.0;
         mockSettings.visionTemperature = 0.0;
 

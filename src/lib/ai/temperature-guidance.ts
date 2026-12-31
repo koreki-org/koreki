@@ -63,59 +63,15 @@ export const FREETEXT_TEMPERATURE_MINIMUM = 0.2;
  */
 export const TOP_P_DEFAULT = 0.95;
 
-/**
- * Untergrenze fuer die Bilderkennung.
+/*
+ * Die Bilderkennung hat KEINE Untergrenze (seit 31.12.2026), fuer kein Modell.
  *
- * Deutlich hoeher als beim Bewerten, und das ist kein Widerspruch: Beim Abschreiben
- * einer Seite ist zwar jede Kreativitaet eine Halluzination — aber lokale Modelle
- * bleiben bei zu kalter Einstellung an Wiederholungen haengen, statt die Seite
- * fertig zu lesen. Ein abgebrochener Text ist schlimmer als ein unsicheres Wort.
- *
- * Der Wert stand bis zum 25.08.2026 an drei Stellen verschieden: Das Standardprofil
- * lieferte 0.0, die Oberflaeche hob auf 0.2, und der Ollama-Pfad rechnete mit 0.4.
- * Die Lehrkraft sah also eine Zahl, mit der nie gerechnet wurde.
+ * Bis dahin lasen nur namentlich gemessene Qwen-Fassungen mit 0, jedes andere lokale
+ * Modell mit 0.4. Ein selbst eingetragenes Modell las dadurch mit anderen Werten als die
+ * vorgeschlagenen, ohne dass es jemand eingestellt hatte. Den Schutz vor
+ * Wiederholungsschleifen traegt der zweite Leseversuch (`fuerZweitenVersuch` in
+ * `extraction-logic.ts`): anderer Startwert, Temperatur mindestens 0.3.
  */
-export const VISION_TEMPERATURE_MINIMUM = 0.4;
-
-/**
- * Untergrenze fuer die Bilderkennung bei diesem Anbieter und Modell — die EINE
- * Quelle fuer Berechnung, Hook und Regler im Intelligenz-Modal.
- *
- * Qwen braucht sie nicht. Gemessen am 30.10.2026 an einer echten Klassenarbeit
- * (Referenz: 4 Seiten von Hand abgeschrieben, Fehler je Wort): `qwen3.8` 9,4 % mit
- * Temperatur 0.4 und `repeat_penalty` 1.2, 6,9 % mit 0 und 1.0, dazu weniger frei
- * Erfundenes; `qwen3.6` 13,4 % gegen 8,4 %. Alle 27 beschriebenen Seiten liefen bei
- * beiden Modellen ohne Haenger durch.
- *
- * Fuer andere lokale Modelle bleibt sie: `gemma4:12b` lief ohne sie auf einer
- * Seite in die Zeitgrenze und wiederholte auf einer anderen eine Zeile fuenfmal.
- */
-export function visionTemperaturUntergrenze(anbieter: string | undefined, modell: string | undefined): number {
-    const lokal = anbieter === 'ollama' || anbieter === 'openai-compatible';
-    if (!lokal || liestOhneUntergrenze(modell)) return 0;
-    return VISION_TEMPERATURE_MINIMUM;
-}
-
-/**
- * Die Fassungen, fuer die das Lesen ohne Temperatur-Untergrenze gemessen ist —
- * namentlich, nicht als Familie. Die Wiederholungsbremse haengt beim Lesen seit dem
- * 29.12.2026 nicht mehr an dieser Liste, sie ist dort fuer jedes Modell aus.
- *
- * Bis zum 04.12.2026 galt die Regel fuer jedes Modell mit „qwen“ im Namen. Qwen 4
- * fiel damit ungemessen darunter und lief beim ersten Lesetest auf einer von 27
- * Seiten in genau die Wiederholungsschleife, gegen die die Untergrenze schuetzt.
- * Ein neues Modell bekommt den Schutz, bis es gemessen ist.
- *
- * QWEN 4 IST SEIT DEM 13.12.2026 DABEI, in der gemessenen Fassung. Seine Schleifen kamen
- * aus der Leseanweisung: Es wiederholte die frei stehende Marke ` (?)` ohne Ende. Seit die
- * Marke am Wort klebt (`vision/system.md`), hing 1 von 260 gelesenen Seiten.
- */
-const OHNE_UNTERGRENZE_GEMESSEN = ['qwen3.6', 'qwen3.8', 'qwen4:35b-a3b'] as const;
-
-export function liestOhneUntergrenze(modell: string | undefined): boolean {
-    const m = (modell ?? '').toLowerCase();
-    return OHNE_UNTERGRENZE_GEMESSEN.some(k => m.includes(k));
-}
 
 /**
  * Beschreibt, was ein Temperaturwert praktisch bedeutet.

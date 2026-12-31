@@ -132,7 +132,7 @@ const SIZE_BASELINE: Record<string, number> = {
     // gewinnt. Ohne ihn wird die Zeile beim naechsten Aufraeumen entfernt.
     // 498 -> 468: Loeschen und Umbenennen gehen jetzt ueber den
     // gemeinsamen profile-store, nicht mehr ueber eigene Desktop/Server-Zweige.
-    'hooks/useAiProfiles.ts': 456,
+    'hooks/useAiProfiles.ts': 454,
     // +5: initialTrace nimmt ausdruecklich beide Rechenketten-Formen entgegen —
     // der Rumpf unterschied sie schon, der Typ verschwieg es.
     'components/batch/CalcTraceModal.tsx': 413,

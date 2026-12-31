@@ -49,7 +49,7 @@ describe('Temperatur nach Aufgabenart', () => {
             const heiss = rechne(action, 'llama3', { temperature: 0.9 });
             const ohne = rechne(action, 'llama3');
             expect(heiss.temperature).toBe(ohne.temperature);
-            expect(heiss.temperature).toBe(0.2);
+            expect(heiss.temperature).toBe(0.3);
         }
     );
 
@@ -95,7 +95,7 @@ describe('Temperatur nach Aufgabenart', () => {
 
     /**
      * GEMESSEN AM 04.09.2026. Zwischenzeitlich bekamen die Schema-Aktionen dieselben
-     * Werte wie `clean-and-map` (0.3 / 0.9 bei Qwen) — gleiche Regel, gleiche Zahlen.
+     * Werte wie `clean-and-map` (0.3 / 0.9) — gleiche Regel, gleiche Zahlen.
      * Daraufhin fiel die Rechenketten-Pruefung im Demo-Szenario aus: "Schritt 1 der
      * Extraktion hat keine Formel". Die erste Zeile dort ist eine Formelzeile OHNE
      * Zahlen; bei 0.3 liess das Modell das Feld weg.
@@ -183,8 +183,7 @@ describe('Temperatur nach Aufgabenart', () => {
     it('setzt bei der Bilderkennung keine eigene Kreativitaet an', () => {
         const r = rechne('vision', 'llama3');
         expect(r.art.isVision).toBe(true);
-        // 0.0 aus der Regel, angehoben auf den Bild-Stabilitaetsboden.
-        expect(r.temperature).toBe(0.4);
+        expect(r.temperature).toBe(0);
     });
 });
 
@@ -218,16 +217,6 @@ describe('Stabilitaetsboden lokaler Modelle', () => {
 
     it('laesst hoehere Werte unangetastet', () => {
         expect(rechne('correction', 'gemma3:12b', { temperature: 0.7 }).temperature).toBe(0.7);
-    });
-
-    /**
-     * Die dichten 31b/32b-Varianten tragen dieselben Namensbestandteile,
-     * neigen aber nicht zur Wiederholungsschleife. Ihnen den Boden aufzuzwingen
-     * hiesse, unnoetig Praezision zu verschenken.
-     */
-    it('nimmt die dichten 31b/32b-Varianten aus', () => {
-        expect(bestimmeModellArt('correction', 'gemma3-32b-dense').isGemmaOrMoE).toBe(false);
-        expect(rechne('correction', 'gemma3-32b-dense', { temperature: 0.1 }).temperature).toBe(0.1);
     });
 
     it('hebt eine glatte Null bei uebrigen Modellen auf 0.1', () => {

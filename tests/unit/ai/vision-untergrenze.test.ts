@@ -1,51 +1,44 @@
 /**
- * Waechter: Eine Untergrenze fuer die Bilderkennung — Qwen frei, andere lokal 0.4.
+ * Waechter: Ein selbst eingetragenes Modell bekommt dieselben Werte wie die vorgeschlagenen.
  *
- * ANLASS (30.10.2026). Temperatur 0.4 und `repeat_penalty` 1.2 kosteten Qwen messbar
- * Lesequalitaet; Gemma blieb ohne Untergrenze aber haengen. Berechnung, Hook und
- * Regler im Modal lesen deshalb dieselbe Funktion — die Lehrkraft soll keine Zahl
- * sehen, mit der nicht gerechnet wird.
+ * ANLASS (31.12.2026). Temperatur-Untergrenze, Wiederholungsbremse und Zuordnungstemperatur
+ * hingen am Modellnamen. Wer ein eigenes Modell eintrug, las und ordnete mit anderen Werten
+ * zu, ohne sie eingestellt zu haben. Eine neue Namensregel faellt hier durch.
  */
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { berechneSamplingParameter } from '../../../src/lib/ai/ollama-sampling';
-import { VISION_TEMPERATURE_MINIMUM, visionTemperaturUntergrenze } from '../../../src/lib/ai/temperature-guidance';
 import { fuerZweitenVersuch } from '../../../src/lib/ai/extraction-logic';
+import { GRUNDWERTE } from '../../../src/lib/ai/ki-vorlagen';
+import type { AIAction } from '../../../src/lib/ai/prompt-dispatch';
 import type { AppSettings } from '../../../src/types';
 
-const sampling = (model: string, action: 'vision' | 'correction' | 'clean-and-map' = 'vision', zweiterVersuch = false) => berechneSamplingParameter({
-    action,
-    model,
-    settings: (zweiterVersuch ? fuerZweitenVersuch : (s: AppSettings) => s)({ visionTemperature: 0, temperature: 0.1 } as AppSettings),
-    promptCharCount: 100,
-    imageCount: 1,
-    hasResponseSchema: false
-});
+const VORGESCHLAGEN = 'qwen3.8:27b-mtp-q4_K_M';
+const ANDERE = ['qwen3.6:35b', 'qwen4:35b-a3b-q4_K_M', 'qwen4:latest', 'gemma4:12b', 'gemma4:31b', 'eigenes-lesemodell:latest'];
+const AKTIONEN: AIAction[] = ['vision', 'clean-and-map', 'clean-and-analyze', 'correction', 'second-opinion', 'calc-trace-extraction', 'generate-graph'];
 
-describe('visionTemperaturUntergrenze', () => {
-    it('ist fuer Qwen auf Ollama und OpenAI-kompatibel 0', () => {
-        expect(visionTemperaturUntergrenze('ollama', 'qwen3.8:27b-mtp-q4_K_M')).toBe(0);
-        expect(visionTemperaturUntergrenze('openai-compatible', 'Qwen3.8-27B-NVFP4')).toBe(0);
+const sampling = (model: string, action: AIAction = 'vision', zweiterVersuch = false) => {
+    const settings = { ...GRUNDWERTE } as AppSettings;
+    const { art: _art, ...werte } = berechneSamplingParameter({
+        action,
+        model,
+        settings: zweiterVersuch ? fuerZweitenVersuch(settings) : settings,
+        promptCharCount: 100,
+        imageCount: 1,
+        hasResponseSchema: false
+    });
+    return werte;
+};
+
+describe('Jedes Modell auf Ollama bekommt dieselben Standardwerte', () => {
+    it.each(AKTIONEN.flatMap(aktion => ANDERE.map(modell => [aktion, modell] as const)))('%s mit %s', (aktion, modell) => {
+        expect(sampling(modell, aktion)).toEqual(sampling(VORGESCHLAGEN, aktion));
     });
 
-    it('bleibt fuer andere lokale Modelle', () => {
-        expect(visionTemperaturUntergrenze('ollama', 'gemma4:12b')).toBe(VISION_TEMPERATURE_MINIMUM);
-    });
-
-    /** 13.12.2026: gemessen mit der am Wort klebenden Marke `Wort(?)` — 1 Haenger auf 260 Seiten. */
-    it('entfaellt fuer Qwen 4 nur in der gemessenen Fassung', () => {
-        expect(visionTemperaturUntergrenze('ollama', 'qwen4:35b-a3b-q4_K_M')).toBe(0);
-        expect(sampling('qwen4:35b-a3b-q4_K_M')).toMatchObject({ temperature: 0, repeatPenalty: 1.0 });
-    });
-
-    /** 04.12.2026: Qwen 4 lief ohne Untergrenze in eine Schleife — die Regel gilt nur fuer gemessene Fassungen. */
-    it('gilt nicht fuer ungemessene Qwen-Fassungen', () => {
-        expect(visionTemperaturUntergrenze('ollama', 'qwen4:latest')).toBe(VISION_TEMPERATURE_MINIMUM);
-        expect(visionTemperaturUntergrenze('openai-compatible', 'Qwen4-35B-A3B')).toBe(VISION_TEMPERATURE_MINIMUM);
-    });
-
-    it('gilt nicht fuer Mistral', () => {
-        expect(visionTemperaturUntergrenze('mistral', 'mistral-medium-2604')).toBe(0);
+    it('auch im zweiten Leseversuch', () => {
+        for (const modell of ANDERE) {
+            expect(sampling(modell, 'vision', true)).toEqual(sampling(VORGESCHLAGEN, 'vision', true));
+        }
     });
 });
 
@@ -59,37 +52,28 @@ describe('Marke fuer unsichere Woerter in der Leseanweisung', () => {
     });
 });
 
-describe('Bilderkennung auf Ollama', () => {
-    it('Qwen liest kalt und ohne Wiederholungsbremse', () => {
-        const s = sampling('qwen3.8:27b-mtp-q4_K_M');
-        expect(s.temperature).toBe(0);
-        expect(s.repeatPenalty).toBe(1.0);
+describe('Bilderkennung und Zuordnung auf Ollama', () => {
+    it('lesen kalt und ohne Wiederholungsbremse', () => {
+        expect(sampling(VORGESCHLAGEN)).toMatchObject({ temperature: 0, repeatPenalty: 1.0 });
     });
 
-    /**
-     * 29.12.2026: Die Bremse hing am Modellnamen — `qwen4:latest` las mit 1.2, dasselbe Modell
-     * unter seinem vollen Namen mit 1.0. Beim Lesen ist sie jetzt fuer jedes Modell aus.
-     */
-    it.each(['gemma4:12b', 'qwen4:latest', 'eigenes-lesemodell:latest'])('%s behaelt die Untergrenze, liest aber ohne Bremse', modell => {
-        expect(sampling(modell)).toMatchObject({ temperature: VISION_TEMPERATURE_MINIMUM, repeatPenalty: 1.0 });
+    it('achten auf einen selbst eingestellten Wert', () => {
+        const r = berechneSamplingParameter({
+            action: 'vision', model: 'eigenes-lesemodell:latest', settings: { visionTemperature: 0.2 } as AppSettings,
+            promptCharCount: 100, imageCount: 1, hasResponseSchema: false
+        });
+        expect(r.temperature).toBe(0.2);
     });
 
     /** Bei 0 wirkt ein anderer Startwert nicht — deshalb steigt die Temperatur mit, die Bremse nie. */
     it('der zweite Versuch aendert Startwert und Temperatur, nicht die Bremse', () => {
-        for (const modell of ['qwen3.8:27b-mtp-q4_K_M', 'qwen4:35b-a3b-q4_K_M']) {
-            expect(sampling(modell, 'vision', true)).toMatchObject({ temperature: 0.3, repeatPenalty: 1.0 });
-        }
-        expect(sampling('gemma4:12b', 'vision', true)).toMatchObject({ temperature: VISION_TEMPERATURE_MINIMUM, repeatPenalty: 1.0 });
+        expect(sampling(VORGESCHLAGEN, 'vision', true)).toMatchObject({ temperature: 0.3, repeatPenalty: 1.0 });
         expect(fuerZweitenVersuch({}).visionFehlversuche).toBe(1);
     });
 
     /** 14.12.2026: Mit Bremse fehlten Antworten aus wiederkehrenden Ziffern. */
-    it('die Zuordnung schreibt ebenfalls ohne Bremse ab, wo das gemessen ist', () => {
-        expect(sampling('qwen4:35b-a3b-q4_K_M', 'clean-and-map').repeatPenalty).toBe(1.0);
-        expect(sampling('gemma4:12b', 'clean-and-map').repeatPenalty).toBe(1.15);
-    });
-
-    it('die Bewertung bleibt unberuehrt', () => {
-        expect(sampling('qwen3.8:27b-mtp-q4_K_M', 'correction').repeatPenalty).toBe(1.15);
+    it('die Zuordnung schreibt ebenfalls ohne Bremse ab, die Bewertung behaelt sie', () => {
+        expect(sampling(VORGESCHLAGEN, 'clean-and-map').repeatPenalty).toBe(1.0);
+        expect(sampling(VORGESCHLAGEN, 'correction').repeatPenalty).toBe(1.15);
     });
 });
