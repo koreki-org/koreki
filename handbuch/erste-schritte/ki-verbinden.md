@@ -18,7 +18,9 @@ Die KI läuft auf deinem Gerät. **Keine Schülerarbeit verlässt deinen Rechner
 
 Hast du die Einrichtung übersprungen, öffnest du sie in den Einstellungen unter **Ollama Lokal** mit **Einrichten**. Den Knopf siehst du, solange Ollama nicht erreichbar ist.
 
-**Unter Linux und in der Community-Version** installierst du Ollama einmal selbst:
+**In der Community-Version** fragt der Installationsassistent bei einer neuen Installation nach der KI: [Welche KI soll Koreki nutzen?](/schule/#ki-auswahl)
+
+**Koreki Desktop unter Linux und bestehende Community-Installationen:** Ollama installierst du einmal selbst.
 
 1. [Ollama herunterladen](https://ollama.com/download) und installieren.
 2. In Koreki die Einstellungen öffnen und unter **KI-Anbieter** den Eintrag **Ollama Lokal** wählen.
