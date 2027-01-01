@@ -12,7 +12,8 @@ jest.mock('@tauri-apps/api/core', () => ({
 
 // Mock env context
 jest.mock('../../src/lib/env-context', () => ({
-    isDesktopTarget: jest.fn()
+    isDesktopTarget: jest.fn(),
+    hasTauriRuntime: jest.fn(() => false)
 }));
 
 const mockInvoke = invoke as jest.Mock;
@@ -72,6 +73,13 @@ describe('Ollama Provider - Layer 2 Integration Tests', () => {
         mockInvoke.mockRejectedValueOnce(abbruch);
         await expect(executeOllamaRequest('correction', { promptText: 'Test' } as any, mockSettings as any))
             .rejects.toThrow(/token repeat limit/);
+    });
+
+    /** 01.01.2027: Der Desktop meldete nur „Ollama Verbindung fehlgeschlagen“. */
+    it('sagt auch auf dem Desktop, dass das Modell fehlt', async () => {
+        mockInvoke.mockRejectedValueOnce('Ollama HTTP Error 404: {"error":"model \'mistral:7b-instruct-q4_K_M\' not found"}');
+        await expect(executeOllamaRequest('correction', { promptText: 'Test' } as any, mockSettings as any))
+            .rejects.toThrow(/mistral:7b-instruct-q4_K_M“ ist bei Ollama nicht geladen/);
     });
 
     /**

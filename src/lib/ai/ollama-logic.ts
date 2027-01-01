@@ -7,6 +7,7 @@ import { AppSettings } from '../../types';
 import { isDesktopTarget, hasTauriRuntime } from '@/lib/env-context';
 import { AIProviderError } from './provider-error';
 import { requireOllamaConnection } from './provider-connection';
+import { findeModell, meldetFehlendesModell, modellFehlt } from './ollama-modell';
 import { parseLlmJson, LlmJsonParseError } from './llm-json';
 import { buildPromptForAction, PromptPayload } from './prompt-dispatch';
 import { berechneSamplingParameter, mitJsonVorgabe } from './ollama-sampling';
@@ -82,14 +83,13 @@ export async function executeOllamaRequest(
     const baseUrl = normalizeOllamaUrl(connection.baseUrl);
     let model = connection.model.trim();
 
-    // Dynamically resolve model name against available local models
-    try {
-        const { models } = await fetchOllamaModels(baseUrl);
-        if (models && models.length > 0) {
-            model = resolveOllamaModel(model, models);
-        }
-    } catch (e) {
-        logger.warn("Failed to dynamically resolve Ollama model name:", e);
+    // Fehlt das Modell, hier anhalten statt ein anderes zu nehmen (siehe ./ollama-modell).
+    // Eine leere Liste heisst auch „keine Antwort“; dann meldet es der Aufruf unten.
+    const { models } = await fetchOllamaModels(baseUrl);
+    if (models.length > 0) {
+        const vorhanden = findeModell(model, models);
+        if (!vorhanden) throw modellFehlt(model);
+        model = vorhanden;
     }
 
     const isVision = action === 'vision';
@@ -187,6 +187,7 @@ export async function executeOllamaRequest(
         } catch (error) {
             // Der Desktop-Weg streamt nicht: Bei einer Schleife kommt nur die Fehlerzeile, kein Teiltext.
             if (isVision && WIEDERHOLUNGS_ABBRUCH.test(String(error))) return { text: ABBRUCH_MARKE };
+            if (meldetFehlendesModell(String(error))) throw modellFehlt(model);
             logger.error("Ollama Backend Proxy Error:", error);
             throw new Error(`Ollama Verbindung fehlgeschlagen: ${error}`);
         }
@@ -264,6 +265,7 @@ export async function executeOllamaRequest(
 
         if (!response.ok) {
             const errText = await response.text().catch(() => '');
+            if (meldetFehlendesModell(errText)) throw modellFehlt(model);
             throw new AIProviderError('Ollama', response.status, errText || response.statusText);
         }
 
@@ -451,43 +453,4 @@ export async function fetchOllamaModels(baseUrl: string): Promise<{ models: stri
             clearTimeout(timeoutId);
         }
     }
-}
-
-/**
- * Resolves a requested model name to the best available match.
- */
-export function resolveOllamaModel(requested: string, available: string[]): string {
-    if (available.length === 0) return requested;
-    
-    // 1. Exact Match
-    if (available.includes(requested)) return requested;
-    
-    // 2. Intelligent Prefix Match
-    const parts = requested.split(':');
-    const namePart = parts[0].toLowerCase();
-    
-    const candidates = available.filter(m => m.toLowerCase().includes(namePart));
-    
-    if (candidates.length > 0) {
-        const sorted = [...candidates].sort((a, b) => {
-            const aStart = a.toLowerCase().startsWith(namePart);
-            const bStart = b.toLowerCase().startsWith(namePart);
-            if (aStart && !bStart) return -1;
-            if (!aStart && bStart) return 1;
-            return 0;
-        });
-
-        const latest = sorted.find(c => c.endsWith(':latest'));
-        if (latest) return latest;
-        
-        return sorted[0];
-    }
-
-    const brand = namePart.split(/[0-9.]/)[0];
-    if (brand.length > 2) {
-        const brandCandidates = available.filter(m => m.toLowerCase().includes(brand));
-        if (brandCandidates.length > 0) return brandCandidates[0];
-    }
-    
-    return requested;
 }

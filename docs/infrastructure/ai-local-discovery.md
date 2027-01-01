@@ -13,10 +13,10 @@ Um die User Experience bei der Nutzung lokaler LLMs (Ollama) zu optimieren, impl
 ## Features
 
 ### 1. AMDS (Automatic Model Discovery & Selection)
-Das System löst generische Modell-Presets (z. B. "Gemma 31B") automatisch auf die lokal installierten Versionen auf.
-- **Logik**: Fuzzy-Matching über den Modellnamen (Präfix-Matching).
-- **Priorisierung**: `:latest` Tags werden bevorzugt behandelt.
-- **UI-Feedback**: Erfolgreiche Auflösungen werden mit einem Info-Badge ("Lokal aufgelöst zu...") markiert.
+Seit 01.01.2027 gilt: Korrigiert wird mit dem gewählten Modell oder gar nicht. Ein anderes Modell derselben Marke nimmt Koreki nie still.
+- **In den Einstellungen** (`vorhandeneFassung`, `src/components/settings/ollama-vorschlaege.ts`): Liegt ein Vorschlag unter einem genaueren Tag oder unter `:latest`, übernimmt Koreki diesen Tag und zeigt ihn an („Geladen, in der Fassung …“). Eine andere Größe zählt als anderes Modell.
+- **Beim Aufruf** (`findeModell`, `src/lib/ai/ollama-modell.ts`): genau dieser Name, ohne Tag auch `:latest`. Fehlt das Modell, endet der Aufruf vor der Bewertung mit einer Meldung für die Lehrkraft.
+- **Nachladen**: direkt unter dem gewählten Modell, siehe [KI-Anbieter-Infrastruktur](../technical/ai-provider-infrastructure.md).
 
 ### 2. SSL-Fidelity (Self-Signed Certificates)
 Für Enterprise-Umgebungen unterstützt die Desktop-App die Verbindung zu Ollama-Instanzen über HTTPS mit selbstsignierten Zertifikaten.

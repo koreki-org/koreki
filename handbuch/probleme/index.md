@@ -20,9 +20,9 @@ Koreki findet Ollama unter der eingetragenen Adresse nicht. In der Community-Ver
 2. Prüfe in den Einstellungen von Koreki die **Ollama Adresse**. Läuft Ollama auf demselben Rechner, lautet sie `http://127.0.0.1:11434`.
 3. Läuft Ollama auf einem anderen Rechner, etwa dem Schulserver, muss dieser im Netz erreichbar sein. Das richtet die Person ein, die den Server betreut.
 
-### „… ist noch nicht geladen“
+### „… ist noch nicht geladen“ oder „Das Modell … ist bei Ollama nicht geladen“ {#modell-fehlt}
 
-Koreki erreicht Ollama, aber das Modell fehlt dort. Klicke in den Einstellungen unter dem gewählten Modell auf **Laden**. Es ist mehrere Gigabyte groß; der Download dauert eine Weile.
+Koreki erreicht Ollama, aber das Modell fehlt dort. Koreki bewertet dann nichts, statt unbemerkt ein anderes Modell zu nehmen. Klicke in den Einstellungen unter dem gewählten Modell auf **Laden**. Es ist mehrere Gigabyte groß; der Download dauert eine Weile. Danach startest du die Korrektur noch einmal. In einer Schulinstallation macht das die Administration.
 
 ### Der Download eines Modells bricht ab {#modell-laden}
 

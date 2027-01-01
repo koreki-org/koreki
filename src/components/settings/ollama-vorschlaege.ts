@@ -1,4 +1,5 @@
 import type { AppSettings } from '@/types';
+import { findeModell } from '@/lib/ai/ollama-modell';
 
 /**
  * Die vorgeschlagenen Ollama-Modelle — EINE Liste.
@@ -47,15 +48,13 @@ export const groesseInBytes = (modell: string): number | undefined => {
 /**
  * Liegt dieses Modell auf dem Server — und unter welchem Tag?
  *
- * Bewusst strenger als `resolveOllamaModel`: Das nimmt notfalls ein anderes Modell
- * derselben Marke. In den Einstellungen wurde so aus „Qwen 3.8“ stillschweigend
+ * Nie ein anderes Modell derselben Marke: Aus „Qwen 3.8“ wurde stillschweigend
  * „Qwen 4“, wenn nur dieses geladen war, und „fehlt“ erschien nie (01.01.2027).
  */
 export function vorhandeneFassung(modell: string, installiert: string[]): string | undefined {
-    if (installiert.includes(modell)) return modell;
-    // Ohne Tag meint Ollama `:latest`; ein eigenes Modell mit Tag ist genau dieses.
-    if (!modell.includes(':')) return installiert.find(m => m === `${modell}:latest`);
-    if (!VORSCHLAG_IDS.includes(modell)) return undefined;
+    const genau = findeModell(modell, installiert);
+    // Ein eigenes Modell ist genau dieses; nur ein Vorschlag darf unter einem anderen Tag liegen.
+    if (genau || !VORSCHLAG_IDS.includes(modell)) return genau;
     // Genauer benannt (`gemma4:31b-it-…`) oder `:latest`. Eine andere Groesse ist ein
     // anderes Modell: Aus „Gemma 31B“ wurde sonst `gemma4:12b`.
     return installiert.find(m => m.startsWith(`${modell}-`))
