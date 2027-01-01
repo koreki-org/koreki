@@ -12,7 +12,7 @@ import https from 'node:https';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import os from 'node:os';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -258,6 +258,25 @@ async function bestehendeKonfiguration(envPath) {
   return fs.readFileSync(envPath, 'utf8');
 }
 
+// „Welche KI soll Koreki nutzen?“ — die Frage liegt in der freigegebenen Version neben
+// den Compose-Dateien, denn nur die kennen die Werte (siehe Kopf von ki-einrichtung.mjs).
+// Diese Datei hier kommt dagegen immer frisch von `main`: Fehlt das Modul dort noch,
+// bleibt es bei der bisherigen Frage nach dem Mistral-Schluessel.
+async function kiEinrichten() {
+  const modul = path.join(TARGET_DIR, 'scripts/cli/ki-einrichtung.mjs');
+  if (!fs.existsSync(modul)) {
+    const mistralKey = await askQuestion('Mistral API Key (Optional, press Enter to skip)', '');
+    return { envZeilen: `MISTRAL_API_KEY=${mistralKey}`, nachDemStart: async () => {} };
+  }
+  const ki = await import(pathToFileURL(modul).href);
+  const welt = ki.echteWelt({ frage: askQuestion, c });
+  const plan = await ki.frageKi(welt);
+  return {
+    envZeilen: ki.alsEnvZeilen(plan.env),
+    nachDemStart: (composeDatei, dienst) => ki.nachDemStart(welt, plan, { composeDatei, dienst, ordner: TARGET_DIR }),
+  };
+}
+
 // Option 1: Community Single
 async function setupCommunitySingle(isDryRun) {
   console.log(c('bold', '⚙️  Configuring Koreki Community (Single-User)...'));
@@ -268,14 +287,16 @@ async function setupCommunitySingle(isDryRun) {
 
   // Bis 10.11.2026 wurde die .env hier bei JEDEM Lauf neu geschrieben — ein
   // Update loeschte den Mistral-Schluessel und alle eigenen Einstellungen.
+  // Bei einem Update bleibt `ki` leer: Es fragt nichts und laesst die eingestellte KI, wie sie ist.
+  let ki = null;
   let envContent = await bestehendeKonfiguration(envPath);
   if (envContent === null) {
-    const mistralKey = await askQuestion('Mistral API Key (Optional, press Enter to skip)', '');
+    ki = await kiEinrichten();
     envContent = `
 # Koreki Community Single-User Configuration
 NEXT_PUBLIC_KOREKI_MODE=community
 NEXT_PUBLIC_SINGLE_USER_MODE=true
-MISTRAL_API_KEY=${mistralKey}
+${ki.envZeilen}
 NEXT_PUBLIC_ENABLE_PAID_MODES=false
 `;
   }
@@ -292,6 +313,7 @@ NEXT_PUBLIC_ENABLE_PAID_MODES=false
   console.log(c('bold', '\n🚀 Launching Docker Containers...'));
   try {
     execSync(`docker compose -f ${composeFile} up -d --build`, { cwd: TARGET_DIR, stdio: 'inherit' });
+    await ki?.nachDemStart(composeFile, 'app');
     console.log(c('green', '\n✅ Koreki Community (Single-User) is running!'));
     console.log(c('bold', '👉 Open in browser: http://localhost:3000'));
   } catch (err) {
@@ -340,6 +362,7 @@ async function setupCommunityMulti(isDryRun) {
 
   let adminPassword = '*****'; // Masked for update console output
   let dbPassword = '*****';
+  let ki = null;
 
   if (!isUpdate) {
     appUrl = await askQuestion('Public URL (how users access Koreki)', 'http://localhost:8080');
@@ -372,8 +395,8 @@ async function setupCommunityMulti(isDryRun) {
       publicPort = await askQuestion('Port auf diesem Server', '8080');
     }
 
-    const mistralKey = await askQuestion('Mistral API Key (Optional)', '');
-    
+    ki = await kiEinrichten();
+
     adminPassword = generateSecret(12);
     dbPassword = generateSecret(16);
 
@@ -396,7 +419,7 @@ NEXT_PUBLIC_OIDC_CLIENT_ID=koreki-app
 
 KC_ADMIN_PASSWORD=${adminPassword}
 KC_DB_PASSWORD=${dbPassword}
-MISTRAL_API_KEY=${mistralKey}
+${ki.envZeilen}
 NEXT_PUBLIC_ENABLE_PAID_MODES=false
 `;
   }
@@ -455,6 +478,7 @@ NEXT_PUBLIC_ENABLE_PAID_MODES=false
   try {
     execSync(`docker compose -f ${composeFile} build --no-cache`, { cwd: TARGET_DIR, stdio: 'inherit' });
     execSync(`docker compose -f ${composeFile} up -d`, { cwd: TARGET_DIR, stdio: 'inherit' });
+    await ki?.nachDemStart(composeFile, 'koreki');
     console.log(c('green', '\n✅ Koreki Community Multi-User Stack is running!'));
     console.log(`👉 App URL:            ${c('bold', appUrl)}`);
     console.log(`👉 Keycloak Admin UI:  ${c('bold', `${appUrl}/auth/admin`)}`);

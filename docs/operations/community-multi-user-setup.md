@@ -74,7 +74,11 @@ Der Assistent (`scripts/cli/index.mjs`, Option 2) schreibt sie in die `.env`. Be
 | `NEXT_PUBLIC_OIDC_ISSUER` | Realm-URL, z. B. `${APP_URL}/auth/realms/koreki`. Gegen diesen Wert wird der `iss`-Claim jedes Tokens geprüft. |
 | `NEXT_PUBLIC_OIDC_CLIENT_ID` / `OIDC_CLIENT_ID` | Client in Keycloak, Standard `koreki-app`. |
 | `OIDC_ISSUER_INTERNAL` | Optional: Pfad, über den der Server die JWKS abruft, wenn die öffentliche URL aus dem Container nicht auflösbar ist. Im mitgelieferten Stack `http://gateway/auth/realms/koreki`. |
-| `MISTRAL_API_KEY`, `MITTWALD_API_KEY` | Optional: zentrale Schlüssel für alle Nutzer. |
+| `MISTRAL_API_KEY` | Optional: zentraler Mistral-Schlüssel für alle Nutzer. |
+| `KOREKI_KI_ANBIETER` | Optional: Vorgabe für den Anbieter (`ollama`, `openai-compatible`, `mistral`). Wie alle `KOREKI_KI_*` schreibt sie der Assistent; die Compose-Dateien reichen sie an die App weiter. Was in den System-Einstellungen gespeichert ist, gilt zuerst. |
+| `KOREKI_KI_OLLAMA_URL`, `KOREKI_KI_OLLAMA_MODELL` | Adresse und Modell für Ollama, gesehen **aus dem Koreki-Container**. |
+| `KOREKI_KI_URL`, `KOREKI_KI_MODELL`, `KOREKI_KI_SCHLUESSEL` | Adresse, Modell und Schlüssel eines OpenAI-kompatiblen Anbieters. |
+| `COMPOSE_PROFILES=ollama` | Startet Ollama als Container neben Koreki (`docker-compose.ollama.yml`, Linux mit NVIDIA-Karte). Ohne diese Zeile läuft keiner. |
 | `NEXT_PUBLIC_HAS_GLOBAL_AI=true` | Globale Schlüssel vorhanden — unterdrückt das Setup-Modal für Endnutzer. |
 
 Beispiele für `APP_URL`: lokal `http://localhost:8080` (dann `KC_HOSTNAME_PORT=8080`), hinter einem Reverse Proxy `https://koreki.deine-schule.de` (dann `KC_HOSTNAME_PORT=-1`).

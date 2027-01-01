@@ -19,7 +19,7 @@ Keycloak ist eine verbreitete Software für Anmeldung und Benutzerverwaltung. Ko
 - Ein Server oder Rechner mit **Docker** und **Docker Compose**.
 - **Node.js 18 oder neuer** — der Einrichtungsassistent ist damit geschrieben.
 - **Git** — der Assistent lädt Koreki darüber herunter.
-- Für eine KI im Haus: ein Rechner mit leistungsfähiger Grafikkarte und [Ollama](https://ollama.com). Er kann derselbe sein wie der Koreki-Server, muss es aber nicht.
+- Für eine KI im Haus: ein Rechner mit einer Grafikkarte mit 24 GB Speicher. Er kann derselbe sein wie der Koreki-Server, muss es aber nicht.
 
 ## Installation {#installation}
 
@@ -39,10 +39,23 @@ curl -fsSL https://get.koreki.org/sh | bash
 
 Der Assistent prüft zuerst, ob Docker vorhanden ist, und fragt dann nach der Variante:
 
-- **1 — Community Single-User:** Einzelplatz. Er fragt optional nach einem Mistral-Schlüssel und startet Koreki auf Port 3000.
+- **1 — Community Single-User:** Einzelplatz. Koreki startet auf Port 3000.
 - **2 — Community Multi-User:** mehrere Lehrkräfte. Er fragt nach der **öffentlichen Adresse**, unter der das Kollegium Koreki aufruft, und bei einer eigenen Domain nach dem Port auf dem Server (Vorgabe 8080). Die Passwörter für Keycloak und die Datenbank erzeugt er selbst.
 
 Die Punkte 3 und 4 im Menü (SaaS, Desktop) brauchst du für eine Schule nicht.
+
+### Welche KI soll Koreki nutzen? {#ki-auswahl}
+
+Das fragt der Assistent bei beiden Varianten:
+
+1. **Ollama auf diesem Rechner.** Läuft hier schon ein Ollama, nutzt Koreki es und verändert nichts daran. Sonst kommt es auf das System an:
+   - **Linux:** Der Assistent richtet Ollama als eigenen Container neben Koreki ein. Aus dem Schulnetz ist es nicht erreichbar. Das geht mit einer NVIDIA-Grafikkarte und dem [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html). Fehlt das Toolkit, zeigt dir der Assistent, was zu tun ist. Plane etwa 35 GB freien Speicherplatz ein.
+   - **Windows und macOS:** Du installierst [Ollama](https://ollama.com/download) selbst, der Assistent wartet so lange.
+2. **Ollama auf einem anderen Rechner im Netz.** Du gibst die Adresse an, etwa `192.168.1.50`. Der Assistent prüft, ob Ollama dort antwortet.
+3. **Anbieter in der EU.** DeutschlandGPT, Mittwald oder Mistral, mit deinem Zugangsschlüssel. Er steht danach in der Datei `.env` im Koreki-Ordner.
+4. **Später in Koreki einstellen**, siehe [KI anbinden](#ki).
+
+Fehlt Qwen 3.8, lädt es der Assistent auf Wunsch gleich mit (knapp 18 GB). Ist die Grafikkarte zu klein, warnt er dich.
 
 ::: tip Hinter einem Reverse Proxy
 Läuft vor dem Server schon HAProxy, Traefik oder Nginx mit dem Zertifikat der Schule, leitest du die Domain dort auf den Port weiter, den du im Assistenten angegeben hast. Koreki und Keycloak teilen sich diesen einen Port: `/` ist Koreki, `/auth` ist Keycloak.
@@ -64,10 +77,12 @@ Weitere Lehrkräfte legst du in derselben Benutzerverwaltung an (**Users** → *
 
 ## KI anbinden {#ki}
 
+Hast du die KI schon im Assistenten gewählt, ist hier nichts mehr zu tun. Ändern kannst du sie jederzeit in Koreki.
+
 Bei mehreren Lehrkräften stellst du die KI **einmal zentral** ein: Melde dich mit Administratorrechten an und öffne das Zahnrad (**System-Einstellungen**) unten in der Seitenleiste, auf dem Handy über **☰**. Alle Lehrkräfte nutzen dann diesen Zugang. Anbieter und Modell legst damit nur du fest, auch ein eigenes [Modell für die Bilderkennung](/erste-schritte/ki-verbinden#lesemodell): Lehrkräfte sehen unter **Intelligenz** den Hinweis „von der Schule festgelegt“ und stellen dort nur die Werte fein ein.
 
 - **Ollama auf einem eigenen KI-Rechner:** Trage dessen Adresse ein, etwa `http://192.168.1.50:11434`. Ollama muss dafür im Netz erreichbar sein, nicht nur auf dem Rechner selbst — dazu startet man Ollama mit `OLLAMA_HOST=0.0.0.0`.
-- **Ollama auf demselben Server wie Koreki:** Koreki läuft in Docker und erreicht `localhost` des Servers nicht. Unter Docker Desktop (Windows, macOS) lautet die Adresse in der Regel `http://host.docker.internal:11434`; unter Linux nimmst du die IP des Servers.
+- **Ollama auf demselben Server wie Koreki:** Koreki läuft in Docker und erreicht `localhost` des Servers nicht. Die Adresse lautet `http://host.docker.internal:11434`. Hat der Assistent Ollama als Container eingerichtet, lautet sie `http://ollama:11434`.
 - **Modell laden:** Wähle es in den System-Einstellungen aus und klicke darunter auf **Laden**. Es landet auf dem Rechner, auf dem Ollama läuft, und steht danach allen Lehrkräften zur Verfügung. Lass das Browserfenster so lange offen.
 - **DeutschlandGPT, Mittwald oder Mistral:** Schlüssel eintragen — siehe [KI verbinden](/erste-schritte/ki-verbinden).
 
@@ -88,7 +103,7 @@ Für **Zeichenfragen**, bei denen die Antwort von Hand geschrieben wird, braucht
 
 ## Updates {#updates}
 
-Starte den Assistenten erneut im selben Ordner. Er erkennt die bestehende Installation und fragt: **(U)pdate** oder **(R)econfigure**. Mit **U** bleiben Einstellungen, Schlüssel und Passwörter erhalten; Koreki wird auf die neueste Version gebracht und neu gestartet.
+Starte den Assistenten erneut im selben Ordner. Er erkennt die bestehende Installation und fragt: **(U)pdate** oder **(R)econfigure**. Mit **U** bleiben Einstellungen, Schlüssel und Passwörter erhalten; Koreki wird auf die neueste Version gebracht und neu gestartet. Die eingestellte KI bleibt, wie sie ist, und auch ein Ollama, das du selbst installiert hast. Nur ein Ollama-Container, den der Assistent eingerichtet hat, wird mit aktualisiert.
 
 ## Datenschutz {#datenschutz}
 
@@ -97,6 +112,21 @@ Starte den Assistenten erneut im selben Ordner. Er erkennt die bestehende Instal
 - Was Schulleitung und Datenschutzbeauftragte vor dem Start klären müssen, mit Vorlage für das Verarbeitungsverzeichnis: [Datenschutz für Schulen](https://koreki.org/security#schulen).
 
 ## Wenn etwas hakt {#probleme}
+
+### Koreki erreicht das Ollama auf demselben Server nicht {#ollama-linux}
+
+Unter Linux antwortet ein normal installiertes Ollama ab Werk nur dem Server selbst, nicht den Programmen in Docker. So änderst du das:
+
+1. Öffne die Einstellungen des Dienstes mit `sudo systemctl edit ollama` und trage ein:
+
+   ```ini
+   [Service]
+   Environment="OLLAMA_HOST=0.0.0.0"
+   ```
+
+2. Starte Ollama neu: `sudo systemctl restart ollama`.
+
+Ollama hat keine Anmeldung und ist danach auch aus dem Netz erreichbar. Soll nur Koreki es nutzen, sperre den Anschluss 11434 in der Firewall für das übrige Netz. Gib ihn nie ins Internet frei.
 
 ### „502 Bad Gateway“ direkt nach dem Start
 

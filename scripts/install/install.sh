@@ -19,7 +19,13 @@ if command -v node >/dev/null 2>&1; then
     echo -e "${GREEN}✔ Node.js detected.${RESET}"
     TEMP_SCRIPT=$(mktemp /tmp/koreki-cli-XXXXXX.mjs)
     curl -fsSL https://raw.githubusercontent.com/koreki-org/koreki/main/scripts/cli/index.mjs -o "$TEMP_SCRIPT"
-    node "$TEMP_SCRIPT" "$@"
+    # Bei `curl … | bash` ist die Standardeingabe der Download selbst und schon zu Ende:
+    # Der Assistent beendete sich bei der ersten Frage. Gefragt wird deshalb das Terminal.
+    if [ ! -t 0 ] && (: < /dev/tty) 2>/dev/null; then
+        node "$TEMP_SCRIPT" "$@" < /dev/tty
+    else
+        node "$TEMP_SCRIPT" "$@"
+    fi
     rm -f "$TEMP_SCRIPT"
 else
     echo -e "${RED}✖ Node.js is not installed.${RESET}"

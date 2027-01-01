@@ -45,11 +45,22 @@ services:
       OIDC_CLIENT_ID: "koreki-app"
 
       MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
+      # Vom Installationsassistenten eingetragen (KOREKI_KI_*). Nur die Vorgabe: Was in den
+      # System-Einstellungen gespeichert ist, gilt zuerst.
+      DEFAULT_AI_PROVIDER: ${KOREKI_KI_ANBIETER:-}
+      OLLAMA_BASE_URL: ${KOREKI_KI_OLLAMA_URL:-}
+      OLLAMA_MODEL: ${KOREKI_KI_OLLAMA_MODELL:-}
+      OPENAI_API_BASE: ${KOREKI_KI_URL:-}
+      OPENAI_API_MODEL: ${KOREKI_KI_MODELL:-}
+      OPENAI_API_KEY: ${KOREKI_KI_SCHLUESSEL:-}
       # Moodle-Anbindung (siehe .env.example)
       MOODLE_URL: ${MOODLE_URL:-}
       KOREKI_MOODLE_SECRET: ${KOREKI_MOODLE_SECRET:-}
       NEXT_PUBLIC_ENABLE_PAID_MODES: "false"
       DATABASE_URL: "postgresql://dummy:dummy@localhost:5432/dummy"
+    # Ein Ollama auf demselben Rechner: unter Linux kennt Docker diesen Namen sonst nicht.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     # No public ports, accessible only via gateway
     volumes:
       - koreki_data:/app/data
@@ -110,6 +121,14 @@ services:
     volumes:
       - keycloak_db_data:/var/lib/postgresql/data
 
+  # Laeuft nur mit COMPOSE_PROFILES=ollama in der .env (Assistent, Ollama auf diesem Server).
+  ollama:
+    extends:
+      file: docker-compose.ollama.yml
+      service: ollama
+    profiles: ["ollama"]
+
 volumes:
   koreki_data:
   keycloak_db_data:
+  ollama_modelle:

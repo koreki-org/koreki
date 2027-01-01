@@ -1,0 +1,20 @@
+# Ollama als Container neben Koreki (Linux mit NVIDIA-Grafikkarte).
+#
+# Diese Datei startet niemand direkt: Die Community-Compose-Dateien uebernehmen den
+# Dienst per `extends`. Er laeuft nur, wenn in der `.env` COMPOSE_PROFILES=ollama steht —
+# das traegt der Installationsassistent ein. Wer schon ein Ollama hat, bekommt keins dazu.
+services:
+  ollama:
+    # Feste Version: Sie wechselt mit einem Koreki-Update, nicht von selbst.
+    image: ollama/ollama:0.40.26
+    restart: unless-stopped
+    # Kein `ports`: Ollama hat keine Anmeldung. Erreichbar ist es nur fuer Koreki.
+    volumes:
+      - ollama_modelle:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
