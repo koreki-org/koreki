@@ -161,8 +161,7 @@ const SIZE_BASELINE: Record<string, number> = {
 const HOOK_BASELINE: Record<string, number> = {
     // BatchTaskAnalysisCard ist am 08.09.2026 von 13 auf 2 gefallen und damit
     // hier verschwunden: Der Zustand liegt in useTaskReviewActions und
-    // useSecondOpinion.
-    'components/settings/OllamaConfig.tsx': 11
+    // useSecondOpinion. OllamaConfig folgte am 01.01.2027: vier Zustaende waren ein Befund.
 };
 
 const getFilesRecursively = (dir: string): string[] => {

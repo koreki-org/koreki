@@ -3,14 +3,9 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import AiConfigurationContent from '@/components/AiConfigurationContent';
 
-// Mock the ollama-logic
-jest.mock('@/lib/ai/ollama-logic', () => ({
-    pingOllama: jest.fn(),
-    fetchOllamaModels: jest.fn(),
-    resolveOllamaModel: jest.fn((preset) => preset)
-}));
+jest.mock('@/lib/ai/ollama-verwaltung', () => ({ pruefeOllama: jest.fn(), ladeOllamaModell: jest.fn() }));
 
-import { fetchOllamaModels, pingOllama } from '@/lib/ai/ollama-logic';
+import { pruefeOllama } from '@/lib/ai/ollama-verwaltung';
 import { getKorekiMode } from '@/lib/env-context';
 
 jest.mock('@/lib/env-context', () => ({
@@ -25,8 +20,7 @@ describe('AiConfigurationContent (Layer 2: Integration Verification)', () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
-        (fetchOllamaModels as jest.Mock).mockResolvedValue({ models: ['qwen:35b', 'gemma:7b'], isSelfSigned: false, version: '0.1.2' });
-        (pingOllama as jest.Mock).mockResolvedValue({ success: true, isSelfSigned: false, version: '0.1.2' });
+        (pruefeOllama as jest.Mock).mockResolvedValue({ erreichbar: true, modelle: ['qwen:35b', 'gemma:7b'], version: '0.1.2', selbstsigniert: false });
     });
 
     it('should switch between Mistral, Ollama and Custom providers', async () => {
@@ -81,7 +75,7 @@ describe('AiConfigurationContent (Layer 2: Integration Verification)', () => {
         fireEvent.click(pingButton);
 
         await waitFor(() => {
-            expect(pingOllama).toHaveBeenCalled();
+            expect(pruefeOllama).toHaveBeenCalledWith('http://localhost:11434');
             expect(screen.getByText(/bereit/i)).toBeInTheDocument();
         });
     });

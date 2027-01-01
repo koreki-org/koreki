@@ -3,8 +3,9 @@ import { Cpu, CheckCircle2, Shield, Server, Info, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { AppSettings } from '@/types';
-import { pingOllama, fetchOllamaModels, resolveOllamaModel } from '@/lib/ai/ollama-logic';
-import { OLLAMA_VORSCHLAEGE, VORSCHLAG_IDS, installierteFassung } from './ollama-vorschlaege';
+import { pruefeOllama, type OllamaBefund } from '@/lib/ai/ollama-verwaltung';
+import { OLLAMA_VORSCHLAEGE, VORSCHLAG_IDS, installierteFassung, vorhandeneFassung } from './ollama-vorschlaege';
+import { OllamaModellStand } from './OllamaModellStand';
 import { LesemodellWahl } from './LesemodellWahl';
 import { istGepruefteKonfiguration, EXPERIMENTELL_KENNZEICHEN } from '@/lib/ai/gepruefte-konfiguration';
 
@@ -15,13 +16,15 @@ interface OllamaConfigProps {
     mitLesemodell?: boolean;
 }
 
+/** Eine feste leere Liste — eine neue je Aufbau loeste die Effekte unten jedes Mal aus. */
+const OHNE_MODELLE: string[] = [];
+
 export const OllamaConfig: React.FC<OllamaConfigProps> = ({ settings, onSave, mitLesemodell }) => {
     const [isChecking, setIsChecking] = useState(false);
-    const [checkStatus, setCheckStatus] = useState<'ok' | 'error' | 'idle'>('idle');
-    const [availableModels, setAvailableModels] = useState<string[]>([]);
-    const [isSelfSigned, setIsSelfSigned] = useState(false);
-    const [ollamaVersion, setOllamaVersion] = useState('');
-    const [hasAttempted, setHasAttempted] = useState(false);
+    const [befund, setBefund] = useState<OllamaBefund | null>(null);
+    const adresse = settings.ollamaUrl || 'http://127.0.0.1:11434';
+    const availableModels = befund?.modelle ?? OHNE_MODELLE;
+    const checkStatus = befund ? (befund.erreichbar ? 'ok' : 'error') : 'idle';
 
     const [isCustomMode, setIsCustomMode] = useState(() => {
         if (!settings.ollamaModel) return false;
@@ -33,7 +36,8 @@ export const OllamaConfig: React.FC<OllamaConfigProps> = ({ settings, onSave, mi
     useEffect(() => {
         if (hasInitializedRef.current || availableModels.length === 0 || !settings.ollamaModel) return;
         
-        const isPresetMatched = VORSCHLAG_IDS.some(pid => resolveOllamaModel(pid, availableModels) === settings.ollamaModel);
+        // Ein Vorschlag bleibt seine Karte, auch wenn er noch nicht geladen ist.
+        const isPresetMatched = VORSCHLAG_IDS.some(pid => (vorhandeneFassung(pid, availableModels) ?? pid) === settings.ollamaModel);
         if (isPresetMatched) {
             setIsCustomMode(false);
         } else {
@@ -45,36 +49,27 @@ export const OllamaConfig: React.FC<OllamaConfigProps> = ({ settings, onSave, mi
     const handleVerifyConnection = useCallback(async (silent = false) => {
         if (!silent) setIsChecking(true);
         try {
-            const { success, isSelfSigned: selfSigned, version } = await pingOllama(settings.ollamaUrl || 'http://127.0.0.1:11434');
-            setCheckStatus(success ? 'ok' : 'error');
-            setIsSelfSigned(selfSigned);
-            setOllamaVersion(version);
-            setHasAttempted(true);
-            
-            if (success) {
-                const { models } = await fetchOllamaModels(settings.ollamaUrl || 'http://127.0.0.1:11434');
-                setAvailableModels(models);
-
-                // Auto-resolve preset if it is not explicitly installed but has a matching local mapped tag
-                const ersetzt = installierteFassung({ ollamaModel: settings.ollamaModel, ollamaLesemodell: settings.ollamaLesemodell }, models);
-                if (Object.keys(ersetzt).length > 0) onSave(ersetzt);
-            }
-        } catch (e) {
-            setCheckStatus('error');
-            setHasAttempted(true);
+            const neu = await pruefeOllama(adresse);
+            setBefund(neu);
+            // Ein Vorschlag, der dort unter einem anderen Tag liegt, bekommt diesen Tag.
+            const ersetzt = installierteFassung({ ollamaModel: settings.ollamaModel, ollamaLesemodell: settings.ollamaLesemodell }, neu.modelle);
+            if (Object.keys(ersetzt).length > 0) onSave(ersetzt);
+        } catch {
+            setBefund({ erreichbar: false, modelle: [], version: '', selbstsigniert: false });
         } finally {
             if (!silent) setIsChecking(false);
         }
-    }, [settings.ollamaUrl, settings.ollamaModel, settings.ollamaLesemodell, onSave]);
+    }, [adresse, settings.ollamaModel, settings.ollamaLesemodell, onSave]);
 
     // Auto-Discovery on Mount
     useEffect(() => {
         handleVerifyConnection(true);
     }, []);
 
-    const resolvedModel = resolveOllamaModel(settings.ollamaModel || '', availableModels);
-    const isExactMatch = settings.ollamaModel && availableModels.includes(settings.ollamaModel);
-    const isMapped = settings.ollamaModel && !isExactMatch && availableModels.length > 0 && resolvedModel !== settings.ollamaModel;
+    /** Ist das Modell da, und wenn nicht: laden. Erst sinnvoll, wenn Ollama antwortet. */
+    const stand = (modell?: string, nurWennFehlt = false) => befund?.erreichbar && modell && (
+        <OllamaModellStand modell={modell} installiert={availableModels} adresse={adresse} nurWennFehlt={nurWennFehlt} onGeladen={() => handleVerifyConnection(true)} />
+    );
 
     return (
         <div className="space-y-6">
@@ -110,12 +105,12 @@ export const OllamaConfig: React.FC<OllamaConfigProps> = ({ settings, onSave, mi
                     <div className="flex items-center justify-between text-xxs text-success font-bold bg-success/5 p-2.5 rounded-xl border border-success/20">
                         <div className="flex items-center gap-2">
                             <CheckCircle2 size={14} />
-                            <span>Ollama {ollamaVersion ? `v${ollamaVersion}` : ''} bereit</span>
+                            <span>Ollama {befund?.version ? `v${befund.version}` : ''} bereit</span>
                         </div>
                         
                         <div className="flex items-center gap-3">
                             {(settings.ollamaUrl || '').startsWith('https') ? (
-                                isSelfSigned ? (
+                                befund?.selbstsigniert ? (
                                     <div className="flex items-center gap-1 text-primary/70" title="Selbstsigniertes Zertifikat aktiv">
                                         <Shield size={12} strokeWidth={3} />
                                         <span className="tracking-tighter">Self-Signed</span>
@@ -136,10 +131,10 @@ export const OllamaConfig: React.FC<OllamaConfigProps> = ({ settings, onSave, mi
                     </div>
                 )}
                 
-                {checkStatus === 'error' && hasAttempted && (
+                {checkStatus === 'error' && (
                     <div className="flex items-center gap-2 text-xxs text-destructive font-bold bg-destructive/5 p-2.5 rounded-xl border border-destructive/20">
                         <Info size={14} />
-                        <span>Ollama konnte nicht erreicht werden. Läuft die App?</span>
+                        <span>{befund?.grund ?? 'Ollama konnte nicht erreicht werden. Läuft die App?'}</span>
                     </div>
                 )}
             </div>
@@ -149,20 +144,19 @@ export const OllamaConfig: React.FC<OllamaConfigProps> = ({ settings, onSave, mi
                 <label className="block text-xs font-medium text-muted-foreground ml-1">Modell wählen</label>
                 <div className="grid grid-cols-1 gap-2">
                     {OLLAMA_VORSCHLAEGE.map(p => {
-                        const resolvedForCard = resolveOllamaModel(p.id, availableModels);
+                        const modellDerKarte = vorhandeneFassung(p.id, availableModels) ?? p.id;
                         const isSelected = !isCustomMode && (
                             settings.ollamaModel === p.id || 
-                            (settings.ollamaModel && availableModels.length > 0 && resolvedForCard === settings.ollamaModel)
+                            settings.ollamaModel === modellDerKarte
                         );
 
                         return (
+                            <React.Fragment key={p.id}>
                             <Button
-                                key={p.id}
                                 variant="outline"
                                 onClick={() => {
                                     setIsCustomMode(false);
-                                    const targetModel = resolveOllamaModel(p.id, availableModels);
-                                    onSave({ ollamaModel: targetModel });
+                                    onSave({ ollamaModel: modellDerKarte });
                                 }}
                                 className={`h-auto py-3.5 px-4 justify-between rounded-xl border-2 transition-all duration-300 ${
                                     isSelected ? 'border-primary bg-primary/5 ring-1 ring-primary/20' : 'bg-background hover:border-border/80'
@@ -181,6 +175,8 @@ export const OllamaConfig: React.FC<OllamaConfigProps> = ({ settings, onSave, mi
                                 </div>
                                 {isSelected && <CheckCircle2 size={18} className="text-primary" />}
                             </Button>
+                            {isSelected && stand(modellDerKarte)}
+                            </React.Fragment>
                         );
                     })}
 
@@ -192,7 +188,7 @@ export const OllamaConfig: React.FC<OllamaConfigProps> = ({ settings, onSave, mi
                             // Fallback to llama3:latest only if current model is empty or a preset
                             const isCurrentPreset = settings.ollamaModel && (
                                 VORSCHLAG_IDS.includes(settings.ollamaModel) || 
-                                (availableModels.length > 0 && VORSCHLAG_IDS.some(pid => resolveOllamaModel(pid, availableModels) === settings.ollamaModel))
+                                (availableModels.length > 0 && VORSCHLAG_IDS.some(pid => vorhandeneFassung(pid, availableModels) === settings.ollamaModel))
                             );
                             if (!settings.ollamaModel || isCurrentPreset) {
                                 onSave({ ollamaModel: 'llama3:latest' });
@@ -239,45 +235,10 @@ export const OllamaConfig: React.FC<OllamaConfigProps> = ({ settings, onSave, mi
                                 />
                                 <div className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-muted-foreground/50 tracking-tighter">Custom</div>
                             </div>
+                            {stand(settings.ollamaModel)}
                         </div>
                     )}
 
-                    {/* 4. Smart Mapping & Discovery Banner (Only visible in Preset Mode) */}
-                    {!isCustomMode && (checkStatus === 'ok' || isMapped) && settings.ollamaModel && (
-                        <div className={`p-4 rounded-2xl border-2 transition-all duration-300 ${
-                            isExactMatch ? 'border-success/20 bg-success/5 text-success' :
-                            isMapped ? 'border-primary/20 bg-primary/5 text-primary' :
-                            availableModels.length > 0 ? 'border-warning/20 bg-warning/5 text-warning' :
-                            'border-border bg-muted/20 text-muted-foreground'
-                        }`}>
-                            <div className="flex items-center gap-3">
-                                <div className={`p-2 rounded-xl ${
-                                    isExactMatch ? 'bg-success text-success-foreground shadow-sm shadow-success/20' :
-                                    isMapped ? 'bg-primary text-primary-foreground shadow-sm' :
-                                    availableModels.length > 0 ? 'bg-warning text-white shadow-sm shadow-warning/20' :
-                                    'bg-muted text-muted-foreground'
-                                }`}>
-                                    {isExactMatch ? <CheckCircle2 size={14} /> : <Info size={14} />}
-                                </div>
-                                <div className="flex flex-col">
-                                    <span className="text-xs font-medium leading-none mb-1 opacity-70">
-                                        {isExactMatch ? 'Modell Bereit' : isMapped ? 'Automatisches Mapping' : 'Modell fehlt'}
-                                    </span>
-                                    <div className="text-xxs font-bold leading-tight">
-                                        {isExactMatch ? (
-                                            <span>Die KI <span className="font-mono text-success">{settings.ollamaModel}</span> ist lokal einsatzbereit.</span>
-                                        ) : isMapped ? (
-                                            <span>Preset wird lokal ersetzt durch: <span className="font-mono text-primary bg-background px-1.5 py-0.5 rounded border border-border">{resolvedModel}</span></span>
-                                        ) : availableModels.length > 0 ? (
-                                            <span>Das gewählte Modell ist nicht installiert. Bitte manuell nachladen.</span>
-                                        ) : (
-                                            <span>Modelle werden abgerufen...</span>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
                 </div>
             </div>
 
@@ -293,6 +254,7 @@ export const OllamaConfig: React.FC<OllamaConfigProps> = ({ settings, onSave, mi
                     hinweis="Koreki liest zuerst alle Arbeiten und korrigiert sie danach. So lädt Ollama das andere Modell nur einmal."
                 />
             )}
+            {mitLesemodell && settings.ollamaLesemodell !== settings.ollamaModel && stand(settings.ollamaLesemodell, true)}
         </div>
     );
 };

@@ -67,6 +67,7 @@ In der **Community Edition** kann die KI-Infrastruktur auf zwei Ebenen konfiguri
 > * **Vorteil:** Die App-Server können auf eine zentrale Ollama-Instanz zugreifen, die im privaten Schulnetzwerk gehostet wird, ohne dass Lehrkräfte Ollama auf ihren Arbeitsplatzrechnern installieren müssen.
 > * **Sicherheit:** CORS-Probleme des Browsers werden vollständig vermieden, da der Server direkt via HTTP mit dem Ollama-Host kommuniziert.
 > * **Keine stillen Fallbacks:** Sollte Ollama auf der Serverseite nicht erreichbar sein, wird ein Verbindungsfehler zurückgegeben und nicht unbemerkt auf SaaS-Modelle (wie Mistral oder Mittwald) ausgewichen.
+> * **Auch die Einstellungen fragen über den Server (seit 01.01.2027):** Erreichbarkeit, Modellliste und das Laden eines Modells laufen über `POST /api/admin/ollama` (nur lokale Instanzen, nur Verwaltung, Zod-geprüft, feste Ollama-Pfade). Vorher prüfte der Browser und meldete bei einem eigenen KI-Rechner „nicht erreichbar“, obwohl die Korrektur lief. Der Desktop fragt weiterhin selbst (`pull_ollama_command` in `src-tauri/src/ollama_pull.rs`). Gelesen wird der Fortschritt für beide Wege in `src/lib/ai/ollama-laden.ts`.
 
 ---
 

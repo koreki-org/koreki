@@ -12,23 +12,25 @@ Windows zeigt bei neuen Programmen oft „Der Computer wurde durch Windows gesch
 
 ## KI-Verbindung {#ki-verbindung}
 
-### „Ollama konnte nicht erreicht werden. Läuft die App?“
+### „Ollama konnte nicht erreicht werden. Läuft die App?“ {#ollama-nicht-erreichbar}
 
-Koreki findet Ollama nicht auf deinem Rechner.
+Koreki findet Ollama unter der eingetragenen Adresse nicht. In der Community-Version steht hier stattdessen, dass der **KI-Server** nicht erreichbar ist: Dort fragt der Koreki-Server nach, nicht dein Browser.
 
 1. Prüfe, ob Ollama läuft. Unter Windows siehst du das Lama-Symbol unten rechts in der Taskleiste. Fehlt es, starte Ollama aus dem Startmenü.
 2. Prüfe in den Einstellungen von Koreki die **Ollama Adresse**. Läuft Ollama auf demselben Rechner, lautet sie `http://127.0.0.1:11434`.
 3. Läuft Ollama auf einem anderen Rechner, etwa dem Schulserver, muss dieser im Netz erreichbar sein. Das richtet die Person ein, die den Server betreut.
 
-### „Das gewählte Modell ist nicht installiert“
+### „… ist noch nicht geladen“
 
-Koreki erreicht Ollama, aber das Modell fehlt dort. Lade es nach — in Ollama oder in einem Terminal:
+Koreki erreicht Ollama, aber das Modell fehlt dort. Klicke in den Einstellungen unter dem gewählten Modell auf **Laden**. Es ist mehrere Gigabyte groß; der Download dauert eine Weile.
 
-```bash
-ollama pull qwen3.8:27b-mtp-q4_K_M
-```
+### Der Download eines Modells bricht ab {#modell-laden}
 
-Das Modell ist mehrere Gigabyte groß; der Download dauert eine Weile.
+Was schon geladen ist, bleibt erhalten. Klicke noch einmal auf **Laden**, dann geht es an derselben Stelle weiter. Kommt die Meldung wieder, steht der Grund dabei:
+
+- **Nicht genug Speicherplatz:** Mach auf dem Rechner Platz, auf dem Ollama läuft.
+- **Ollama ist zu alt:** Installiere dort die neueste Version von [ollama.com](https://ollama.com/download).
+- **Der Rechner kommt nicht ins Internet:** Oft sperrt das Schulnetz den Download. Ollama lädt von `registry.ollama.ai`.
 
 ### „Der KI-Anbieter hat den Zugang abgelehnt“
 

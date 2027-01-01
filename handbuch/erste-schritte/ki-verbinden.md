@@ -9,8 +9,12 @@ Die KI läuft auf deinem Gerät. **Keine Schülerarbeit verlässt deinen Rechner
 - **Du brauchst** einen Rechner mit leistungsfähiger Grafikkarte (NVIDIA oder Apple). Ohne sie ist die Korrektur sehr langsam.
 - **So geht's:**
   1. [Ollama herunterladen](https://ollama.com/download) und installieren.
-  2. Das empfohlene Modell laden — aktuell **Qwen 3.8**. Ist dir die Korrektur damit zu langsam, nimm **Qwen 4**: Es arbeitet deutlich schneller, gibt aber öfter Punkte für Antworten, die nur ungefähr zur Musterlösung passen. Prüfe volle Punktzahlen dann besonders genau.
-  3. In Koreki im KI-Setup **Ollama** wählen und das geladene Modell auswählen.
+  2. In Koreki die Einstellungen öffnen und unter **KI-Anbieter** den Eintrag **Ollama Lokal** wählen.
+  3. Das empfohlene Modell wählen — aktuell **Qwen 3.8** — und darunter auf **Laden** klicken. Der Download ist knapp 18 GB groß. Du kannst die Einstellungen dabei schließen, nur Koreki muss offen bleiben. Mit **Anhalten** unterbrichst du; beim nächsten **Laden** geht es an derselben Stelle weiter.
+
+Ist dir die Korrektur mit Qwen 3.8 zu langsam, nimm **Qwen 4**: Es arbeitet deutlich schneller, gibt aber öfter Punkte für Antworten, die nur ungefähr zur Musterlösung passen. Prüfe volle Punktzahlen dann besonders genau.
+
+Läuft Ollama auf einem anderen Rechner, trage dessen Adresse unter **Ollama Adresse** ein. Das Modell wird dann dort geladen und gespeichert, nicht auf deinem Gerät.
 
 ## Weg 2: Bei einem Anbieter in der EU
 

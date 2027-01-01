@@ -189,3 +189,13 @@ export const moodleAufrufRequestSchema = z.object({
     funktion: z.enum([...KOREKI_FUNKTIONEN, 'core_webservice_get_site_info']),
     parameter: z.record(z.string().max(100), z.union([z.string().max(10000), z.number()])).default({}),
 }).strict();
+
+/**
+ * Ollama pruefen und Modelle laden (`/api/admin/ollama`). Nur http(s), und der Modellname nur
+ * aus den Zeichen, die Ollama selbst erlaubt (auch `hf.co/person/modell:tag`).
+ */
+const ollamaAdresse = z.string().trim().max(500).url().regex(/^https?:\/\//i);
+export const ollamaVerwaltungSchema = z.discriminatedUnion('aktion', [
+    z.object({ aktion: z.literal('pruefen'), url: ollamaAdresse }).strict(),
+    z.object({ aktion: z.literal('laden'), url: ollamaAdresse, modell: z.string().trim().max(200).regex(/^[\w.\-/]+(:[\w.-]+)?$/) }).strict(),
+]);

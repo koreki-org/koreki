@@ -4,6 +4,7 @@ use tauri::Emitter;
 use keyring::Entry;
 
 mod moodle;
+mod ollama_pull;
 
 #[derive(Serialize, Deserialize, Clone)]
 struct OllamaOptions {
@@ -458,6 +459,8 @@ pub fn run() {
         execute_ollama_command,
         execute_ai_proxy_command,
         moodle::moodle_request,
+        ollama_pull::pull_ollama_command,
+        ollama_pull::stop_ollama_pull_command,
         save_file_native,
         open_file_native,
         save_secret,

@@ -68,6 +68,7 @@ Bei mehreren Lehrkräften stellst du die KI **einmal zentral** ein: Melde dich m
 
 - **Ollama auf einem eigenen KI-Rechner:** Trage dessen Adresse ein, etwa `http://192.168.1.50:11434`. Ollama muss dafür im Netz erreichbar sein, nicht nur auf dem Rechner selbst — dazu startet man Ollama mit `OLLAMA_HOST=0.0.0.0`.
 - **Ollama auf demselben Server wie Koreki:** Koreki läuft in Docker und erreicht `localhost` des Servers nicht. Unter Docker Desktop (Windows, macOS) lautet die Adresse in der Regel `http://host.docker.internal:11434`; unter Linux nimmst du die IP des Servers.
+- **Modell laden:** Wähle es in den System-Einstellungen aus und klicke darunter auf **Laden**. Es landet auf dem Rechner, auf dem Ollama läuft, und steht danach allen Lehrkräften zur Verfügung. Lass das Browserfenster so lange offen.
 - **DeutschlandGPT, Mittwald oder Mistral:** Schlüssel eintragen — siehe [KI verbinden](/erste-schritte/ki-verbinden).
 
 ## Moodle anbinden {#moodle}
