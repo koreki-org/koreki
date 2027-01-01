@@ -13,6 +13,8 @@ interface OllamaModellStandProps {
     adresse: string;
     /** Fuer das Modell der Bilderkennung: nur melden, wenn es fehlt — der Rest steht schon oben. */
     nurWennFehlt?: boolean;
+    /** Ins Bild ruecken: Unter der letzten sichtbaren Karte laege der Knopf sonst unter dem Fensterrand. */
+    insBild?: boolean;
     /** Ein Download wurde fertig: die Liste neu holen. */
     onGeladen: () => void;
 }
@@ -35,10 +37,15 @@ const standText = ({ phase, geladen, gesamt }: LadeStand): string => {
  * Steht direkt unter dem gewaehlten Modell. Bis dahin hiess es dort „Bitte manuell
  * nachladen“ — ohne zu sagen, wie.
  */
-export const OllamaModellStand: React.FC<OllamaModellStandProps> = ({ modell, installiert, adresse, nurWennFehlt = false, onGeladen }) => {
+export const OllamaModellStand: React.FC<OllamaModellStandProps> = ({ modell, installiert, adresse, nurWennFehlt = false, insBild = false, onGeladen }) => {
     const { modell: imGang, stand, fehler, fertige, lade, halteAn } = useModellLadenStore();
     const gesehen = useRef(fertige);
+    const feld = useRef<HTMLDivElement>(null);
     const name = anzeigeName(modell);
+
+    useEffect(() => {
+        if (insBild) feld.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    }, [insBild, modell]);
 
     // Nicht am Ende von `lade`: Wer die Einstellungen inzwischen geschlossen und wieder
     // geoeffnet hat, saehe sonst weiter „noch nicht geladen“.
@@ -54,7 +61,7 @@ export const OllamaModellStand: React.FC<OllamaModellStandProps> = ({ modell, in
     // Auch wenn inzwischen ein anderes Modell gewaehlt ist — sonst liefe der Download unsichtbar.
     if (stand && imGang) {
         return (
-            <div className="px-1 py-2 space-y-2" data-testid="modell-stand">
+            <div ref={feld} className="px-1 py-2 space-y-2" data-testid="modell-stand">
                 <div className="flex items-center justify-between gap-3">
                     <p className="text-xs text-foreground m-0"><span className="font-medium">{anzeigeName(imGang)} wird geladen</span> · {standText(stand)}</p>
                     <Button variant="ghost" size="sm" onClick={halteAn} className="h-8 text-xs">Anhalten</Button>
@@ -76,7 +83,7 @@ export const OllamaModellStand: React.FC<OllamaModellStandProps> = ({ modell, in
 
     const groesse = groesseInBytes(modell);
     return (
-        <div className="px-1 py-2 space-y-1.5" data-testid="modell-stand">
+        <div ref={feld} className="px-1 py-2 space-y-1.5" data-testid="modell-stand">
             <div className="flex items-center justify-between gap-3">
                 <p className="text-xs text-foreground m-0">
                     <span className="font-medium">{name} ist noch nicht geladen.</span>

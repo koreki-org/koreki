@@ -83,6 +83,22 @@ describe('Modell laden aus den Einstellungen', () => {
         expect(screen.getByText('Geladen')).toBeInTheDocument();
     });
 
+    it('rueckt den Knopf nach dem Klick auf eine Karte ins Bild, beim Oeffnen nicht', async () => {
+        const rolle = jest.fn();
+        Element.prototype.scrollIntoView = rolle;
+        pruefe.mockResolvedValue(meldet());
+        const Huelle = () => {
+            const [settings, setSettings] = React.useState<Partial<AppSettings>>({ ollamaModel: QWEN38 });
+            return <OllamaConfig settings={settings as AppSettings} onSave={neu => setSettings(alt => ({ ...alt, ...neu }))} />;
+        };
+        render(<Huelle />);
+        await screen.findByText(/Qwen 3.8 ist noch nicht geladen/);
+        expect(rolle).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole('button', { name: /^Qwen 4/ }));
+        expect(await screen.findByText(/Qwen 4 ist noch nicht geladen/)).toBeInTheDocument();
+        expect(rolle).toHaveBeenCalledTimes(1);
+    });
+
     it('haelt an, ohne einen Fehler zu melden', async () => {
         pruefe.mockResolvedValue(meldet());
         lade.mockImplementation(({ signal }) => new Promise((_, nein) => signal.addEventListener('abort', () => nein(new Error('aborted')))));

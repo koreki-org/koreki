@@ -31,6 +31,8 @@ export const OllamaConfig: React.FC<OllamaConfigProps> = ({ settings, onSave, mi
         return !VORSCHLAG_IDS.includes(settings.ollamaModel);
     });
     const hasInitializedRef = React.useRef(false);
+    /** Erst nach einem Klick auf eine Karte — beim Oeffnen soll das Fenster nicht von selbst rollen. */
+    const hatGewaehlt = React.useRef(false);
 
     // Sync custom mode once when models are loaded (to support initial mapped presets)
     useEffect(() => {
@@ -68,7 +70,7 @@ export const OllamaConfig: React.FC<OllamaConfigProps> = ({ settings, onSave, mi
 
     /** Ist das Modell da, und wenn nicht: laden. Erst sinnvoll, wenn Ollama antwortet. */
     const stand = (modell?: string, nurWennFehlt = false) => befund?.erreichbar && modell && (
-        <OllamaModellStand modell={modell} installiert={availableModels} adresse={adresse} nurWennFehlt={nurWennFehlt} onGeladen={() => handleVerifyConnection(true)} />
+        <OllamaModellStand modell={modell} installiert={availableModels} adresse={adresse} nurWennFehlt={nurWennFehlt} insBild={hatGewaehlt.current && !nurWennFehlt} onGeladen={() => handleVerifyConnection(true)} />
     );
 
     return (
@@ -155,6 +157,7 @@ export const OllamaConfig: React.FC<OllamaConfigProps> = ({ settings, onSave, mi
                             <Button
                                 variant="outline"
                                 onClick={() => {
+                                    hatGewaehlt.current = true;
                                     setIsCustomMode(false);
                                     onSave({ ollamaModel: modellDerKarte });
                                 }}
