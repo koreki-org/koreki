@@ -149,7 +149,6 @@ const perFileRatchets = [
         'src/components/PDFSplitModal.tsx': 1,
         'src/components/PureKeyModal.tsx': 1,
         'src/components/settings/AiProfileModules.tsx': 1,
-        'src/components/settings/OllamaConfig.tsx': 1,
         'src/components/ui/Button.tsx': 1,
         'src/components/ui/KorekiTooltip.tsx': 1,
         'src/components/ui/PopoverMenu.tsx': 1,
