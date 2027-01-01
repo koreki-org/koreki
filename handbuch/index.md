@@ -26,5 +26,5 @@ Koreki entscheidet keine Note. Jeder Wert ist ein **Vorschlag**, und vor jedem E
 Für den Anfang ist **Desktop** der einfachste Weg. Weiter geht es mit [Koreki installieren](/erste-schritte/installieren).
 
 ::: tip Erst ausprobieren
-Auf der Startseite von Koreki gibt es den Knopf **Demo**. Er lädt ein Beispiel mit Musterlösung und zwei Arbeiten, ganz ohne eigene Dateien. Du wählst **Getippte Arbeiten**, um gleich zu korrigieren, oder **Handschriftliche Scans**, um auch die Bilderkennung zu sehen. Die Handschrift ist nachgemacht, keine echte Schülerarbeit.
+Auf der Startseite von Koreki gibt es den Knopf **Demo**. Er lädt ein Beispiel mit Musterlösung und zwei Arbeiten, ganz ohne eigene Dateien. **Fertig korrigiert** zeigt dir sofort die Vorschläge und braucht noch keine KI. Mit **Getippte Arbeiten** korrigierst du selbst, mit **Handschriftliche Scans** siehst du auch die Bilderkennung. Die Handschrift ist nachgemacht, keine echte Schülerarbeit.
 :::

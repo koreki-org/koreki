@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { BatchFile, Task } from '../types';
 import { buildDemoScenario } from '../lib/demo/demoScenario';
 import { ladeHandschriftArbeiten, type DemoArt } from '../lib/demo/demoHandschrift';
+import { ladeFertigeArbeiten } from '../lib/demo/demoFertig';
 import { logger } from '@/lib/logger';
 import { meldeFehler } from '@/lib/notify';
 import { wartetAufLauf } from '@/lib/laufender-vorgang';
@@ -78,12 +79,12 @@ export const useDemoScenario = ({
         const scenario = buildDemoScenario();
         // Die Blaetter kommen VOR dem Ersetzen: Fehlt eines, bleibt alles, wie es war.
         let arbeiten = scenario.studentBatchFiles;
-        if (art === 'handschrift') {
+        if (art !== 'getippt') {
             try {
-                arbeiten = await ladeHandschriftArbeiten();
+                arbeiten = await (art === 'fertig' ? ladeFertigeArbeiten() : ladeHandschriftArbeiten());
             } catch (err) {
-                logger.error('Handschrift-Demo nicht geladen', { message: String(err) });
-                meldeFehler('Die Handschrift-Demo konnte nicht geladen werden.');
+                logger.error('Demo nicht geladen', { art, message: String(err) });
+                meldeFehler('Die Demo konnte nicht geladen werden.');
                 return;
             }
         }
@@ -104,7 +105,7 @@ export const useDemoScenario = ({
         const { demoGewuenscht, demoGeladen } = useEinrichtungStore.getState();
         if (!demoGewuenscht) return;
         demoGeladen();
-        void loadDemoData();
+        void loadDemoData('fertig'); // Zum Korrigieren fehlt hier noch die KI.
     }, [loadDemoData]);
 
     return { showDemoHint, demoArt, loadDemoData, dismissDemoHint };

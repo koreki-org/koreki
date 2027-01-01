@@ -25,7 +25,9 @@ export const DemoHintBanner: React.FC<DemoHintBannerProps> = ({ isOpen, art, onD
             <Sparkles size={18} className="shrink-0" />
             <span className="flex-1 text-xs sm:text-sm font-semibold">
                 Demo geladen: Beispielprojekt „Solaranlage für die Schule“ mit Musterlösung und zwei Beispiel-Arbeiten. Das sind keine echten Daten —{' '}
-                {art === 'handschrift' && automatisch
+                {art === 'fertig'
+                    ? 'öffne eine Arbeit und prüfe die Vorschläge, wie nach einer echten Korrektur.'
+                    : art === 'handschrift' && automatisch
                     ? 'klicke auf „Korrigieren“ und vergleiche danach jeden Vorschlag mit der Handschrift.'
                     : art === 'handschrift'
                     ? 'klicke auf „Bilderkennung“, vergleiche den erkannten Text mit dem Blatt und starte dann „Korrigieren“.'

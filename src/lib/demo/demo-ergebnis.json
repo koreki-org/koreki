@@ -1,0 +1,120 @@
+[
+  {
+    "name": "Schüler #1",
+    "pageCount": 1,
+    "fileText": "Name: Nele Beispielfeld\n18.11.\nAufgabe 1\nIch nutze die Formel E = A · η · H.\nEinsetzen: E = 40 m² · 0,2 · 1200 kWh/m²\nE = 9600 kWh\nAufgabe 2\nEine Solaranlage lohnt sich vor allem, weil man den Strom teurer\nverkaufen kann, als man ihn selbst einkaufen müsste. Für den\nStrom, den die Schule ins Netz einspeist, gibt es mehr Geld als\nsie für Strom vom Anbieter zahlen würde – deswegen macht\nman damit Gewinn, egal wie viel man selbst verbraucht. Je mehr\nman einspeist, desto mehr verdient die Schule – deshalb sollte\nsie den Strom gar nicht selbst verbrauchen, sondern alles ins\nNetz geben.\nAufgabe 3\nDie Aussage stimmt teilweise. Eine einzelne Anlage auf einem\nDach spart nur sehr wenig CO2 im Vergleich zu dem, was\nweltweit ausgestoßen wird. Trotzdem finde ich, dass es nicht\ngar nichts bringt: wenn viele Schulen das machen, kommt\nschon mehr zusammen, und die Schüler lernen dabei, wie etwas\nfunktioniert. Das kann später mal wichtiger sein als der direkte\nCO2-Effekt.",
+    "seitenTexte": [
+      "Name: Nele Beispielfeld\n18.11.\nAufgabe 1\nIch nutze die Formel E = A · η · H.\nEinsetzen: E = 40 m² · 0,2 · 1200 kWh/m²\nE = 9600 kWh\nAufgabe 2\nEine Solaranlage lohnt sich vor allem, weil man den Strom teurer\nverkaufen kann, als man ihn selbst einkaufen müsste. Für den\nStrom, den die Schule ins Netz einspeist, gibt es mehr Geld als\nsie für Strom vom Anbieter zahlen würde – deswegen macht\nman damit Gewinn, egal wie viel man selbst verbraucht. Je mehr\nman einspeist, desto mehr verdient die Schule – deshalb sollte\nsie den Strom gar nicht selbst verbrauchen, sondern alles ins\nNetz geben.\nAufgabe 3\nDie Aussage stimmt teilweise. Eine einzelne Anlage auf einem\nDach spart nur sehr wenig CO2 im Vergleich zu dem, was\nweltweit ausgestoßen wird. Trotzdem finde ich, dass es nicht\ngar nichts bringt: wenn viele Schulen das machen, kommt\nschon mehr zusammen, und die Schüler lernen dabei, wie etwas\nfunktioniert. Das kann später mal wichtiger sein als der direkte\nCO2-Effekt."
+    ],
+    "tasks": [
+      {
+        "name": "Aufgabe 1",
+        "content": "Ich nutze die Formel $E = A \\cdot \\eta \\cdot H$.\nEinsetzen: $E = 40 \\text{ m}^2 \\cdot 0,2 \\cdot 1200 \\text{ kWh/m}^2$\n$E = 9600 \\text{ kWh}$"
+      },
+      {
+        "name": "Aufgabe 2",
+        "content": "Eine Solaranlage lohnt sich vor allem, weil man den Strom teurer verkaufen kann, als man ihn selbst einkaufen müsste. Für den Strom, den die Schule ins Netz einspeist, gibt es mehr Geld als sie für Strom vom Anbieter zahlen würde – deswegen macht man damit Gewinn, egal wie viel man selbst verbraucht. Je mehr man einspeist, desto mehr verdient die Schule – deshalb sollte sie den Strom gar nicht selbst verbrauchen, sondern alles ins Netz geben."
+      },
+      {
+        "name": "Aufgabe 3",
+        "content": "Die Aussage stimmt teilweise. Eine einzelne Anlage auf einem Dach spart nur sehr wenig CO2 im Vergleich zu dem, was weltweit ausgestoßen wird. Trotzdem finde ich, dass es nicht gar nichts bringt: wenn viele Schulen das machen, kommt schon mehr zusammen, und die Schüler lernen dabei, wie etwas funktioniert. Das kann später mal wichtiger sein als der direkte CO2-Effekt."
+      }
+    ],
+    "result": {
+      "overallFeedback": "Aufgabe 1 ist vollständig und korrekt gelöst, Aufgabe 3 überzeugt durch eine ausgewogene, gut begründete Abwägung. Aufgabe 2 enthält jedoch einen gravierenden sachlichen Fehler: Der wirtschaftliche Kernmechanismus (Eigenverbrauch als Hauptnutzen) wird in sein Gegenteil verkehrt. Hier fehlt zudem jeder pädagogische Aspekt.",
+      "overallMatchPercentage": 60,
+      "confidence": 95,
+      "tasks": [
+        {
+          "name": "Aufgabe 1",
+          "maxPoints": 3,
+          "pointsObtained": 3,
+          "feedback": "[📐 CalcTrace Engine - Mathematischer Abgleich]\n\n**Gelesener Rechenweg**\n\n| Schritt | Rechnung | Ergebnis | |\n|---|---|---|---|\n| `step_1` | `40 m^2 * 0.2 * 1200 kWh/m^2` | `9600 kWh` | ✓ |\n\n**Punktevergabe**\n\n| Kriterium | | Grundlage |\n|---|---|---|\n| Formel E = A · η · H korrekt genannt | 1/1 | KI-Einschätzung |\n| Gegebene Werte eingesetzt (A = 40 m², η = 0,2, H = 1200 kWh/m²) | 1/1 | KI-Einschätzung |\n| Rechnung und Ergebnis (folgerichtig aus den eingesetzten Werten) | 1/1 | Sandbox-bestätigt: eigener Rechenweg fehlerfrei gerechnet (Proof A) |\n\n**Steht Ihr Zielwert da? (Proof B)**\n\n✓ `9600 kWh` gefunden in `step_1` — Wert und Einheit stimmen.\n\n---\n\n[KI-Pädagogische Einschätzung]\n[r] Die Formel E = A · η · H ist korrekt wiedergegeben. [r] Alle drei gegebenen Werte (40 m², 0,2, 1200 kWh/m²) sind mit den richtigen Einheiten eingesetzt. [r] Die Rechnung ergibt korrekt 9600 kWh. Vollständig und fehlerfrei gelöst.",
+          "correctionNotes": "[Kriterien-Bewertung]\n- formel: 1 / 1 (KI-Einschätzung)\n- einsetzen: 1 / 1 (KI-Einschätzung)\n- rechnung: 1 / 1 (Sandbox-bestätigt: eigener Rechenweg fehlerfrei gerechnet)\n\nGesamtsumme: 3 Punkte",
+          "confidence": 95,
+          "content": "Ich nutze die Formel $E = A \\cdot \\eta \\cdot H$.\nEinsetzen: $E = 40 \\text{ m}^2 \\cdot 0,2 \\cdot 1200 \\text{ kWh/m}^2$\n$E = 9600 \\text{ kWh}$"
+        },
+        {
+          "name": "Aufgabe 2",
+          "maxPoints": 6,
+          "pointsObtained": 0,
+          "feedback": "[f] Der zentrale wirtschaftliche Mechanismus ist falsch dargestellt: Die Einspeisevergütung liegt heute UNTER dem Strombezugspreis, nicht darüber. Der eigentliche Nutzen besteht im Eigenverbrauch — die Schule spart teuren Netzstrom ein, statt mit der Einspeise Gewinn zu machen. Die Schlussfolgerung, man solle 'den Strom gar nicht selbst verbrauchen, sondern alles ins Netz geben', ist daher wirtschaftlich falsch. [f] Es fehlt der Aspekt der Unabhängigkeit von steigenden Strompreisen. [f] Der pädagogische Nutzen (Vorbildwirkung, Lernen an der eigenen Anlage im Unterricht) wird gar nicht angesprochen. Tipp: Prüfe, ob die Einspeisevergütung tatsächlich über dem Bezugspreis liegt — das ist seit der EEG-Reform nicht mehr der Fall.",
+          "correctionNotes": "Kernmechanismus (2P): Der Schüler behauptet, die Einspeisevergütung liege ÜBER dem Bezugspreis und man verdiene 'mehr Geld als sie für Strom vom Anbieter zahlen würde'. Die Musterlösung stellt explizit klar: 'diese liegt heute unter dem Bezugspreis, nicht darüber.' Der Kernmechanismus (Eigenverbrauch = vermiedener teurer Zukauf) wird also in sein Gegenteil verkehrt. → 0 P.\nWeiterer Vorteil (2P): Unabhängigkeit von steigenden Strompreisen wird nicht erwähnt. Stattdessen wird argumentiert, man solle 'den Strom gar nicht selbst verbrauchen, sondern alles ins Netz geben' — das ist die falsche Schlussfolgerung. → 0 P.\nPädagogischer Nutzen (2P): Kein Hinweis auf Vorbildwirkung, Bildungseffekt oder Unterricht. → 0 P.\nGesamtsumme: 0 Punkte",
+          "confidence": 95,
+          "content": "Eine Solaranlage lohnt sich vor allem, weil man den Strom teurer verkaufen kann, als man ihn selbst einkaufen müsste. Für den Strom, den die Schule ins Netz einspeist, gibt es mehr Geld als sie für Strom vom Anbieter zahlen würde – deswegen macht man damit Gewinn, egal wie viel man selbst verbraucht. Je mehr man einspeist, desto mehr verdient die Schule – deshalb sollte sie den Strom gar nicht selbst verbrauchen, sondern alles ins Netz geben."
+        },
+        {
+          "name": "Aufgabe 3",
+          "maxPoints": 6,
+          "pointsObtained": 6,
+          "feedback": "[r] Die Pro-Argumentation ist treffend: Der CO2-Beitrag einer einzelnen Anlage ist im globalen Maßstab verschwindend gering. [r] Die Contra-Seite überzeugt durch zwei gut verankerte Argumente — den Skaleneffekt ('wenn viele Schulen das machen') und den Bildungseffekt ('die Schüler lernen dabei, wie etwas funktioniert'). [r] Das Fazit 'Das kann später mal wichtiger sein als der direkte CO2-Effekt' ist eine klare, begründete Abwägung, die den unmittelbaren und den mittelbaren Effekt sauber trennt. Sehr gut strukturiert und ausgewogen.",
+          "correctionNotes": "Pro (2P): 'Eine einzelne Anlage auf einem Dach spart nur sehr wenig CO2 im Vergleich zu dem, was weltweit ausgestoßen wird.' → Entspricht 'Der CO2-Beitrag einer einzelnen Anlage ist im Vergleich zu globalen Emissionen verschwindend gering.' → 2 P.\nContra (2P): 'wenn viele Schulen das machen, kommt schon mehr zusammen' (Skaleneffekt) + 'die Schüler lernen dabei, wie etwas funktioniert' (Bildungseffekt). Beide Aspekte der Musterlösung sind abgedeckt. → 2 P.\nFazit (2P): 'Das kann später mal wichtiger sein als der direkte CO2-Effekt.' → Klare Abwägung: unmittelbarer Klimaeffekt klein, mittelbarer Effekt (Bildung) relevant. → 2 P.\nGesamtsumme: 6 Punkte",
+          "confidence": 95,
+          "content": "Die Aussage stimmt teilweise. Eine einzelne Anlage auf einem Dach spart nur sehr wenig CO2 im Vergleich zu dem, was weltweit ausgestoßen wird. Trotzdem finde ich, dass es nicht gar nichts bringt: wenn viele Schulen das machen, kommt schon mehr zusammen, und die Schüler lernen dabei, wie etwas funktioniert. Das kann später mal wichtiger sein als der direkte CO2-Effekt."
+        }
+      ],
+      "expertProfile": "Standard"
+    },
+    "grade": "3,0",
+    "inferenceDuration": 100899.6000000001
+  },
+  {
+    "name": "Schüler #2",
+    "pageCount": 1,
+    "fileText": "Name: Jonas Beispielfeld\n18.11.\nAufgabe 1\nFormel: E = A · η · H\nEinsetzen: E = 40 m² · 0,2 · 1000 kWh/m²\nE = 8000 kWh\nAufgabe 2\nDer größte [GESTRICHEN] Vorteil ist, dass die Schule den Strom, den sie\nselbst erzeugt, auch direkt selbst verbraucht. Dadurch muss sie weniger\nteuren Strom vom Netzbetreiber einkaufen, und genau diese Ersparnis\nmacht den Hauptteil des Nutzens aus. Für überschüssigen Strom gibt es\nzwar eine Einspeisevergütung, die liegt heute aber unter dem Preis, den\nman für Netzstrom zahlt – damit allein würde sich die Anlage also\nnicht rechnen.\nAußerdem macht sich die Schule unabhängiger von steigenden\nStrompreisen, weil ein Teil des Verbrauchs vom eigenen Dach kommt und\nnicht mehr eingekauft werden muss.\nDazu kommt der pädagogische Nutzen: Die Schule zeigt, dass sie das\nThema Klimaschutz ernst nimmt, und wir können im Unterricht direkt an\neiner echten Anlage lernen, wie sowas funktioniert.\nAufgabe 3\nWeiß ich leider nicht.",
+    "seitenTexte": [
+      "Name: Jonas Beispielfeld\n18.11.\nAufgabe 1\nFormel: E = A · η · H\nEinsetzen: E = 40 m² · 0,2 · 1000 kWh/m²\nE = 8000 kWh\nAufgabe 2\nDer größte [GESTRICHEN] Vorteil ist, dass die Schule den Strom, den sie\nselbst erzeugt, auch direkt selbst verbraucht. Dadurch muss sie weniger\nteuren Strom vom Netzbetreiber einkaufen, und genau diese Ersparnis\nmacht den Hauptteil des Nutzens aus. Für überschüssigen Strom gibt es\nzwar eine Einspeisevergütung, die liegt heute aber unter dem Preis, den\nman für Netzstrom zahlt – damit allein würde sich die Anlage also\nnicht rechnen.\nAußerdem macht sich die Schule unabhängiger von steigenden\nStrompreisen, weil ein Teil des Verbrauchs vom eigenen Dach kommt und\nnicht mehr eingekauft werden muss.\nDazu kommt der pädagogische Nutzen: Die Schule zeigt, dass sie das\nThema Klimaschutz ernst nimmt, und wir können im Unterricht direkt an\neiner echten Anlage lernen, wie sowas funktioniert.\nAufgabe 3\nWeiß ich leider nicht."
+    ],
+    "tasks": [
+      {
+        "name": "Aufgabe 1",
+        "content": "Formel: E = A · η · H\nEinsetzen: E = 40 m² · 0,2 · 1000 kWh/m²\nE = 8000 kWh"
+      },
+      {
+        "name": "Aufgabe 2",
+        "content": "Der größte  Vorteil ist, dass die Schule den Strom, den sie\nselbst erzeugt, auch direkt selbst verbraucht. Dadurch muss sie weniger\nteurern Strom vom Netzbetreiber einkaufen, und genau diese Ersparnis\nmacht den Hauptteil des Nutzens aus. Für überschüssigen Strom gibt es\nzwar eine Einspeisevergütung, die liegt heute aber unter dem Preis, den\nman für Netzstrom zahlt – damit allein würde sich die Anlage also\nnicht rechnen.\nAußerdem macht sich die Schule unabhängiger von steigenden\nStrompreisen, weil ein Teil des Verbrauchs vom eigenen Dach kommt und\nnicht mehr eingekauft werden muss.\nDazu kommt der pädagogische Nutzen: Die Schule zeigt, dass sie das\nThema Klimaschutz ernst nimmt, und wir können im Unterricht direkt an\neiner echten Anlage lernen, wie sowas funktioniert."
+      },
+      {
+        "name": "Aufgabe 3",
+        "content": "Weiß ich leider nicht."
+      }
+    ],
+    "result": {
+      "overallFeedback": "In Aufgabe 1 ist die Formel korrekt, aber der Wert für H wurde falsch eingesetzt (1000 statt 1200 kWh/m²), was das Ergebnis verfälscht. Aufgabe 2 ist inhaltlich vollständig und gut begründet. Aufgabe 3 wurde nicht beantwortet.",
+      "overallMatchPercentage": 53.333333333333336,
+      "confidence": 95,
+      "tasks": [
+        {
+          "name": "Aufgabe 1",
+          "maxPoints": 3,
+          "pointsObtained": 2,
+          "feedback": "[📐 CalcTrace Engine - Mathematischer Abgleich]\n\n**Gelesener Rechenweg**\n\n| Schritt | Rechnung | Ergebnis | |\n|---|---|---|---|\n| `step_1` | `40 m² * 0.2 * 1000 kWh/m²` | `8000 kWh` | ✓ |\n\n**Punktevergabe**\n\n| Kriterium | | Grundlage |\n|---|---|---|\n| Formel E = A · η · H korrekt genannt | 1/1 | KI-Einschätzung |\n| Gegebene Werte eingesetzt (A = 40 m², η = 0,2, H = 1200 kWh/m²) | 0/1 | KI-Einschätzung |\n| Rechnung und Ergebnis (folgerichtig aus den eingesetzten Werten) | 1/1 | Sandbox-bestätigt: eigener Rechenweg fehlerfrei gerechnet (Proof A) |\n\n**Steht Ihr Zielwert da? (Proof B)**\n\n✗ `9600 kWh`: nicht erreicht oder übersprungen.\n\n---\n\n[KI-Pädagogische Einschätzung]\n[r] Die Formel E = A · η · H ist korrekt angegeben. [r] Die Rechnung selbst (40 · 0,2 · 1000 = 8000) ist arithmetisch fehlerfrei. [f] Beim Einsetzen wurde jedoch H = 1000 kWh/m² verwendet, obwohl in der Aufgabe H = 1200 kWh/m² gegeben ist. Das führt zum falschen Endergebnis (8000 statt 9600 kWh). Achte darauf, die gegebenen Werte exakt zu übernehmen, bevor du rechnest.",
+          "correctionNotes": "[Kriterien-Bewertung]\n- formel: 1 / 1 (KI-Einschätzung)\n- einsetzen: 0 / 1 (KI-Einschätzung)\n- rechnung: 1 / 1 (Sandbox-bestätigt: eigener Rechenweg fehlerfrei gerechnet)\n\nGesamtsumme: 2 Punkte",
+          "confidence": 95,
+          "content": "Formel: E = A · η · H\nEinsetzen: E = 40 m² · 0,2 · 1000 kWh/m²\nE = 8000 kWh"
+        },
+        {
+          "name": "Aufgabe 2",
+          "maxPoints": 6,
+          "pointsObtained": 6,
+          "feedback": "[r] Sehr gute, vollständige Antwort. Du nennst den Kernmechanismus (Eigenverbrauch spart Zukauf teuren Netzbetriebsstroms), ordnest die Einspeisevergütung korrekt ein (unter dem Bezugspreis, daher nur ergänzend), begründest die Unabhängigkeit von steigenden Strompreisen und schließt mit dem pädagogischen Nutzen (Vorbildfunktion + Unterricht an der Anlage) ab. Alle drei Aspekte sind klar und nachvollziehbar formuliert.",
+          "correctionNotes": "Drei Bewertungspunkte à 2 P:\n1. Kernmechanismus (2P): Schüler erklärt Eigenverbrauch als Hauptnutzen, weniger Zukauf teuren Netzbetriebsstroms, Einspeisevergütung liegt unter Bezugspreis. Vollständig. [r]\n2. Weiterer Vorteil (2P): Unabhängigkeit von steigenden Strompreisen, Teil des Verbrauchs kommt vom eigenen Dach. Vollständig. [r]\n3. Pädagogischer Nutzen (2P): Schule zeigt Vorbildfunktion (Klimaschutz ernst nehmen), Unterricht an echter Anlage. Vollständig. [r]\nGesamtsumme: 6 Punkte",
+          "confidence": 95,
+          "content": "Der größte  Vorteil ist, dass die Schule den Strom, den sie\nselbst erzeugt, auch direkt selbst verbraucht. Dadurch muss sie weniger\nteurern Strom vom Netzbetreiber einkaufen, und genau diese Ersparnis\nmacht den Hauptteil des Nutzens aus. Für überschüssigen Strom gibt es\nzwar eine Einspeisevergütung, die liegt heute aber unter dem Preis, den\nman für Netzstrom zahlt – damit allein würde sich die Anlage also\nnicht rechnen.\nAußerdem macht sich die Schule unabhängiger von steigenden\nStrompreisen, weil ein Teil des Verbrauchs vom eigenen Dach kommt und\nnicht mehr eingekauft werden muss.\nDazu kommt der pädagogische Nutzen: Die Schule zeigt, dass sie das\nThema Klimaschutz ernst nimmt, und wir können im Unterricht direkt an\neiner echten Anlage lernen, wie sowas funktioniert."
+        },
+        {
+          "name": "Aufgabe 3",
+          "maxPoints": 6,
+          "pointsObtained": 0,
+          "feedback": "[f] Die Aufgabe wurde nicht beantwortet. Für eine vollständige Lösung hättest du die Aussage aus zwei Perspektiven beleuchten müssen: (1) Pro — der CO₂-Beitrag einer einzelnen Anlage ist global gesehen verschwindend gering; (2) Contra — Symbolwirkung, Vorbildfunktion und Bildungseffekt, ggf. Skaleneffekt durch Nachahmung. Abschließend wäre eine begründete Abwägung (Fazit) erwartet worden.",
+          "correctionNotes": "Schülerantwort: 'Weiß ich leider nicht.' — Keine inhaltliche Auseinandersetzung mit der Aussage. Kein Pro-Argument, kein Contra-Argument, kein Fazit. 0 Punkte.",
+          "confidence": 98,
+          "content": "Weiß ich leider nicht."
+        }
+      ],
+      "expertProfile": "Standard"
+    },
+    "grade": "3,3",
+    "inferenceDuration": 70417.29999999981
+  }
+]

@@ -2,8 +2,11 @@ import type { BatchFile } from '@/types';
 import { neueArbeit } from '@/lib/logic';
 import { HANDSCHRIFT_ORDNER, HANDSCHRIFT_SEITEN } from './handschrift-seiten';
 
-/** Die Demo gibt es zweimal: als getippten Text und als handschriftliche Scans. */
-export type DemoArt = 'getippt' | 'handschrift';
+/**
+ * Die Demo gibt es dreimal: fertig korrigiert (braucht keine KI), als getippten Text
+ * und als handschriftliche Scans.
+ */
+export type DemoArt = 'fertig' | 'getippt' | 'handschrift';
 
 const alsDataUrl = (bild: Blob): Promise<string> => new Promise((fertig, fehler) => {
     const leser = new FileReader();
