@@ -8,6 +8,7 @@ import { wartetAufLauf } from '@/lib/laufender-vorgang';
 import { askConfirmation } from '@/lib/confirm-dialog';
 import { useBatchStore } from '@/hooks/store/useBatchStore';
 import { useDashboardStore } from '@/hooks/store/useDashboardStore';
+import { useEinrichtungStore } from '@/hooks/store/useEinrichtungStore';
 
 /** Wie lange der Demo-Hinweis stehen bleibt, bevor er sich selbst ausblendet. */
 const DEMO_HINT_DURATION_MS = 8000;
@@ -97,6 +98,14 @@ export const useDemoScenario = ({
         if (hintTimeout.current) clearTimeout(hintTimeout.current);
         hintTimeout.current = setTimeout(() => setShowDemoHint(false), DEMO_HINT_DURATION_MS);
     }, [setModelSolution, setModelSolutionContext, setTasksLayout, setBatchFiles]);
+
+    // „Erst die Demo ansehen“ auf der Einrichtungsseite: Sie fuehrt hierher, geladen wird hier.
+    useEffect(() => {
+        const { demoGewuenscht, demoGeladen } = useEinrichtungStore.getState();
+        if (!demoGewuenscht) return;
+        demoGeladen();
+        void loadDemoData();
+    }, [loadDemoData]);
 
     return { showDemoHint, demoArt, loadDemoData, dismissDemoHint };
 };

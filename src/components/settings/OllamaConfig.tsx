@@ -7,6 +7,7 @@ import { pruefeOllama, type OllamaBefund } from '@/lib/ai/ollama-verwaltung';
 import { OLLAMA_VORSCHLAEGE, VORSCHLAG_IDS, installierteFassung, vorhandeneFassung } from './ollama-vorschlaege';
 import { OllamaModellStand } from './OllamaModellStand';
 import { LesemodellWahl } from './LesemodellWahl';
+import { OllamaEinrichten } from './OllamaEinrichten';
 import { istGepruefteKonfiguration, EXPERIMENTELL_KENNZEICHEN } from '@/lib/ai/gepruefte-konfiguration';
 
 interface OllamaConfigProps {
@@ -136,7 +137,8 @@ export const OllamaConfig: React.FC<OllamaConfigProps> = ({ settings, onSave, mi
                 {checkStatus === 'error' && (
                     <div className="flex items-center gap-2 text-xxs text-destructive font-bold bg-destructive/5 p-2.5 rounded-xl border border-destructive/20">
                         <Info size={14} />
-                        <span>{befund?.grund ?? 'Ollama konnte nicht erreicht werden. Läuft die App?'}</span>
+                        <span className="flex-1">{befund?.grund ?? 'Ollama konnte nicht erreicht werden. Läuft die App?'}</span>
+                        <OllamaEinrichten />
                     </div>
                 )}
             </div>

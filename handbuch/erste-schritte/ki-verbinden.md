@@ -7,14 +7,38 @@ Koreki bringt keine eigene KI mit. Du wählst, wer die Arbeiten liest und bewert
 Die KI läuft auf deinem Gerät. **Keine Schülerarbeit verlässt deinen Rechner.**
 
 - **Du brauchst** einen Rechner mit leistungsfähiger Grafikkarte (NVIDIA oder Apple). Ohne sie ist die Korrektur sehr langsam.
-- **So geht's:**
-  1. [Ollama herunterladen](https://ollama.com/download) und installieren.
-  2. In Koreki die Einstellungen öffnen und unter **KI-Anbieter** den Eintrag **Ollama Lokal** wählen.
-  3. Das empfohlene Modell wählen — aktuell **Qwen 3.8** — und darunter auf **Laden** klicken. Der Download ist knapp 18 GB groß. Du kannst die Einstellungen dabei schließen, nur Koreki muss offen bleiben. Mit **Anhalten** unterbrichst du; beim nächsten **Laden** geht es an derselben Stelle weiter.
+- **Für Qwen 3.8** sollte die Grafikkarte 24 GB Speicher haben. Mit weniger dauert eine Arbeit sehr lange oder wird gar nicht fertig. Dann ist ein Anbieter in der EU der bessere Weg.
+- **Platz auf der Festplatte:** etwa 28 GB für Ollama und das Modell.
+
+**Koreki Desktop unter Windows** richtet alles selbst ein. Beim ersten Start fragt es, welche KI du nutzen willst:
+
+1. Wähle **Auf diesem Rechner**. Koreki sagt dir vorher, ob deine Grafikkarte ausreicht.
+2. Klicke auf **Herunterladen und einrichten**. Fehlt Ollama, lädt Koreki es und öffnet dessen Fenster. Klick dort auf **Install**.
+3. Koreki lädt das Modell und macht einen kurzen Test. Du kannst währenddessen die Demo ansehen, nur Koreki muss geöffnet bleiben. Mit **Anhalten** unterbrichst du, mit **Weiterladen** geht es an derselben Stelle weiter.
+
+Hast du die Einrichtung übersprungen, öffnest du sie in den Einstellungen unter **Ollama Lokal** mit **Einrichten**. Den Knopf siehst du, solange Ollama nicht erreichbar ist.
+
+**Unter Linux und in der Community-Version** installierst du Ollama einmal selbst:
+
+1. [Ollama herunterladen](https://ollama.com/download) und installieren.
+2. In Koreki die Einstellungen öffnen und unter **KI-Anbieter** den Eintrag **Ollama Lokal** wählen.
+3. Das empfohlene Modell wählen — aktuell **Qwen 3.8** — und darunter auf **Laden** klicken. Der Download ist knapp 18 GB groß. Du kannst die Einstellungen dabei schließen, nur Koreki muss offen bleiben. Mit **Anhalten** unterbrichst du; beim nächsten **Laden** geht es an derselben Stelle weiter.
 
 Ist dir die Korrektur mit Qwen 3.8 zu langsam, nimm **Qwen 4**: Es arbeitet deutlich schneller, gibt aber öfter Punkte für Antworten, die nur ungefähr zur Musterlösung passen. Prüfe volle Punktzahlen dann besonders genau.
 
-Läuft Ollama auf einem anderen Rechner, trage dessen Adresse unter **Ollama Adresse** ein. Das Modell wird dann dort geladen und gespeichert, nicht auf deinem Gerät.
+### Ollama auf einem anderen Rechner {#anderer-rechner}
+
+Zum Beispiel auf dem KI-Rechner deiner Schule. Trage dessen Adresse ein: bei der Einrichtung unter **Auf einem anderen Rechner im Netz**, später in den Einstellungen unter **Ollama Adresse**. Das Modell wird dann dort geladen und gespeichert, nicht auf deinem Gerät.
+
+Findet Koreki dort kein Ollama, prüfe drei Dinge:
+
+1. **Ollama ist auf dem KI-Rechner installiert und läuft.**
+2. **Ollama ist im Netz freigegeben.** Ab Werk antwortet es nur dem eigenen Rechner. Wer den KI-Rechner betreut, setzt dort die Umgebungsvariable `OLLAMA_HOST` auf `0.0.0.0` und startet Ollama neu. Auch die Firewall muss den Anschluss 11434 zulassen.
+3. **Du bist im selben Netz.** Von zu Hause brauchst du das VPN der Schule.
+
+::: warning Nur im eigenen Netz freigeben
+Ollama hat keine Anmeldung. Wer es erreicht, kann es benutzen. Gib es deshalb nie ins Internet frei.
+:::
 
 ## Weg 2: Bei einem Anbieter in der EU
 

@@ -20,6 +20,7 @@ export const HANDBUCH_STELLEN = {
     korrigieren: '/korrigieren/ablauf#korrigieren',
     pruefen: '/korrigieren/vorschlaege-pruefen',
     namen: '/datenschutz/namen',
+    andererRechner: '/erste-schritte/ki-verbinden#anderer-rechner',
 } as const;
 
 export type HandbuchStelle = keyof typeof HANDBUCH_STELLEN;

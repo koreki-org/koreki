@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
 import { AppSettings, Task, User } from '../types';
 import { useDashboardStore } from './store/useDashboardStore';
-import { isLocalInstance, isKeycloakAuth } from '../lib/env-context';
+import { isLocalInstance, isKeycloakAuth, isDesktopTarget } from '../lib/env-context';
+import { useEinrichtungStore } from './store/useEinrichtungStore';
 import { signoutOidc } from '@/lib/auth-keycloak';
 import { apiClient } from '../lib/api-client';
 /**
@@ -116,7 +117,10 @@ export const useDashboardOrchestrator = (
                     // INDUSTRIAL HARDENING: Only auto-show if both are missing AND no global server key is present.
                     // This prevents the modal from popping up in Community Edition if MISTRAL_API_KEY is set in .env.
                     if (!hasOllama && !hasMistral && !hasCustom && !hasGlobalAi) {
-                        if (!showAiSetup && isSystemAdmin) setShowAiSetup(true);
+                        if (isDesktopTarget()) {
+                            // Eine ganze Seite statt des Fensters: Dort richtet Koreki die KI selbst ein.
+                            if (!useEinrichtungStore.getState().verschoben) void router.replace('/einrichtung');
+                        } else if (!showAiSetup && isSystemAdmin) setShowAiSetup(true);
                     } else {
                         // Fix recurring modal: If settings are present, ensure setup is closed
                         if (showAiSetup) setShowAiSetup(false);

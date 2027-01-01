@@ -11,10 +11,12 @@ interface AiConfigurationContentProps {
     onSaveMistral: (key: string) => void;
     onSaveCustom?: (url: string, key: string, model: string, thinking: boolean) => void;
     isInline?: boolean;
+    /** Die Einrichtungsseite bietet Ollama als eigenen Weg an. */
+    ohneOllama?: boolean;
 }
 
 const AiConfigurationContent: React.FC<AiConfigurationContentProps> = ({ 
-    initialSettings, onSaveOllama, onSaveMistral, onSaveCustom, isInline = false
+    initialSettings, onSaveOllama, onSaveMistral, onSaveCustom, isInline = false, ohneOllama
 }) => {
     const [settings, setSettings] = React.useState<Partial<AppSettings>>(initialSettings);
 
@@ -53,6 +55,7 @@ const AiConfigurationContent: React.FC<AiConfigurationContentProps> = ({
                 settings={settings}
                 onSave={handleSave}
                 mode="USER_SETUP"
+                ohneOllama={ohneOllama}
             />
 
             <div className="pt-4">

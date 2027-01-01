@@ -36,3 +36,13 @@ Für Enterprise-Umgebungen unterstützt die Desktop-App die Verbindung zu Ollama
 ## Security Notes
 - Selbstsignierte Zertifikate werden nur im Desktop-Modus automatisch akzeptiert.
 - In der Community Edition ist eine manuelle Bestätigung im Browser erforderlich.
+
+## Einrichtung durch Koreki Desktop (Windows)
+
+Seite `src/pages/einrichtung.tsx`, Ablauf in `src/hooks/store/useEinrichtungStore.ts`, Schritte in `src/lib/ai/ki-einrichtung.ts`, Windows-Teil in `src-tauri/src/ki_einrichtung.rs`.
+
+- **Wann:** beim ersten Start ohne gewählten Anbieter, später über **Einrichten** in den Einstellungen.
+- **Grafikkarte:** eigener Speicher der größten NVIDIA- oder AMD-Karte (DXGI). Unter 22 GiB warnt Koreki, sperrt aber nicht. Liegt das Modell nach dem Test nicht ganz auf der Karte (`/api/ps`), steht das auf der letzten Seite.
+- **Ollama:** nur von `ollama.com`, mit Fortsetzung nach einem Abbruch. Ausgeführt wird die Datei nur, wenn ihre Windows-Signatur gültig ist **und** von Ollama Inc. stammt; sonst wird sie gelöscht. Ein vorhandenes Ollama wird gestartet, nie verändert.
+- **Übernommen** wird die Einstellung erst nach dem bestandenen Aufruf der Beispielzeile. Ein abgebrochener Lauf beginnt beim nächsten Start wieder auf dieser Seite und überspringt, was schon da ist.
+- **Linux:** Die Seite zeigt den Befehl. Auf einem anderen Rechner installiert Koreki nie etwas.

@@ -16,13 +16,14 @@ interface UnifiedAiConfigProps {
     onSave: (updates: Partial<AppSettings>) => void;
     mode: 'ADMIN' | 'USER_SETUP';
     appMode?: string;
+    ohneOllama?: boolean;
 }
 
 /**
  * Unified AI Configuration Orchestrator
  * 🏮🏗️🛡️
  */
-export const UnifiedAiConfig: React.FC<UnifiedAiConfigProps> = ({ settings, onSave, mode, appMode }) => {
+export const UnifiedAiConfig: React.FC<UnifiedAiConfigProps> = ({ settings, onSave, mode, appMode, ohneOllama = false }) => {
     const korekiMode = getKorekiMode();
     const isSaaS = korekiMode === 'saas';
     
@@ -96,12 +97,12 @@ export const UnifiedAiConfig: React.FC<UnifiedAiConfigProps> = ({ settings, onSa
         <div className="space-y-6">
             <div className="space-y-2">
                 <label className="text-xs font-medium text-muted-foreground ml-1">KI-Anbieter</label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className={`grid gap-2 ${ohneOllama ? 'grid-cols-2' : 'grid-cols-3'}`}>
                     {[
                         { id: 'mistral', label: 'Mistral API', icon: Globe },
                         { id: 'ollama', label: 'Ollama Lokal', icon: Cpu },
                         { id: 'openai-compatible', label: 'OpenAI Kompatibel', hinweis: 'DeutschlandGPT, Mittwald', icon: Server }
-                    ].map(p => (
+                    ].filter(p => !ohneOllama || p.id !== 'ollama').map(p => (
                         <Button
                             key={p.id}
                             variant="outline"

@@ -3,6 +3,7 @@ use futures_util::StreamExt;
 use tauri::Emitter;
 use keyring::Entry;
 
+mod ki_einrichtung;
 mod moodle;
 mod ollama_pull;
 
@@ -459,6 +460,12 @@ pub fn run() {
         execute_ollama_command,
         execute_ai_proxy_command,
         moodle::moodle_request,
+        ki_einrichtung::rechner_befund_command,
+        ki_einrichtung::ollama_holen_command,
+        ki_einrichtung::ollama_holen_anhalten_command,
+        ki_einrichtung::ollama_installieren_command,
+        ki_einrichtung::ollama_starten_command,
+        ki_einrichtung::ollama_passt_command,
         ollama_pull::pull_ollama_command,
         ollama_pull::stop_ollama_pull_command,
         save_file_native,

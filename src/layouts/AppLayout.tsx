@@ -4,6 +4,7 @@ import { useVerlassenWarnung } from '@/hooks/useVerlassenWarnung';
 import { useBatchStore } from '@/hooks/store/useBatchStore';
 import { useDashboardStore } from '@/hooks/store/useDashboardStore';
 import { useSeitenleisteStore } from '@/hooks/store/useSeitenleisteStore';
+import { EinrichtungHinweis } from '@/components/einrichtung/EinrichtungHinweis';
 
 /**
  * AppLayout Component
@@ -37,6 +38,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children, showFooter = true, mitS
     return (
         <div className={`min-h-screen bg-background flex flex-col relative ${einzug}`}>
             <main className="flex-grow relative z-20">
+                {mitSeitenleiste && <EinrichtungHinweis />}
                 {children}
             </main>
             
